@@ -1,0 +1,3575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b2545" />
+<title>Draft Survey &amp; Cargo Trimming</title>
+<style>
+  :root {
+    --bg: #edf2f8;
+    --surface: #ffffff;
+    --surface-2: #f4f7fb;
+    --surface-3: #e3ebf5;
+    --text: #0f1c2e;
+    --text-muted: #52637a;
+    --primary: #0b4f8a;
+    --primary-soft: #d9ecff;
+    --accent: #0e7c7b;
+    --accent-soft: #d6f4f2;
+    --highlight: #f59e0b;
+    --highlight-soft: #fef3c7;
+    --warn-bg: #fff3cd;
+    --warn-border: #f0ad4e;
+    --warn-text: #7a4b00;
+    --err-bg: #fde8e8;
+    --err-border: #e05252;
+    --err-text: #8b1a1a;
+    --border: #d0dceb;
+    --header-bg: linear-gradient(135deg, #0b2545 0%, #134074 100%);
+    --header-text: #ffffff;
+    --shadow: 0 2px 10px rgba(11, 37, 69, 0.08);
+    --radius: 13px;
+    --radius-sm: 9px;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #07101c;
+    --surface: #101d2e;
+    --surface-2: #16263b;
+    --surface-3: #1e334f;
+    --text: #eaf2fb;
+    --text-muted: #93a8c3;
+    --primary: #4ea8ff;
+    --primary-soft: #123152;
+    --accent: #3cd0c9;
+    --accent-soft: #103b3e;
+    --highlight: #fbbf24;
+    --highlight-soft: #3a2b09;
+    --warn-bg: #362809;
+    --warn-border: #b8821c;
+    --warn-text: #ffd67a;
+    --err-bg: #3b1419;
+    --err-border: #c94a53;
+    --err-text: #ffb4b9;
+    --border: #253b57;
+    --header-bg: linear-gradient(135deg, #050d18 0%, #0d233e 100%);
+    --header-text: #f0f6ff;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Compact Header (no bloated top gap) */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    color: var(--header-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px 4px;
+    gap: 6px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden; }
+  .brand-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.25px; margin: 0; white-space: nowrap; flex-shrink: 0; }
+  .brand-sub { font-size: 10px; opacity: 0.78; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  .header-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.22); }
+  .icon-btn.sign-btn {
+    background: rgba(245, 158, 11, 0.28);
+    border-color: rgba(251, 191, 36, 0.7);
+    font-family: var(--mono);
+    font-weight: 900;
+  }
+
+  /* Slim 4 Main Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(0, 0, 0, 0.22);
+    padding: 3px 8px 5px;
+    gap: 4px;
+  }
+  .tab-btn {
+    border: none; border-radius: 7px; padding: 6px 2px;
+    background: transparent; color: rgba(255, 255, 255, 0.75);
+    cursor: pointer; text-align: center;
+  }
+  .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
+  .tab-title { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.2px; }
+
+  /* Layout */
+  .container {
+    max-width: 790px;
+    margin: 0 auto;
+    padding: 12px 12px calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+  .tab-panel { display: none; flex-direction: column; gap: 12px; }
+  .tab-panel.active { display: flex; }
+
+  /* Sub-tabs inside Survey & Trimming */
+  .sub-tabs {
+    display: flex;
+    background: var(--surface-3);
+    padding: 3px;
+    border-radius: 10px;
+    gap: 4px;
+  }
+  .sub-tab-btn {
+    flex: 1;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .sub-tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-visual { background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); }
+
+  .visual-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .visual-title { font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: 0.3px; }
+
+  .hull-toggle { display: inline-flex; background: var(--surface-3); padding: 2px; border-radius: 8px; gap: 2px; }
+  .hull-toggle button {
+    border: none; background: transparent; color: var(--text-muted);
+    font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .hull-toggle button.active { background: var(--primary); color: #fff; }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .section-head.collapsed { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .section-head-left { display: flex; align-items: center; gap: 8px; }
+
+  .step-badge {
+    width: 23px; height: 23px; border-radius: 50%;
+    background: var(--primary-soft); color: var(--primary);
+    font-weight: 800; font-size: 11.5px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .section-title { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .section-sub { margin: 1px 0 0; font-size: 11px; color: var(--text-muted); }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .sm-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .sm-btn:active { opacity: 0.75; }
+  .sm-btn.primary { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .sm-btn.accent { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .sm-btn.soft { border-color: transparent; background: var(--primary-soft); color: var(--primary); }
+  .sm-btn.warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+  .sm-btn.danger { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); padding: 4px 7px; }
+
+  .full-cta {
+    width: 100%; border: none; border-radius: 10px; padding: 11px 14px;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 900;
+    cursor: pointer; letter-spacing: 0.2px;
+  }
+  .full-cta:active { opacity: 0.85; }
+
+  .collapsible-body { display: block; }
+  .collapsible-body.hidden { display: none; }
+
+  /* Ship SVG */
+  .ship-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 5px 6px 3px; margin: 4px 0 7px; }
+  .ship-svg { width: 100%; height: 110px; display: block; }
+  .ship-hold-click { cursor: pointer; }
+  .ship-legend { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: var(--text-muted); gap: 6px; }
+  .trim-pill { color: var(--primary); font-family: var(--mono); font-size: 10.8px; text-align: center; }
+
+  .stage-bar { display: flex; gap: 4px; margin-top: 7px; background: var(--surface-3); padding: 3px; border-radius: 8px; }
+  .stage-btn {
+    flex: 1; border: none; border-radius: 6px; padding: 5px 4px;
+    font-size: 10.5px; font-weight: 800; background: transparent; color: var(--text-muted); cursor: pointer; white-space: nowrap;
+  }
+  .stage-btn.active { background: var(--accent); color: #fff; }
+
+  /* Hold Picker */
+  .hold-picker-wrap { margin-top: 8px; }
+  .hold-picker-hint { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+  .hold-picker-grid { display: grid; gap: 4px; }
+  .hold-chip {
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+    border-radius: 7px; padding: 6px 2px; font-size: 11px; font-weight: 800; font-family: var(--mono); cursor: pointer; text-align: center;
+  }
+  .hold-chip.selected { background: var(--primary); border-color: var(--highlight); color: #fff; box-shadow: 0 0 0 2px var(--highlight-soft); }
+
+  .loaded-holds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 7px; margin-top: 9px; }
+  .loaded-hold-pill { background: var(--highlight-soft); border: 1.5px solid var(--highlight); border-radius: 9px; padding: 7px 9px; }
+  .loaded-hold-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 12px; color: var(--text); }
+  .loaded-hold-badge { font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: var(--primary); color: #fff; font-family: var(--mono); }
+  .loaded-hold-specs { margin-top: 3px; font-family: var(--mono); font-size: 10.8px; font-weight: 700; color: var(--text-muted); }
+
+  /* Form Controls */
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row-gap { display: flex; flex-direction: column; gap: 9px; }
+  .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+  input[type="text"], textarea {
+    width: 100%; padding: 8px 9px; font-size: 13.8px;
+    font-family: var(--mono); font-weight: 700; color: var(--text);
+    background: var(--surface-2); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); outline: none;
+  }
+  input.txt-in { font-family: var(--sans); font-weight: 600; }
+  textarea { font-size: 12px; font-weight: 500; min-height: 90px; resize: vertical; }
+  input:focus, textarea:focus { border-color: var(--primary); background: var(--surface); }
+  input:disabled { opacity: 0.68; cursor: not-allowed; }
+
+  .seg-group { display: flex; background: var(--surface-3); padding: 3px; border-radius: var(--radius-sm); gap: 3px; }
+  .seg-btn {
+    flex: 1; border: none; border-radius: 6px; padding: 7px 5px;
+    font-size: 11px; font-weight: 800; background: transparent; color: var(--text-muted); cursor: pointer; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--primary); color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+
+  .info-strip {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface-3); border-radius: var(--radius-sm);
+    padding: 8px 10px; font-size: 11.5px; font-weight: 700; gap: 6px; flex-wrap: wrap;
+  }
+  .info-strip strong { font-family: var(--mono); color: var(--primary); font-size: 11.8px; }
+  .helper-note { font-size: 11px; color: var(--text-muted); margin: 0; }
+
+  /* Visual Top-Down Ship Draught Input */
+  .draft-offset-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .draft-offset-left { display: flex; align-items: center; gap: 8px; }
+  .draft-offset-lbl { font-size: 12px; font-weight: 800; color: var(--text); }
+  .offset-ab-group { display: inline-flex; gap: 5px; }
+  .offset-ab-btn {
+    width: 30px; height: 28px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 900;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  .offset-ab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(11, 79, 138, 0.35);
+  }
+
+  .draft-plan-wrap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px 12px;
+  }
+  .draft-plan-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 98px minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .side-hdr { font-size: 12px; font-weight: 900; letter-spacing: 0.5px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .side-hdr.port { color: #c62828; }
+  .side-hdr.stbd { color: #1b7f4b; }
+  [data-theme="dark"] .side-hdr.port { color: #ff7b7b; }
+  [data-theme="dark"] .side-hdr.stbd { color: #52e096; }
+  .side-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .side-hdr.port .side-dot { background: #dc2626; }
+  .side-hdr.stbd .side-dot { background: #16a34a; }
+  .bow-hdr { font-size: 9.5px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.4px; }
+
+  .draft-plan-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 98px minmax(0, 1fr);
+    gap: 6px;
+    align-items: stretch;
+    min-height: 214px;
+  }
+  .draft-side-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 44px 0 12px;
+    gap: 14px;
+    min-width: 0;
+  }
+  .draft-box-wrap { position: relative; min-width: 0; }
+  .draft-box-wrap input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 9px 4px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.8px solid var(--border);
+    box-shadow: 0 1px 3px rgba(11, 37, 69, 0.06);
+  }
+  .draft-box-wrap input[type="text"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2.5px var(--primary-soft);
+  }
+  .draft-box-tag {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-2);
+    padding: 0 5px;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .draft-ship-col {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .draft-ship-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .ship-station-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 50px 0 15px;
+    pointer-events: none;
+  }
+  .ship-st-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    pointer-events: auto;
+  }
+  .ship-st-lbl {
+    font-size: 9.5px;
+    font-weight: 900;
+    color: var(--primary);
+    letter-spacing: 0.4px;
+    background: var(--surface);
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+  .mini-ab {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px;
+    gap: 1px;
+  }
+  .mini-ab button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 900;
+    font-family: var(--mono);
+    padding: 1px 5px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .mini-ab button.active { background: var(--primary); color: #fff; }
+
+  /* Tables */
+  .table-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+  .hydro-scroll { overflow: auto; max-height: 360px; margin: 0 -4px; padding: 0 4px; border: 1px solid var(--border); border-radius: 8px; }
+  .hydro-scroll thead th { position: sticky; top: 0; z-index: 2; }
+  .spec-table { width: 100%; border-collapse: collapse; }
+  .spec-table th {
+    font-size: 10.5px; font-weight: 800; color: var(--text-muted);
+    text-align: center; padding: 6px 4px; border-bottom: 1.5px solid var(--border);
+    white-space: nowrap; background: var(--surface-2);
+  }
+  .spec-table td {
+    padding: 4px 4px; border-bottom: 1px solid var(--border);
+    vertical-align: middle; text-align: center; font-family: var(--mono); font-size: 11.5px;
+  }
+  .spec-table td.lbl-col { text-align: left; font-family: var(--sans); font-weight: 700; color: var(--text); }
+  .spec-table td.num-col { text-align: right; font-weight: 700; }
+  .spec-table tr.total-row td { background: var(--primary-soft); font-weight: 900; color: var(--primary); }
+  .spec-table input[type="text"] { padding: 6px 5px; font-size: 12.2px; text-align: right; min-width: 56px; }
+
+  .trim-cell-pair { display: flex; flex-direction: column; line-height: 1.25; font-size: 10.5px; font-weight: 700; padding: 2px 3px; }
+  .trim-cell-a { color: var(--primary); }
+  .trim-cell-f { color: var(--accent); }
+
+  .paste-box {
+    background: var(--surface-2); border: 1.5px dashed var(--primary);
+    border-radius: var(--radius-sm); padding: 10px; display: none;
+    flex-direction: column; gap: 8px; margin-bottom: 10px;
+  }
+  .paste-box.open { display: flex; }
+
+  .radio-card { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface-2); cursor: pointer; }
+  .radio-card.active { border-color: var(--primary); background: var(--primary-soft); }
+  .radio-card-title { font-size: 12px; font-weight: 800; color: var(--text); }
+  .radio-card.active .radio-card-title { color: var(--primary); }
+  .radio-card-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Result & Sequence Cards */
+  .result-card { border: 2px solid var(--primary); }
+  .seq-card { border: 2px solid var(--accent); }
+  .result-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .result-title { margin: 0; font-size: 13px; font-weight: 900; color: var(--primary); letter-spacing: 0.3px; }
+  .seq-card .result-title { color: var(--accent); }
+  .copy-btn { border: none; background: var(--primary); color: #fff; border-radius: 7px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+
+  .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 11.5px; font-weight: 700; margin-bottom: 10px; }
+  .alert-err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); border-radius: var(--radius-sm); padding: 10px; font-size: 12px; font-weight: 700; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi-box { background: var(--primary-soft); border: 1.5px solid var(--primary); border-radius: 10px; padding: 9px 10px; }
+  .kpi-box.accent { background: var(--accent-soft); border-color: var(--accent); }
+  .kpi-box.highlight { background: var(--highlight-soft); border-color: var(--highlight); }
+  .kpi-lbl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+  .kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 900; color: var(--primary); margin-top: 2px; }
+  .kpi-box.accent .kpi-val { color: var(--accent); }
+  .kpi-box.highlight .kpi-val { color: var(--text); }
+  .kpi-sub { font-size: 10.5px; font-family: var(--mono); color: var(--text-muted); margin-top: 2px; }
+
+  .hold-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
+  .hold-result-box { border-radius: 10px; padding: 10px; background: var(--primary-soft); border: 1.5px solid var(--primary); }
+  .hold-result-box.alt { background: var(--accent-soft); border-color: var(--accent); }
+  .hold-result-box.negative { background: var(--err-bg); border-color: var(--err-border); }
+  .hold-res-name { font-size: 11.5px; font-weight: 800; color: var(--text); }
+  .hold-res-weight { font-family: var(--mono); font-size: 19px; font-weight: 900; color: var(--primary); margin: 2px 0; }
+  .hold-result-box.alt .hold-res-weight { color: var(--accent); }
+  .hold-result-box.negative .hold-res-weight { color: var(--err-text); }
+  .hold-res-meta { font-size: 10.5px; color: var(--text-muted); font-family: var(--mono); font-weight: 700; }
+
+  .alloc-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 11px; }
+  .alloc-item { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 10px; }
+  .alloc-item.negative { border-color: var(--err-border); background: var(--err-bg); }
+  .alloc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .alloc-name { font-size: 12.5px; font-weight: 800; }
+  .alloc-weight { font-family: var(--mono); font-size: 15px; font-weight: 900; color: var(--primary); }
+  .alloc-item.negative .alloc-weight { color: var(--err-text); }
+  .bar-track { width: 100%; height: 6px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin: 5px 0; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+  .alloc-deltas { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); flex-wrap: wrap; gap: 6px; }
+
+  .steps-title { font-size: 12px; font-weight: 800; margin: 9px 0 6px; color: var(--text); }
+  .step-list { display: flex; flex-direction: column; gap: 5px; }
+  .step-item { background: var(--surface-2); border-radius: 8px; padding: 7px 9px; border-left: 3px solid var(--primary); }
+  .step-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .step-label { font-size: 11.5px; font-weight: 700; }
+  .step-val { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--primary); }
+  .step-formula { font-family: var(--mono); font-size: 10.2px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Pouring Sequence */
+  .seq-order-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .seq-slot-pill {
+    display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2);
+    border: 1.5px solid var(--accent); border-radius: 8px; padding: 5px 7px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+  }
+  .seq-num { background: var(--accent); color: #fff; border-radius: 5px; padding: 1px 5px; font-size: 10px; }
+  .seq-move-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 900; cursor: pointer; }
+  .seq-move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .seq-step-card { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 10px; cursor: pointer; }
+  .seq-step-card.active-stage { border-color: var(--accent); background: var(--accent-soft); }
+  .seq-step-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; }
+  .seq-step-meta { font-family: var(--mono); font-size: 10.3px; color: var(--text-muted); margin: 3px 0 6px; }
+
+  .seq-draft-row, .draft-summary {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    background: var(--surface); border-radius: 7px; padding: 6px 3px; text-align: center; font-family: var(--mono);
+  }
+  .draft-summary { background: var(--accent-soft); border-radius: 10px; padding: 9px 5px; margin-top: 10px; }
+  .seq-draft-lbl, .draft-metric-label { font-size: 9px; font-weight: 800; color: var(--text-muted); font-family: var(--sans); text-transform: uppercase; }
+  .seq-draft-val, .draft-metric-val { font-size: 11.5px; font-weight: 900; color: var(--text); margin-top: 1px; }
+  .seq-flag { display: inline-block; margin-top: 5px; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+
+  /* Cargo Remaining Auto/Manual Bar */
+  .cargo-mode-box {
+    background: var(--highlight-soft);
+    border: 1.5px solid var(--highlight);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+
+  .app-credit {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 14px;
+    opacity: 0.75;
+  }
+
+  /* Confirmation Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 13, 24, 0.62); z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 340px; background: var(--surface);
+    border: 1.5px solid var(--border); border-radius: 14px; padding: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .modal-title { margin: 0 0 6px; font-size: 15px; font-weight: 900; color: var(--text); }
+  .modal-text { margin: 0 0 14px; font-size: 12.5px; color: var(--text-muted); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .modal-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .modal-btn.confirm-danger { border-color: var(--err-border); background: var(--err-border); color: #fff; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(18px); background: #0f1c2e; color: #fff;
+    padding: 9px 15px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    z-index: 999; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Printable A4 Draft Survey Report */
+  #printArea { display: none; }
+
+  @media (max-width: 460px) {
+    .hold-result-grid, .kpi-grid { grid-template-columns: 1fr; }
+    .draft-summary, .seq-draft-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  }
+
+  @media print {
+    @page { size: A4 portrait; margin: 8.5mm 10.5mm; }
+    body { background: #fff !important; color: #102f35 !important; font-family: Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .app-header, .container, .modal-backdrop, .toast, .app-credit { display: none !important; }
+    #printArea { display: block !important; color: #102f35; }
+    .p-accent { width: 24pt; height: 2.5pt; border-radius: 1.25pt; background: #006a60 !important; margin-bottom: 5pt; }
+    .p-title { font-size: 16.5pt; font-weight: 700; color: #102f35; margin: 0 0 8pt; }
+    .p-meta { width: 100%; border-collapse: collapse; margin-bottom: 8pt; font-size: 8.5pt; }
+    .p-meta td { padding: 2.5pt 4pt 2.5pt 0; border-bottom: 0.5pt solid #d6e2e3; vertical-align: top; }
+    .p-meta td.pl { color: #456267; font-weight: 700; width: 15%; white-space: nowrap; }
+    .p-meta td.pv { color: #102f35; width: 35%; }
+    .p-table { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
+    .p-table th { background: #102f35 !important; color: #ffffff !important; padding: 4pt 8pt; font-weight: 700; text-align: left; }
+    .p-table th.r { text-align: right; }
+    .p-table td { padding: 2.2pt 8pt; border-bottom: 0.5pt solid #d6e2e3; color: #102f35; }
+    .p-table td.r { text-align: right; font-variant-numeric: tabular-nums; }
+    .p-table tr.p-stripe td { background: #f6f9f9 !important; }
+    .p-table tr.p-emph td { background: #eaf4ef !important; font-weight: 700; color: #102f35; }
+    .p-rem-head { margin-top: 10pt; font-size: 8.5pt; font-weight: 700; color: #102f35; }
+    .p-rem-body { margin-top: 3pt; font-size: 8.5pt; color: #102f35; white-space: pre-wrap; }
+    .p-rem-line { height: 17pt; border-bottom: 0.5pt solid #d6e2e3; }
+    .p-sigs { display: flex; justify-content: space-between; margin-top: 14pt; font-size: 9pt; font-weight: 700; color: #102f35; }
+    .p-sig-col { width: 46%; text-align: center; }
+    .p-sig-line { border-top: 0.75pt solid #456267; margin: 40pt 18pt 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/>
+          <path d="M4 17L2 12h20l-2 5"/>
+          <path d="M6 12V7h4v5"/>
+          <path d="M12 12V5h5v7"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">DRAFT &amp; TRIM</h1>
+      <span class="brand-sub" id="headerVesselSub">• MV Sakura Queen</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn sign-btn" id="btnToggleSign" title="Toggle minus (-) on focused field">±</button>
+      <button type="button" class="icon-btn" id="btnTheme">Night</button>
+      <button type="button" class="icon-btn" id="btnReset">Reset</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn" id="tabBtnVessel" role="tab"><span class="tab-title">VESSEL</span></button>
+    <button type="button" class="tab-btn active" id="tabBtnSurvey" role="tab"><span class="tab-title">SURVEY</span></button>
+    <button type="button" class="tab-btn" id="tabBtnTable" role="tab"><span class="tab-title">TABLE</span></button>
+    <button type="button" class="tab-btn" id="tabBtnTrim" role="tab"><span class="tab-title">TRIMMING</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ==================== TAB 1: VESSEL & SHARED DATA ==================== -->
+  <section id="panelVessel" class="tab-panel">
+
+    <div class="card card-visual">
+      <div class="visual-top">
+        <span class="visual-title">VESSEL CONFIGURATION</span>
+        <div class="hull-toggle" id="hullToggleVessel">
+          <button type="button" data-val="7" class="active">7 HOLDS</button>
+          <button type="button" data-val="9">9 HOLDS</button>
+        </div>
+      </div>
+      <div class="ship-box">
+        <svg id="shipSvgVessel" class="ship-svg" viewBox="0 0 380 112" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="ship-legend">
+        <span>◄ AFT (STERN)</span>
+        <span class="trim-pill" id="setupProfileInfo">Panamax 7-Hold Bulk Carrier</span>
+        <span>FWD (BOW) ►</span>
+      </div>
+    </div>
+
+    <!-- Card 1: Ship Particulars -->
+    <div class="card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="step-badge">1</div>
+          <div>
+            <h2 class="section-title">Vessel Particulars &amp; Survey Constants</h2>
+            <p class="section-sub">Shared between Draft Survey &amp; Cargo Trimming</p>
+          </div>
+        </div>
+        <button type="button" class="sm-btn soft" id="btnLoadDemoSurvey">Demo Survey</button>
+      </div>
+
+      <div class="row-gap">
+        <div class="grid-2">
+          <div class="field">
+            <label for="v_name">Vessel Name</label>
+            <input type="text" class="txt-in" id="v_name" placeholder="e.g. MV Sakura Queen" />
+          </div>
+          <div class="field">
+            <label for="v_flag">Flag</label>
+            <input type="text" class="txt-in" id="v_flag" placeholder="Optional" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="v_pol">Port of Loading</label>
+            <input type="text" class="txt-in" id="v_pol" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="v_pod">Port of Discharge</label>
+            <input type="text" class="txt-in" id="v_pod" placeholder="Optional" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="s_lbp">LBP (m)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="s_lbp" />
+          </div>
+          <div class="field">
+            <label for="v_refDens">Table Dens (t/m³)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_refDens" />
+          </div>
+          <div class="field">
+            <label for="v_keel">Keel Thick (m)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_keel" placeholder="0.000" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="v_lightship">Lightship (t)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_lightship" />
+          </div>
+          <div class="field">
+            <label for="v_constant">Constant (±t)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_constant" />
+          </div>
+          <div class="field">
+            <label for="v_targetCargo">Target Cargo (t)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_targetCargo" />
+          </div>
+        </div>
+
+        <div>
+          <label>LCG / LCF Reference Datum</label>
+          <div class="seg-group" id="refModeGroup" style="margin-top:4px">
+            <button type="button" class="seg-btn active" data-val="AP_OR_MIDSHIP">From AP / ⊗ (+Fwd)</button>
+            <button type="button" class="seg-btn" data-val="MIDSHIP_AFT_POS">From ⊗ (+Aft / -Fwd)</button>
+          </div>
+          <p class="helper-note" id="refModeDesc" style="margin-top:3px"></p>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="s_tableUnit">Trim Table Unit (MT)</label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="s_tableUnit" />
+          </div>
+          <div class="field">
+            <label>Trim Table Draft Unit</label>
+            <div class="seg-group" id="s_tableDimUnit">
+              <button type="button" class="seg-btn active" data-val="m">m</button>
+              <button type="button" class="seg-btn" data-val="cm">cm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Collapsible Draught Mark Offsets -->
+    <div class="card">
+      <div class="section-head collapsed" id="marksCardHead">
+        <div class="section-head-left">
+          <div class="step-badge">2</div>
+          <div>
+            <h2 class="section-title">Draught Mark Offsets (A / B &amp; LBM)</h2>
+            <p class="section-sub" id="marksSummarySub">Positive aft from FP / Mid / AP • Hidden to prevent accidental edits</p>
+          </div>
+        </div>
+        <button type="button" class="sm-btn warn" id="btnToggleMarks">Show / Edit</button>
+      </div>
+      <div class="collapsible-body hidden" id="marksCardBody">
+        <div class="row-gap">
+          <p class="helper-note">Offsets from FP, Midships, and AP respectively (positive = Aft). Optional LBM A/B checked within 0.01 m.</p>
+          <div class="grid-3">
+            <div class="field"><label for="m_aA">Aft Mark A (m)</label><input type="text" class="num-in" inputmode="text" id="m_aA" /></div>
+            <div class="field"><label for="m_mA">Mid Mark A (m)</label><input type="text" class="num-in" inputmode="text" id="m_mA" /></div>
+            <div class="field"><label for="m_fA">Fwd Mark A (m)</label><input type="text" class="num-in" inputmode="text" id="m_fA" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="m_aB">Aft Mark B (m)</label><input type="text" class="num-in" inputmode="text" id="m_aB" placeholder="Opt." /></div>
+            <div class="field"><label for="m_mB">Mid Mark B (m)</label><input type="text" class="num-in" inputmode="text" id="m_mB" placeholder="Opt." /></div>
+            <div class="field"><label for="m_fB">Fwd Mark B (m)</label><input type="text" class="num-in" inputmode="text" id="m_fB" placeholder="Opt." /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="m_lbmA">LBM A (m, blank = Auto)</label><input type="text" class="num-in" inputmode="text" id="m_lbmA" placeholder="Auto" /></div>
+            <div class="field"><label for="m_lbmB">LBM B (m, blank = Auto)</label><input type="text" class="num-in" inputmode="text" id="m_lbmB" placeholder="Auto" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Collapsible Cargo Hold LCGs -->
+    <div class="card">
+      <div class="section-head collapsed" id="lcgCardHead">
+        <div class="section-head-left">
+          <div class="step-badge">3</div>
+          <div>
+            <h2 class="section-title">Cargo Hold LCGs (<span id="setupHoldCountLbl">7</span> Holds)</h2>
+            <p class="section-sub" id="lcgSummarySub">Hidden to prevent accidental edits</p>
+          </div>
+        </div>
+        <button type="button" class="sm-btn warn" id="btnToggleLcg">Show / Edit</button>
+      </div>
+
+      <div class="collapsible-body hidden" id="lcgCardBody">
+        <div class="btn-row" style="justify-content:space-between;margin-bottom:8px">
+          <span class="helper-note">Supports negative (−) • Tap <strong>±</strong> in top bar</span>
+          <button type="button" class="sm-btn soft" id="btnLoadVesselPreset">Load Default</button>
+        </div>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th style="text-align:left">HOLD</th>
+                <th>LCG (m)</th>
+                <th>Even ΔdA</th>
+                <th>Even ΔdF</th>
+                <th>Even ΔTrim</th>
+              </tr>
+            </thead>
+            <tbody id="holdLcgBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Collapsible Hydrostatic Data -->
+    <div class="card">
+      <div class="section-head collapsed" id="hydroCardHead">
+        <div class="section-head-left">
+          <div class="step-badge">4</div>
+          <div>
+            <h2 class="section-title">Hydrostatic Data (Full Table • Draft Survey)</h2>
+            <p class="section-sub" id="hydroMetaLbl">Hidden to prevent accidental edits</p>
+          </div>
+        </div>
+        <button type="button" class="sm-btn warn" id="btnToggleHydro">Show / Edit</button>
+      </div>
+
+      <div class="collapsible-body hidden" id="hydroCardBody">
+        <div class="btn-row" style="margin-bottom:8px">
+          <input type="file" id="hydroFileInput" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none" />
+          <button type="button" class="sm-btn primary" id="btnImportFile">Import CSV</button>
+          <button type="button" class="sm-btn soft" id="btnTogglePaste">Paste CSV</button>
+          <button type="button" class="sm-btn" id="btnAddHydroRow">+ Row</button>
+          <button type="button" class="sm-btn" id="btnCopyHydroCsv">Copy CSV</button>
+        </div>
+
+        <div class="paste-box" id="pasteBox">
+          <div class="helper-note">
+            <strong>Supported Even-Keel CSV / TSV formats:</strong><br/>
+            • <code>draft_m, displacement_t, tpc_t_per_cm, lcf_m, mctc_t_m_per_cm</code><br/>
+            • All rows are preserved in full for exact <strong>Draft Survey</strong>; <strong>Trimming Table</strong> auto-generates at 1m steps to max draft.
+          </div>
+          <textarea id="hydroPasteArea" placeholder="draft_m,displacement_t,tpc_t_per_cm,lcf_m,mctc_t_m_per_cm&#10;5,51908.5,110.3,-9.42,1885.09&#10;6,63000.54,111.46,-9.32,1930.88"></textarea>
+          <div class="btn-row">
+            <button type="button" class="sm-btn primary" id="btnParsePaste">Apply Hydrostatic Data</button>
+            <button type="button" class="sm-btn" id="btnFillSample1D">Sample CSV</button>
+          </div>
+        </div>
+
+        <div class="field" id="hydroFilterWrap" style="margin-bottom:8px;display:none">
+          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="hydroFilterDraft" placeholder="Filter by draft (e.g. 12.5) — showing all rows..." />
+        </div>
+
+        <div class="hydro-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Draft (m)</th>
+                <th>Disp (t)</th>
+                <th>TPC</th>
+                <th>MCTC</th>
+                <th>LCF (m)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="hydroTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== TAB 2: DRAFT SURVEY ==================== -->
+  <section id="panelSurvey" class="tab-panel active">
+
+    <div class="sub-tabs" id="surveySubTabs">
+      <button type="button" class="sub-tab-btn active" data-val="0">INITIAL SURVEY</button>
+      <button type="button" class="sub-tab-btn" data-val="1">FINAL / INTERM.</button>
+      <button type="button" class="sub-tab-btn" data-val="results">RESULTS &amp; PDF</button>
+    </div>
+
+    <!-- Survey Stage Form (shared UI rendered for Initial=0 or Final/Interm.=1) -->
+    <div id="surveyFormView" class="row-gap">
+
+      <div class="card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="step-badge" id="svStageBadge">I</div>
+            <div>
+              <h2 class="section-title" id="svStageTitle">Initial Survey — Observed Draughts</h2>
+              <p class="section-sub">Enter 6 draught marks (Port left • Stbd right • Bow up)</p>
+            </div>
+          </div>
+          <input type="text" class="txt-in" id="sv_date" placeholder="YYYY-MM-DD" style="width:108px;padding:4px 7px;font-size:11.5px" />
+        </div>
+
+        <div class="row-gap">
+          <!-- Master Draft Mark Offset A / B bar (matches user sketch) -->
+          <div class="draft-offset-bar">
+            <div class="draft-offset-left">
+              <span class="draft-offset-lbl">Draft mark offset</span>
+              <div class="offset-ab-group" id="sv_ab_all">
+                <button type="button" class="offset-ab-btn active" data-val="A">A</button>
+                <button type="button" class="offset-ab-btn" data-val="B">B</button>
+              </div>
+            </div>
+            <span class="helper-note" id="sv_offsetHint">All stations: Set A</span>
+          </div>
+
+          <!-- Top-down Vessel Plan View with PORT (left) & STBD (right) inputs -->
+          <div class="draft-plan-wrap">
+            <div class="draft-plan-head">
+              <span class="side-hdr port"><span class="side-dot"></span>PORT</span>
+              <span class="bow-hdr">▲ BOW (FWD)</span>
+              <span class="side-hdr stbd">STBD<span class="side-dot"></span></span>
+            </div>
+
+            <div class="draft-plan-body">
+              <!-- PORT Column: FWD (top), MID (mid), AFT (bottom) -->
+              <div class="draft-side-col">
+                <div class="draft-box-wrap">
+                  <span class="draft-box-tag">FWD P (m)</span>
+                  <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_fp" placeholder="0.00" />
+                </div>
+                <div class="draft-box-wrap">
+                  <span class="draft-box-tag">MID P (m)</span>
+                  <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_mp" placeholder="0.00" />
+                </div>
+                <div class="draft-box-wrap">
+                  <span class="draft-box-tag">AFT P (m)</span>
+                  <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_ap" placeholder="0.00" />
+                </div>
+              </div>
+
+              <!-- Center Top-Down Ship Hull SVG + Station A/B Badges -->
+              <div class="draft-ship-col">
+                <svg class="draft-ship-svg" viewBox="0 0 116 230" preserveAspectRatio="none" aria-hidden="true">
+                  <!-- Horizontal guide lines to Port & Stbd boxes -->
+                  <line x1="0" y1="68" x2="116" y2="68" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+                  <line x1="0" y1="132" x2="116" y2="132" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+                  <line x1="0" y1="196" x2="116" y2="196" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+                  <!-- Top-Down Ship Outline: Bow triangle + Parallel Hull + Stern Transom -->
+                  <path d="M58 6 L92 48 L92 218 L24 218 L24 48 Z"
+                        fill="#0b4f8a" fill-opacity="0.10" stroke="#0b4f8a" stroke-width="2.2" stroke-linejoin="round"/>
+                  <!-- Forecastle Divider Line (like sketch) -->
+                  <line x1="24" y1="48" x2="92" y2="48" stroke="#0b4f8a" stroke-width="1.8"/>
+                  <!-- Centerline dashed -->
+                  <line x1="58" y1="12" x2="58" y2="215" stroke="#0b4f8a" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>
+                  <!-- Subtle Deck Hatch Borders -->
+                  <rect x="33" y="54" width="50" height="30" rx="3" fill="none" stroke="#0b4f8a" stroke-opacity="0.22" stroke-width="1"/>
+                  <rect x="33" y="116" width="50" height="32" rx="3" fill="none" stroke="#0b4f8a" stroke-opacity="0.22" stroke-width="1"/>
+                  <rect x="33" y="180" width="50" height="30" rx="3" fill="none" stroke="#0b4f8a" stroke-opacity="0.22" stroke-width="1"/>
+                </svg>
+
+                <div class="ship-station-overlay">
+                  <div class="ship-st-node">
+                    <span class="ship-st-lbl">FWD</span>
+                    <div class="mini-ab" id="sv_ab_fwd">
+                      <button type="button" data-st="fwd" data-val="A" class="active">A</button>
+                      <button type="button" data-st="fwd" data-val="B">B</button>
+                    </div>
+                  </div>
+                  <div class="ship-st-node">
+                    <span class="ship-st-lbl">MID</span>
+                    <div class="mini-ab" id="sv_ab_mid">
+                      <button type="button" data-st="mid" data-val="A" class="active">A</button>
+                      <button type="button" data-st="mid" data-val="B">B</button>
+                    </div>
+                  </div>
+                  <div class="ship-st-node">
+                    <span class="ship-st-lbl">AFT</span>
+                    <div class="mini-ab" id="sv_ab_aft">
+                      <button type="button" data-st="aft" data-val="A" class="active">A</button>
+                      <button type="button" data-st="aft" data-val="B">B</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STBD Column: FWD (top), MID (mid), AFT (bottom) -->
+              <div class="draft-side-col">
+                <div class="draft-box-wrap">
+                  <span class="draft-box-tag">FWD S (m)</span>
+                  <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_fs" placeholder="0.00" />
+                </div>
+                <div class="draft-box-wrap">
+                  <span class="draft-box-tag">MID S (m)</span>
+                  <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_ms" placeholder="0.00" />
+                </div>
+                <div class="draft-box-wrap">
+                  <span class="draft-box-tag">AFT S (m)</span>
+                  <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_as" placeholder="0.00" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="svGeomSummary"></div>
+        </div>
+      </div>
+
+      <!-- Hydrostatic Mode & Dock Density -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="step-badge">H</div>
+            <div>
+              <h2 class="section-title">Hydrostatics &amp; Dock Water Density</h2>
+              <p class="section-sub">Auto-interpolates from Even-Keel Table (incl. MCTC ±0.50 m)</p>
+            </div>
+          </div>
+          <div class="hull-toggle" id="svHydroModeToggle">
+            <button type="button" data-val="csv" class="active">Table CSV</button>
+            <button type="button" data-val="manual">Manual</button>
+          </div>
+        </div>
+
+        <div class="row-gap">
+          <div class="grid-2">
+            <div class="field">
+              <label for="sv_dens">Dock Water Density (t/m³)</label>
+              <input type="text" class="num-in" inputmode="text" id="sv_dens" />
+            </div>
+            <div class="field">
+              <label for="sv_hydroStatus">Lookup Status</label>
+              <input type="text" id="sv_hydroStatus" disabled />
+            </div>
+          </div>
+
+          <div id="svManualHydroBox" class="row-gap" style="display:none">
+            <div class="grid-3">
+              <div class="field"><label for="sv_mDisp">Disp (t)</label><input type="text" class="num-in" inputmode="text" id="sv_mDisp" /></div>
+              <div class="field"><label for="sv_mTpc">TPC (t/cm)</label><input type="text" class="num-in" inputmode="text" id="sv_mTpc" /></div>
+              <div class="field"><label for="sv_mLcf">LCF (m)</label><input type="text" class="num-in" inputmode="text" id="sv_mLcf" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="sv_mMctM">MCTC @ d−0.50m</label><input type="text" class="num-in" inputmode="text" id="sv_mMctM" /></div>
+              <div class="field"><label for="sv_mMctP">MCTC @ d+0.50m</label><input type="text" class="num-in" inputmode="text" id="sv_mMctP" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deductions -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="step-badge">D</div>
+            <div>
+              <h2 class="section-title">Deductible Weights (MT)</h2>
+              <p class="section-sub">Ballast, Fresh Water, Bunkers, LO &amp; Others</p>
+            </div>
+          </div>
+          <strong style="font-family:var(--mono);color:var(--primary);font-size:12.5px" id="svDeductTotal">Total: 0.0 t</strong>
+        </div>
+        <div class="row-gap">
+          <div class="grid-3">
+            <div class="field"><label for="sv_bw">Ballast (BW)</label><input type="text" class="num-in" inputmode="text" id="sv_bw" /></div>
+            <div class="field"><label for="sv_fw">Fresh Water</label><input type="text" class="num-in" inputmode="text" id="sv_fw" /></div>
+            <div class="field"><label for="sv_hsfo">HSFO</label><input type="text" class="num-in" inputmode="text" id="sv_hsfo" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="sv_lsmgo">LSMGO</label><input type="text" class="num-in" inputmode="text" id="sv_lsmgo" /></div>
+            <div class="field"><label for="sv_lo">Lub. Oil (LO)</label><input type="text" class="num-in" inputmode="text" id="sv_lo" /></div>
+            <div class="field"><label for="sv_other">Other</label><input type="text" class="num-in" inputmode="text" id="sv_other" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stage Calculation Card -->
+      <div class="card result-card" id="svStageResultCard"></div>
+
+    </div>
+
+    <!-- Survey Results & PDF Comparison View -->
+    <div id="surveyResultsView" class="row-gap" style="display:none">
+      <div class="card result-card" id="svComparisonCard"></div>
+
+      <!-- Remaining Cargo & One-Tap Bridge to Trimming -->
+      <div class="card seq-card" id="svToTrimBridgeCard"></div>
+
+      <!-- Remarks & Export PDF -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="step-badge">R</div>
+            <div>
+              <h2 class="section-title">Remarks &amp; A4 PDF Export</h2>
+              <p class="section-sub">Printable single-page A4 Draft Survey Report</p>
+            </div>
+          </div>
+        </div>
+        <div class="row-gap">
+          <div class="field">
+            <label for="sv_remark">Survey Remark (Optional)</label>
+            <textarea id="sv_remark" placeholder="Sea state, swell, weather, ballast remarks..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="sm-btn primary" id="btnExportPdf" style="flex:1;padding:9px">Export A4 PDF</button>
+            <button type="button" class="sm-btn soft" id="btnCopySurveyText" style="flex:1;padding:9px">Copy Text Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== TAB 3: EVEN-KEEL TRIMMING TABLE ==================== -->
+  <section id="panelTable" class="tab-panel">
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="step-badge">T</div>
+          <div>
+            <h2 class="section-title">Even-Keel Trimming Table (Auto-Generated)</h2>
+            <p class="section-sub" id="genTableSub">Generated from Hydrostatics + Hold LCGs</p>
+          </div>
+        </div>
+        <button type="button" class="sm-btn soft" id="btnGoVesselFromTable">Edit Vessel →</button>
+      </div>
+
+      <div class="row-gap">
+        <div class="table-scroll">
+          <table class="spec-table" id="genTrimTable"></table>
+        </div>
+        <p class="helper-note">
+          Even-Keel only. Each cell shows <strong style="color:var(--primary)">ΔdA (top)</strong> / <strong style="color:var(--accent)">ΔdF (bottom)</strong> per <span id="ttLegendUnit">100</span> MT in <span id="ttLegendDim">m</span>. Interpolated by <strong>QM Draft</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="step-badge">I</div>
+          <div>
+            <h2 class="section-title">Live QM Draft Interpolation Check</h2>
+            <p class="section-sub">Lookup Even-Keel Hydrostatics &amp; ΔdA / ΔdF by QM Draft</p>
+          </div>
+        </div>
+      </div>
+      <div class="row-gap">
+        <div class="field">
+          <label for="lu_draft">Quarter Mean Draft QM (m)</label>
+          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="lu_draft" />
+        </div>
+        <div class="info-strip" id="lu_hydroStrip"></div>
+        <div class="table-scroll">
+          <table class="spec-table" id="lu_holdsTable"></table>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== TAB 4: CARGO TRIMMING (2-HOLD & 3-HOLD) ==================== -->
+  <section id="panelTrim" class="tab-panel">
+
+    <div class="sub-tabs" id="trimModeTabs">
+      <button type="button" class="sub-tab-btn active" data-val="2">2-HOLD TRIMMING (LCG)</button>
+      <button type="button" class="sub-tab-btn" data-val="3">3-HOLD (TRIMMING TABLE)</button>
+    </div>
+
+    <!-- Visual Vessel Card (shared for 2H / 3H) -->
+    <div class="card card-visual">
+      <div class="visual-top">
+        <span class="visual-title" id="trimVisualTitle">2-HOLD TRIMMING (LCG + EVEN-KEEL TABLE)</span>
+        <div class="hull-toggle" id="hullToggleTrim">
+          <button type="button" data-val="7" class="active">7 HOLDS</button>
+          <button type="button" data-val="9">9 HOLDS</button>
+        </div>
+      </div>
+
+      <div class="ship-box">
+        <svg id="shipSvgTrim" class="ship-svg" viewBox="0 0 380 112" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="ship-legend">
+        <span>◄ AFT</span>
+        <span class="trim-pill" id="shipTrimLabel">Target: —</span>
+        <span>FWD ►</span>
+      </div>
+
+      <div class="stage-bar" id="stageBarTrim"></div>
+
+      <div class="hold-picker-wrap">
+        <div class="hold-picker-hint">
+          <span id="pickerHintTrim">Tap 2 Holds to Trim (highlighted on vessel)</span>
+          <span id="pickerCountTrim">2 / 2 selected</span>
+        </div>
+        <div class="hold-picker-grid" id="holdPickerTrim"></div>
+      </div>
+
+      <div class="loaded-holds-grid" id="loadedHoldsTrim"></div>
+    </div>
+
+    <!-- Remaining Cargo (Auto from Survey OR Manual) & Initial Drafts (AFT / MID / FWD) -->
+    <div class="card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="step-badge">1</div>
+          <div>
+            <h2 class="section-title">Remaining Cargo &amp; Initial Drafts (AFT / MID / FWD)</h2>
+            <p class="section-sub">Auto-calculated from Draft Survey or Manual Input</p>
+          </div>
+        </div>
+        <button type="button" class="sm-btn accent" id="btnPullFromSurvey">↓ Pull from Survey</button>
+      </div>
+
+      <div class="row-gap">
+        <!-- Auto / Manual Remaining Cargo Box -->
+        <div class="cargo-mode-box row-gap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <label style="color:var(--text);font-size:11.5px">Cargo Remaining to Load W (MT)</label>
+            <div class="hull-toggle" id="cargoSourceToggle">
+              <button type="button" data-val="auto" class="active">Auto (Survey)</button>
+              <button type="button" data-val="manual">Manual</button>
+            </div>
+          </div>
+
+          <div id="autoCargoPanel" class="row-gap">
+            <div class="grid-2">
+              <div class="field">
+                <label for="tr_targetCargo">Target / B/L Cargo (MT)</label>
+                <input type="text" class="num-in" inputmode="text" id="tr_targetCargo" />
+              </div>
+              <div class="field">
+                <label for="tr_autoW_ro">Auto Remaining W (MT)</label>
+                <input type="text" id="tr_autoW_ro" disabled />
+              </div>
+            </div>
+            <p class="helper-note" id="tr_autoBreakdown"></p>
+          </div>
+
+          <div id="manualCargoPanel" style="display:none">
+            <div class="field">
+              <label for="tr_manualW">Manual Cargo to Load W (MT)</label>
+              <input type="text" class="num-in" inputmode="text" id="tr_manualW" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Initial Drafts: AFT (Left) | MID (Center) | FWD (Right) -->
+        <div class="grid-3">
+          <div class="field"><label for="tr_da">Initial AFT (m)</label><input type="text" class="num-in" inputmode="text" id="tr_da" /></div>
+          <div class="field"><label for="tr_dm">Initial MID (m)</label><input type="text" class="num-in" inputmode="text" id="tr_dm" /></div>
+          <div class="field"><label for="tr_df">Initial FWD (m)</label><input type="text" class="num-in" inputmode="text" id="tr_df" /></div>
+        </div>
+
+        <div class="info-strip">
+          <span>Actual Trim / QM Draft:</span>
+          <strong id="tr_actualBadge">—</strong>
+        </div>
+
+        <div class="info-strip">
+          <span>Even-Keel Table @ QM:</span>
+          <strong id="tr_hydroBadge">—</strong>
+        </div>
+
+        <div>
+          <label>Required Trim (supports negative − for Head)</label>
+          <div class="grid-2" style="margin-top:4px; align-items:center">
+            <input type="text" class="num-in" inputmode="text" id="tr_reqTrim" placeholder="m" />
+            <div class="seg-group" id="tr_reqDir">
+              <button type="button" class="seg-btn active" data-val="STERN">Stern (+)</button>
+              <button type="button" class="seg-btn" data-val="HEAD">Head (−)</button>
+              <button type="button" class="seg-btn" data-val="EVEN">Even (0)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-Hold Constraint Card (visible only in 3-Hold mode) -->
+    <div class="card" id="trim3ConstraintCard" style="display:none">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="step-badge">2</div>
+          <div>
+            <h2 class="section-title">3-Hold Distribution Constraint</h2>
+            <p class="section-sub">Condition to solve W₁, W₂, W₃ uniquely</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-gap">
+        <div id="h3_constraintCards" class="row-gap">
+          <div class="radio-card active" data-val="FIXED">
+            <div class="radio-card-title">1. Fixed Hold Tonnage</div>
+            <div class="radio-card-sub">Fix cargo weight in 1 selected hold; solve the remaining 2 holds</div>
+          </div>
+          <div class="radio-card" data-val="RATIO">
+            <div class="radio-card-title">2. Ratio Between 2 Holds</div>
+            <div class="radio-card-sub">Set tonnage ratio between 2 holds (e.g. 40 : 60); solve all 3 holds</div>
+          </div>
+          <div class="radio-card" data-val="EQUAL_MID">
+            <div class="radio-card-title">3. Equal Mid Hold (W_mid = W / 3)</div>
+            <div class="radio-card-sub">Assign 1/3 total cargo to middle hold; solve outer holds</div>
+          </div>
+        </div>
+
+        <div id="h3_fixedPanel" class="row-gap">
+          <div>
+            <label>Select Fixed Hold</label>
+            <div class="seg-group" id="h3_fixedSlotGroup" style="margin-top:4px">
+              <button type="button" class="seg-btn" data-val="0">CH1</button>
+              <button type="button" class="seg-btn active" data-val="1">CH4</button>
+              <button type="button" class="seg-btn" data-val="2">CH7</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="h3_fixedW" id="h3_fixedWLbl">Fixed Tonnage (MT)</label>
+            <input type="text" class="num-in" inputmode="text" id="h3_fixedW" />
+          </div>
+        </div>
+
+        <div id="h3_ratioPanel" class="row-gap" style="display:none">
+          <div>
+            <label>Select Hold Pair for Ratio</label>
+            <div class="seg-group" id="h3_ratioPairGroup" style="margin-top:4px">
+              <button type="button" class="seg-btn active" data-val="0-1">H1 : H2</button>
+              <button type="button" class="seg-btn" data-val="1-2">H2 : H3</button>
+              <button type="button" class="seg-btn" data-val="0-2">H1 : H3</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="h3_ratioA" id="h3_ratioALbl">Ratio A (%)</label><input type="text" class="num-in" inputmode="text" id="h3_ratioA" /></div>
+            <div class="field"><label for="h3_ratioB" id="h3_ratioBLbl">Ratio B (%)</label><input type="text" class="num-in" inputmode="text" id="h3_ratioB" /></div>
+          </div>
+        </div>
+
+        <div id="h3_equalPanel" style="display:none">
+          <p class="helper-note" id="h3_equalNote" style="color:var(--primary);font-weight:700"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card result-card" id="trimResultCard"></div>
+    <div class="card seq-card" id="trimSeqCard"></div>
+
+  </section>
+
+  <div class="app-credit">Draft Survey &amp; Cargo Trimming • 2/OFF DANG MINH THUC-PROMOS</div>
+
+</main>
+
+<!-- Printable A4 Report Container (Visible only when exporting/printing PDF) -->
+<div id="printArea"></div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+  <div class="modal-box">
+    <h3 class="modal-title" id="resetModalTitle">Confirm Reset</h3>
+    <p class="modal-text">Reset all vessel particulars, mark offsets, hold LCGs, hydrostatics, draft surveys, and trimming inputs to defaults?</p>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn" id="btnCancelReset">Cancel</button>
+      <button type="button" class="modal-btn confirm-danger" id="btnConfirmReset">Confirm Reset</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Done</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "draft_survey_trim_suite_v1";
+
+  const VESSEL_PRESETS = {
+    7: {
+      name: "MV Panamax Star",
+      flag: "Panama",
+      pol: "Port Hedland",
+      pod: "Qingdao",
+      label: "Panamax 7-Hold Bulk Carrier",
+      lbp: "220.0",
+      refDens: "1.025",
+      lightship: "12800",
+      constant: "180",
+      keel: "0.000",
+      targetCargo: "72000",
+      tableUnit: "100",
+      tableDimUnit: "m",
+      refMode: "AP_OR_MIDSHIP",
+      marks: { aA: "-5.0", mA: "0.0", fA: "2.5", aB: "-7.0", mB: "0.0", fB: "4.0", lbmA: "", lbmB: "" },
+      holds: [
+        { id: 1, name: "CH1", lcg: "186.0" },
+        { id: 2, name: "CH2", lcg: "160.5" },
+        { id: 3, name: "CH3", lcg: "135.0" },
+        { id: 4, name: "CH4", lcg: "109.5" },
+        { id: 5, name: "CH5", lcg: "84.0" },
+        { id: 6, name: "CH6", lcg: "58.5" },
+        { id: 7, name: "CH7", lcg: "34.0" }
+      ],
+      hydrostatics: [
+        { draft: "6.00",  disp: "32500", tpc: "59.80", mtc: "790.0",  lcf: "112.40" },
+        { draft: "7.00",  disp: "38560", tpc: "61.40", mtc: "832.0",  lcf: "111.50" },
+        { draft: "8.00",  disp: "44770", tpc: "62.80", mtc: "870.0",  lcf: "110.60" },
+        { draft: "9.00",  disp: "51110", tpc: "64.00", mtc: "905.0",  lcf: "109.70" },
+        { draft: "10.00", disp: "57565", tpc: "65.10", mtc: "938.0",  lcf: "108.90" },
+        { draft: "11.00", disp: "64120", tpc: "66.00", mtc: "966.0",  lcf: "108.10" },
+        { draft: "12.00", disp: "70760", tpc: "66.80", mtc: "992.0",  lcf: "107.40" },
+        { draft: "13.00", disp: "77475", tpc: "67.50", mtc: "1018.0", lcf: "106.60" },
+        { draft: "14.00", disp: "84260", tpc: "68.20", mtc: "1044.0", lcf: "105.90" },
+        { draft: "15.00", disp: "91115", tpc: "68.90", mtc: "1070.0", lcf: "105.20" }
+      ],
+      surveys: [
+        {
+          date: "2026-11-24",
+          ap: "7.45", as: "7.49", mp: "6.84", ms: "6.88", fp: "6.22", fs: "6.26",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.022", bw: "22500", fw: "180", hsfo: "650", lsmgo: "120", lo: "25", other: "40"
+        },
+        {
+          date: "2026-11-26",
+          ap: "13.68", as: "13.72", mp: "13.42", ms: "13.46", fp: "13.08", fs: "13.12",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.023", bw: "120", fw: "160", hsfo: "635", lsmgo: "118", lo: "25", other: "40"
+        }
+      ],
+      defaultSel2: [0, 6],
+      defaultSel3: [0, 3, 6]
+    },
+    9: {
+      name: "MV Sakura Queen",
+      flag: "Panama",
+      pol: "Port Hedland",
+      pod: "Qingdao",
+      label: "Capesize 9-Hold Bulk Carrier",
+      lbp: "285.0",
+      refDens: "1.025",
+      lightship: "24500",
+      constant: "320",
+      keel: "0.000",
+      targetCargo: "178000",
+      tableUnit: "100",
+      tableDimUnit: "m",
+      refMode: "MIDSHIP_AFT_POS",
+      marks: { aA: "-8.5", mA: "0.0", fA: "3.2", aB: "-10.5", mB: "0.0", fB: "5.0", lbmA: "", lbmB: "" },
+      holds: [
+        { id: 1, name: "CH1", lcg: "-103.5" },
+        { id: 2, name: "CH2", lcg: "-77.5" },
+        { id: 3, name: "CH3", lcg: "-51.5" },
+        { id: 4, name: "CH4", lcg: "-25.5" },
+        { id: 5, name: "CH5", lcg: "0.5" },
+        { id: 6, name: "CH6", lcg: "26.5" },
+        { id: 7, name: "CH7", lcg: "52.5" },
+        { id: 8, name: "CH8", lcg: "78.5" },
+        { id: 9, name: "CH9", lcg: "104.5" }
+      ],
+      hydrostatics: [
+        { draft: "5.00",  disp: "51908.5",   tpc: "110.30", mtc: "1885.09", lcf: "-9.42" },
+        { draft: "6.00",  disp: "63000.54",  tpc: "111.46", mtc: "1930.88", lcf: "-9.32" },
+        { draft: "7.00",  disp: "74194.27",  tpc: "112.41", mtc: "1972.87", lcf: "-9.03" },
+        { draft: "8.00",  disp: "85478.01",  tpc: "113.29", mtc: "2014.54", lcf: "-8.51" },
+        { draft: "9.00",  disp: "96859.12",  tpc: "114.41", mtc: "2071.21", lcf: "-7.54" },
+        { draft: "10.00", disp: "108371.27", tpc: "115.91", mtc: "2152.95", lcf: "-5.99" },
+        { draft: "11.00", disp: "120049.36", tpc: "117.69", mtc: "2250.29", lcf: "-4.12" },
+        { draft: "12.00", disp: "131905.03", tpc: "119.41", mtc: "2348.24", lcf: "-2.27" },
+        { draft: "13.00", disp: "143915.20", tpc: "120.79", mtc: "2430.15", lcf: "-0.75" },
+        { draft: "14.00", disp: "156049.17", tpc: "121.89", mtc: "2495.89", lcf: "0.44" },
+        { draft: "15.00", disp: "168281.91", tpc: "122.77", mtc: "2550.68", lcf: "1.42" },
+        { draft: "16.00", disp: "180594.56", tpc: "123.45", mtc: "2591.91", lcf: "2.15" },
+        { draft: "17.00", disp: "192964.00", tpc: "123.92", mtc: "2619.91", lcf: "2.65" },
+        { draft: "18.00", disp: "205371.72", tpc: "124.23", mtc: "2637.39", lcf: "2.96" },
+        { draft: "19.00", disp: "217804.86", tpc: "124.43", mtc: "2651.06", lcf: "3.20" },
+        { draft: "19.30", disp: "221537.91", tpc: "124.45", mtc: "2654.77", lcf: "3.26" }
+      ],
+      surveys: [
+        {
+          date: "2026-11-24",
+          ap: "8.80", as: "8.84", mp: "7.95", ms: "7.99", fp: "7.10", fs: "7.14",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.024", bw: "58000", fw: "240", hsfo: "1250", lsmgo: "190", lo: "45", other: "60"
+        },
+        {
+          date: "2026-11-26",
+          ap: "17.75", as: "17.79", mp: "17.42", ms: "17.46", fp: "17.00", fs: "17.04",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.024", bw: "350", fw: "210", hsfo: "1220", lsmgo: "185", lo: "45", other: "60"
+        }
+      ],
+      defaultSel2: [0, 8],
+      defaultSel3: [0, 4, 8]
+    }
+  };
+
+  function makeDefaultState(holdCount = 9) {
+    const p = VESSEL_PRESETS[holdCount];
+    return {
+      theme: "light",
+      activeTab: "survey",
+      surveySub: "0", // "0"=Initial, "1"=Final/Interm, "results"=Results & PDF
+      trimMode: 2,    // 2 or 3
+      holdCount,
+      // Vessel particulars
+      v_name: p.name,
+      v_flag: p.flag,
+      v_pol: p.pol,
+      v_pod: p.pod,
+      s_lbp: p.lbp,
+      v_refDens: p.refDens,
+      v_lightship: p.lightship,
+      v_constant: p.constant,
+      v_keel: p.keel,
+      v_targetCargo: p.targetCargo,
+      refMode: p.refMode,
+      s_tableUnit: p.tableUnit,
+      s_tableDimUnit: p.tableDimUnit,
+      marks: Object.assign({}, p.marks),
+      holds: p.holds.map((h) => Object.assign({}, h)),
+      hydrostatics: p.hydrostatics.map((r) => Object.assign({}, r)),
+      // Collapsible states (hidden by default to prevent accidental edits)
+      showMarksSection: false,
+      showLcgSection: false,
+      showHydroSection: false,
+      // Draft Survey stages
+      surveys: [
+        Object.assign({}, p.surveys[0], { ab: Object.assign({}, p.surveys[0].ab) }),
+        Object.assign({}, p.surveys[1], { ab: Object.assign({}, p.surveys[1].ab) })
+      ],
+      sv_remark: "",
+      // Trimming Table check
+      lu_draft: holdCount === 9 ? "17.42" : "13.43",
+      // Trimming inputs (shared AFT/MID/FWD & Auto/Manual Remaining Cargo)
+      cargoSource: "auto", // "auto" | "manual"
+      tr_manualW: holdCount === 9 ? "6500" : "3500",
+      tr_da: holdCount === 9 ? "17.77" : "13.70",
+      tr_dm: holdCount === 9 ? "17.44" : "13.44",
+      tr_df: holdCount === 9 ? "17.02" : "13.10",
+      tr_reqTrim: "1.00",
+      tr_reqDir: "STERN",
+      // 2-Hold & 3-Hold selections & sequences
+      sel2: p.defaultSel2.slice(),
+      seq2: p.defaultSel2.slice(),
+      stage2: 2,
+      sel3: p.defaultSel3.slice(),
+      seq3: p.defaultSel3.slice(),
+      stage3: 3,
+      h3_constraint: "FIXED",
+      h3_fixedSlot: 1,
+      h3_fixedW: holdCount === 9 ? "2000" : "1200",
+      h3_ratioPair: "0-1",
+      h3_ratioA: "40",
+      h3_ratioB: "60"
+    };
+  }
+
+  let state = loadState();
+  let cachedFullHydro = null;
+  let cachedTrimTable = null;
+  let hydroFilterQuery = "";
+  let editingHydroIdx = -1;
+  let lastSurveyCalc = { s0: null, s1: null, loadedCargo: NaN, remainingCargo: NaN, activeStageForTrim: 1 };
+  let lastFocusedNumInput = null;
+  let lastTrimReport = "";
+  let lastSurveyTextReport = "";
+  let lastPdfReport = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const hc = parsed.holdCount === 7 ? 7 : 9;
+        const base = makeDefaultState(hc);
+        const merged = Object.assign(base, parsed);
+        merged.marks = Object.assign({}, base.marks, parsed.marks || {});
+        if (!Array.isArray(merged.holds) || merged.holds.length !== hc) merged.holds = base.holds;
+        if (!Array.isArray(merged.hydrostatics) || !merged.hydrostatics.length) merged.hydrostatics = base.hydrostatics;
+        if (!Array.isArray(merged.surveys) || merged.surveys.length !== 2) merged.surveys = base.surveys;
+        else {
+          merged.surveys = [0, 1].map((i) => Object.assign({}, base.surveys[i], merged.surveys[i], {
+            ab: Object.assign({}, base.surveys[i].ab, (merged.surveys[i] && merged.surveys[i].ab) || {})
+          }));
+        }
+        return merged;
+      }
+    } catch (_) {}
+    return makeDefaultState(9);
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function num(val) {
+    if (val === "" || val === null || val === undefined) return NaN;
+    const s = String(val).trim().replace(",", ".").replace("−", "-");
+    if (s === "-" || s === "+" || s === "." || s === "-." || s === "+.") return NaN;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function optNum(val) {
+    if (String(val || "").trim() === "") return 0;
+    return num(val);
+  }
+
+  function fmt(v, d = 2) { return Number.isFinite(v) ? v.toFixed(d) : "—"; }
+  function fmtSigned(v, d = 3) { return Number.isFinite(v) ? (v >= 0 ? "+" : "") + v.toFixed(d) : "—"; }
+  function fmtTrim(t) {
+    if (!Number.isFinite(t)) return "—";
+    if (Math.abs(t) < 0.0005) return "0.00 m (Even)";
+    return t > 0 ? `+${t.toFixed(2)} m (Stern)` : `${t.toFixed(2)} m (Head)`;
+  }
+  function dirSign(dir) { return dir === "STERN" ? 1 : (dir === "HEAD" ? -1 : 0); }
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function calcQM(da, dm, df) {
+    return (Number.isFinite(da) && Number.isFinite(dm) && Number.isFinite(df)) ? (da + df + 6.0 * dm) / 8.0 : NaN;
+  }
+  function fmtDeflection(da, dm, df) {
+    if (!Number.isFinite(da) || !Number.isFinite(dm) || !Number.isFinite(df)) return "";
+    const def = dm - (da + df) / 2.0;
+    if (Math.abs(def) < 0.004) return "Zero Hog/Sag";
+    return def > 0 ? `Sag ${fmt(def, 3)}m` : `Hog ${fmt(Math.abs(def), 3)}m`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function copyText(text) {
+    if (!text) return;
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+      try { window.AndroidBridge.copyText(text); showToast("Copied to clipboard"); return; } catch (_) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard")).catch(() => fallbackCopy(text));
+    } else { fallbackCopy(text); }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast("Copied to clipboard"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  // ==================== SHARED HYDROSTATIC & EVEN-KEEL TRIMMING TABLE ====================
+  function lerp(a, b, f) { return a + (b - a) * f; }
+
+  // LCF from AP (m, increasing Forward) for draft distribution
+  function lcfFromAp(lcf, lbp, refMode) {
+    if (refMode === "MIDSHIP_AFT_POS") return lbp / 2.0 - lcf;
+    if (Math.abs(lcf) < lbp * 0.25) return lbp / 2.0 + lcf;
+    return lcf;
+  }
+
+  // LCF from Midship (m, positive Aft) for Draft Survey 1st Trim Correction
+  function lcfMidshipAftPos(lcf, lbp, refMode) {
+    if (refMode === "MIDSHIP_AFT_POS") return lcf;
+    if (Math.abs(lcf) < lbp * 0.25) return -lcf;
+    return (lbp / 2.0) - lcf;
+  }
+
+  function computeHoldDeltas(hydro, lbp, unitW, refMode, holds) {
+    const sinkM = unitW / (hydro.tpc * 100.0);
+    const xLcfAp = Math.max(0.1 * lbp, Math.min(0.9 * lbp, lcfFromAp(hydro.lcf, lbp, refMode)));
+    const rA = xLcfAp / lbp;
+    const rF = 1.0 - rA;
+
+    return holds.map((h) => {
+      const lcg = num(h.lcg);
+      if (!Number.isFinite(lcg)) return { dA: NaN, dF: NaN, dTrim: NaN };
+      const armAft = refMode === "AP_OR_MIDSHIP" ? (hydro.lcf - lcg) : (lcg - hydro.lcf);
+      const dTrimM = (unitW * armAft) / (hydro.mtc * 100.0);
+      const dA = sinkM + dTrimM * rA;
+      const dF = sinkM - dTrimM * rF;
+      return { dA, dF, dTrim: dA - dF };
+    });
+  }
+
+  // Build FULL sorted Even-Keel Hydrostatic cache (for exact Draft Survey)
+  // AND 1.0 m-step Even-Keel Trimming Table (1m, 2m, ... to max draft)
+  function buildTrimmingTable() {
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const unitW = num(state.s_tableUnit) > 0 ? num(state.s_tableUnit) : 100.0;
+    const refMode = state.refMode;
+
+    const cleanRows = state.hydrostatics
+      .map((r) => ({
+        draft: num(r.draft),
+        disp: num(r.disp),
+        tpc: num(r.tpc),
+        mtc: num(r.mtc),
+        lcf: num(r.lcf)
+      }))
+      .filter((r) => Number.isFinite(r.draft) && r.tpc > 0 && r.mtc > 0 && Number.isFinite(r.lcf))
+      .sort((a, b) => a.draft - b.draft);
+
+    if (!cleanRows.length) {
+      cachedFullHydro = null;
+      cachedTrimTable = null;
+      return null;
+    }
+
+    cachedFullHydro = {
+      rows: cleanRows,
+      minDraft: cleanRows[0].draft,
+      maxDraft: cleanRows[cleanRows.length - 1].draft
+    };
+
+    // Extract 1.0 m step drafts (e.g. 5m, 6m, ..., 19m + max draft 19.3m) for Trimming Table
+    const minD = cachedFullHydro.minDraft;
+    const maxD = cachedFullHydro.maxDraft;
+    const stepDrafts = [];
+    const addDraft = (d) => {
+      if (!stepDrafts.some((x) => Math.abs(x - d) < 1e-4)) stepDrafts.push(d);
+    };
+
+    // Include start draft, every 1.0 m whole-meter up to max, and final draft
+    addDraft(minD);
+    const firstWhole = Math.ceil(minD - 1e-6);
+    const lastWhole = Math.floor(maxD + 1e-6);
+    for (let d = firstWhole; d <= lastWhole; d += 1) {
+      if (d >= minD - 1e-6 && d <= maxD + 1e-6) addDraft(d);
+    }
+    addDraft(maxD);
+    stepDrafts.sort((a, b) => a - b);
+
+    const rows = stepDrafts.map((d) => {
+      const hydro = lookupHydroFull(d);
+      return {
+        draft: d,
+        disp: hydro.disp,
+        tpc: hydro.tpc,
+        mtc: hydro.mtc,
+        lcf: hydro.lcf,
+        holds: computeHoldDeltas(hydro, lbp, unitW, refMode, state.holds)
+      };
+    });
+
+    cachedTrimTable = { lbp, unitW, rows, minDraft: rows[0].draft, maxDraft: rows[rows.length - 1].draft };
+    return cachedTrimTable;
+  }
+
+  // Binary-search linear interpolation on FULL Hydrostatic Table (used for exact Draft Survey)
+  function lookupHydroFull(targetDraft) {
+    if (!cachedFullHydro) buildTrimmingTable();
+    if (!cachedFullHydro || !cachedFullHydro.rows.length || !Number.isFinite(targetDraft)) return null;
+
+    const rows = cachedFullHydro.rows;
+    const n = rows.length;
+    if (n === 1 || targetDraft <= rows[0].draft) {
+      return Object.assign({}, rows[0], { clamped: targetDraft < rows[0].draft });
+    }
+    if (targetDraft >= rows[n - 1].draft) {
+      return Object.assign({}, rows[n - 1], { clamped: targetDraft > rows[n - 1].draft });
+    }
+
+    let lo = 0, hi = n - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (rows[mid].draft <= targetDraft) lo = mid; else hi = mid;
+    }
+    const r0 = rows[lo], r1 = rows[hi];
+    const span = r1.draft - r0.draft;
+    const f = span > 1e-9 ? (targetDraft - r0.draft) / span : 0;
+    const disp = (Number.isFinite(r0.disp) && Number.isFinite(r1.disp)) ? lerp(r0.disp, r1.disp, f) : NaN;
+    return {
+      draft: targetDraft,
+      disp,
+      tpc: lerp(r0.tpc, r1.tpc, f),
+      mtc: lerp(r0.mtc, r1.mtc, f),
+      lcf: lerp(r0.lcf, r1.lcf, f),
+      clamped: false
+    };
+  }
+
+  function lookupTrimTable(targetDraft) {
+    const tt = cachedTrimTable || buildTrimmingTable();
+    if (!tt || !tt.rows.length || !Number.isFinite(targetDraft)) return null;
+
+    const rows = tt.rows;
+    let i0 = 0, i1 = 0, f = 0, clamped = false;
+    if (rows.length === 1 || targetDraft <= rows[0].draft) {
+      i0 = 0; i1 = 0; f = 0; clamped = targetDraft < rows[0].draft;
+    } else if (targetDraft >= rows[rows.length - 1].draft) {
+      i0 = rows.length - 1; i1 = i0; f = 0; clamped = targetDraft > rows[i0].draft;
+    } else {
+      for (let i = 0; i < rows.length - 1; i++) {
+        if (targetDraft >= rows[i].draft && targetDraft <= rows[i + 1].draft) {
+          i0 = i; i1 = i + 1;
+          const span = rows[i1].draft - rows[i0].draft;
+          f = span > 1e-9 ? (targetDraft - rows[i0].draft) / span : 0;
+          break;
+        }
+      }
+    }
+
+    const r0 = rows[i0], r1 = rows[i1];
+    const disp = (Number.isFinite(r0.disp) && Number.isFinite(r1.disp)) ? lerp(r0.disp, r1.disp, f) : NaN;
+    const holds = state.holds.map((_, idx) => {
+      const dA = lerp(r0.holds[idx].dA, r1.holds[idx].dA, f);
+      const dF = lerp(r0.holds[idx].dF, r1.holds[idx].dF, f);
+      return { dA, dF, dTrim: dA - dF };
+    });
+
+    return {
+      qmDraft: targetDraft,
+      unitW: tt.unitW,
+      disp,
+      tpc: lerp(r0.tpc, r1.tpc, f),
+      mtc: lerp(r0.mtc, r1.mtc, f),
+      lcf: lerp(r0.lcf, r1.lcf, f),
+      holds,
+      clamped
+    };
+  }
+
+  // ==================== DRAFT SURVEY ENGINE (100% FAITHFUL TO DraftSurvey.java) ====================
+  function computeSurveyStage(stageIdx) {
+    const sv = state.surveys[stageIdx];
+    const lbp = num(state.s_lbp);
+    if (!(lbp > 0)) return { valid: false, error: "Enter valid LBP > 0 in VESSEL tab." };
+
+    const getOffset = (station) => {
+      const useB = sv.ab[station] === "B";
+      const key = station === "aft" ? (useB ? "aB" : "aA")
+        : (station === "mid" ? (useB ? "mB" : "mA") : (useB ? "fB" : "fA"));
+      return optNum(state.marks[key]);
+    };
+
+    const aftOffset = getOffset("aft");
+    const midOffset = getOffset("mid");
+    const fwdOffset = getOffset("fwd");
+    if (!Number.isFinite(aftOffset) || !Number.isFinite(midOffset) || !Number.isFinite(fwdOffset)) {
+      return { valid: false, error: "Invalid draught mark offsets in VESSEL tab." };
+    }
+
+    const midMarkPos = lbp / 2.0 + midOffset;
+    const aftMarkPos = lbp + aftOffset;
+    if (!(fwdOffset < midMarkPos && midMarkPos < aftMarkPos)) {
+      return { valid: false, error: "Mark offsets must be ordered Forward < Midships < Aft." };
+    }
+
+    const geomLbm = aftMarkPos - fwdOffset;
+    let lbm = geomLbm;
+    if (sv.ab.fwd === sv.ab.aft) {
+      const lbmStr = sv.ab.fwd === "B" ? state.marks.lbmB : state.marks.lbmA;
+      if (String(lbmStr || "").trim() !== "") {
+        const enteredLbm = num(lbmStr);
+        if (!(enteredLbm > 0)) return { valid: false, error: "LBM must be > 0." };
+        if (Math.abs(enteredLbm - geomLbm) > 0.01 + 1e-9) {
+          return { valid: false, error: `LBM (${fmt(enteredLbm, 3)}m) differs from geometric LBM (${fmt(geomLbm, 3)}m) by > 0.01m.` };
+        }
+        lbm = enteredLbm;
+      }
+    }
+
+    const ap = num(sv.ap), as = num(sv.as), mp = num(sv.mp), ms = num(sv.ms), fp = num(sv.fp), fs = num(sv.fs);
+    if (![ap, as, mp, ms, fp, fs].every((v) => Number.isFinite(v) && v > 0)) {
+      return { valid: false, error: "Enter all 6 observed draughts (> 0 m)." };
+    }
+
+    const aftObs = (ap + as) / 2.0;
+    const midObs = (mp + ms) / 2.0;
+    const fwdObs = (fp + fs) / 2.0;
+    const apparentTrim = aftObs - fwdObs;
+    const slope = apparentTrim / lbm;
+
+    const aftCorr = -slope * aftOffset;
+    const midCorr = -slope * midOffset;
+    const fwdCorr = -slope * fwdOffset;
+    const aft = aftObs + aftCorr;
+    const mid = midObs + midCorr;
+    const fwd = fwdObs + fwdCorr;
+
+    const trueTrim = aft - fwd;
+    const endMean = (fwd + aft) / 2.0;
+    const meanOfMeans = (endMean + mid) / 2.0;
+    const quarterMean = (meanOfMeans + mid) / 2.0;
+    const hogSag = mid - endMean;
+
+    const keel = optNum(state.v_keel);
+    if (!Number.isFinite(keel) || keel < 0) return { valid: false, error: "Keel thickness must be >= 0." };
+    const lookupDraft = quarterMean - keel;
+    if (lookupDraft <= 0) return { valid: false, error: "Keel thickness exceeds QM draught." };
+
+    const geom = {
+      lbp, lbm, aftObs, midObs, fwdObs, aftCorr, midCorr, fwdCorr,
+      aft, mid, fwd, apparentTrim, trueTrim, meanOfMeans, quarterMean, hogSag, lookupDraft
+    };
+
+    // Hydrostatic values (CSV Table or Manual)
+    let disp, tpc, lcfRaw, mctM, mctP, hydroNote = "";
+    if (sv.hydroMode === "manual") {
+      disp = num(sv.mDisp);
+      tpc = num(sv.mTpc);
+      lcfRaw = num(sv.mLcf);
+      mctM = num(sv.mMctM);
+      mctP = num(sv.mMctP);
+      if (!(disp > 0) || !(tpc > 0) || !Number.isFinite(lcfRaw) || !(mctM > 0) || !(mctP > 0)) {
+        return { valid: false, geom, error: "Enter all manual Hydrostatic values (Disp, TPC, LCF, MCTC ±0.50m)." };
+      }
+      hydroNote = "Manual Hydrostatics";
+    } else {
+      if (!cachedFullHydro) buildTrimmingTable();
+      const fh = cachedFullHydro;
+      if (!fh || fh.rows.length < 2) {
+        return { valid: false, geom, error: "Import/enter at least 2 hydrostatic rows in VESSEL tab." };
+      }
+      const c = lookupHydroFull(lookupDraft);
+      const lo = lookupHydroFull(lookupDraft - 0.5);
+      const hi = lookupHydroFull(lookupDraft + 0.5);
+      if (!c || !(c.disp > 0)) {
+        return { valid: false, geom, error: "Hydrostatic table requires valid Displacement column (Disp > 0)." };
+      }
+      disp = c.disp; tpc = c.tpc; lcfRaw = c.lcf; mctM = lo.mtc; mctP = hi.mtc;
+      const outOfRange = (lookupDraft - 0.5 < fh.minDraft - 1e-4) || (lookupDraft + 0.5 > fh.maxDraft + 1e-4);
+      hydroNote = outOfRange
+        ? `Full Table (${fmt(fh.minDraft, 2)}–${fmt(fh.maxDraft, 2)}m • clamped ±0.5m)`
+        : `Full Table (${fh.rows.length} rows) @ ${fmt(lookupDraft, 3)}m`;
+    }
+
+    // LCF measured from midships positive Aft (matching DraftSurvey.java)
+    const lcfSurvey = (sv.hydroMode === "manual") ? lcfRaw : lcfMidshipAftPos(lcfRaw, lbp, state.refMode);
+
+    const refDens = num(state.v_refDens);
+    const dockDens = num(sv.dens);
+    if (!(refDens > 0)) return { valid: false, geom, error: "Table water density must be > 0." };
+    if (!(dockDens > 0)) return { valid: false, geom, error: "Enter Dock Water Density > 0 (e.g. 1.025)." };
+
+    const bw = optNum(sv.bw), fw = optNum(sv.fw), hsfo = optNum(sv.hsfo),
+          lsmgo = optNum(sv.lsmgo), lo = optNum(sv.lo), other = optNum(sv.other);
+    if ([bw, fw, hsfo, lsmgo, lo, other].some((v) => !Number.isFinite(v) || v < 0)) {
+      return { valid: false, geom, error: "Deductions must be >= 0." };
+    }
+    const deductibles = bw + fw + hsfo + lsmgo + lo + other;
+
+    // 1st & 2nd Trim Corrections (exact DraftSurvey.java formulas)
+    const firstTrimCorr = (100.0 * trueTrim * tpc * lcfSurvey) / lbp;
+    const secondTrimCorr = (50.0 * trueTrim * trueTrim * (mctP - mctM)) / lbp;
+    const trimCorrDisp = disp + firstTrimCorr + secondTrimCorr;
+    const correctedDisp = trimCorrDisp * (dockDens / refDens);
+    const densityCorr = correctedDisp - trimCorrDisp;
+    const netDisp = correctedDisp - deductibles;
+
+    const lightship = num(state.v_lightship);
+    const constant = optNum(state.v_constant);
+    const dwt = (lightship > 0) ? (correctedDisp - lightship) : NaN;
+    const cargoOnBoard = (lightship > 0 && Number.isFinite(constant)) ? (dwt - deductibles - constant) : NaN;
+
+    return {
+      valid: true,
+      date: sv.date || "",
+      geom,
+      hydro: { disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, note: hydroNote },
+      dockDens,
+      refDens,
+      deductions: { bw, fw, hsfo, lsmgo, lo, other, total: deductibles },
+      firstTrimCorr,
+      secondTrimCorr,
+      trimCorrDisp,
+      densityCorr,
+      correctedDisp,
+      netDisp,
+      dwt,
+      cargoOnBoard
+    };
+  }
+
+  function recomputeAllSurveys() {
+    const s0 = computeSurveyStage(0);
+    const s1 = computeSurveyStage(1);
+    let loadedCargo = NaN;
+    let sourceLabel = "";
+    let activeStageForTrim = 1;
+
+    if (s0.valid && s1.valid) {
+      loadedCargo = s1.netDisp - s0.netDisp;
+      sourceLabel = "Final − Initial Net Disp";
+      activeStageForTrim = 1;
+    } else if (s1.valid && Number.isFinite(s1.cargoOnBoard)) {
+      loadedCargo = s1.cargoOnBoard;
+      sourceLabel = "Final/Interm. Cargo on Board";
+      activeStageForTrim = 1;
+    } else if (s0.valid && Number.isFinite(s0.cargoOnBoard)) {
+      loadedCargo = s0.cargoOnBoard;
+      sourceLabel = "Initial Cargo on Board";
+      activeStageForTrim = 0;
+    }
+
+    const targetCargo = num(state.v_targetCargo);
+    const remainingCargo = (Number.isFinite(targetCargo) && Number.isFinite(loadedCargo))
+      ? (targetCargo - loadedCargo)
+      : NaN;
+
+    lastSurveyCalc = { s0, s1, loadedCargo, sourceLabel, targetCargo, remainingCargo, activeStageForTrim };
+    return lastSurveyCalc;
+  }
+
+  // ==================== CSV IMPORT (KEEP FULL TABLE FOR DRAFT SURVEY) ====================
+  function parseHydroCsv(rawText) {
+    const cleaned = String(rawText || "").replace(/^\uFEFF/, "");
+    const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return { error: "Empty file or text." };
+
+    const splitLine = (line) => {
+      if (line.includes("\t")) return line.split("\t").map((s) => s.trim().replace(/^"|"$/g, ""));
+      if (line.includes(";")) return line.split(";").map((s) => s.trim().replace(/^"|"$/g, ""));
+      const out = []; let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; continue; }
+        if (ch === "," && !inQ) { out.push(cur.trim()); cur = ""; } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    };
+
+    let startIdx = 0, colMap = null;
+    const firstCols = splitLine(lines[0]).map((s) => s.toLowerCase());
+    if (firstCols.some((c) => /[a-z]/.test(c))) {
+      startIdx = 1;
+      const findCol = (pats) => firstCols.findIndex((c) => pats.some((p) => c.includes(p)));
+      const iDraft = findCol(["draft", "draught", "mean"]);
+      const iTrim = findCol(["trim"]);
+      const iDisp = findCol(["disp", "displacement"]);
+      const iTpc = findCol(["tpc"]);
+      const iMtc = findCol(["mctc", "mtc"]);
+      const iLcf = findCol(["lcf"]);
+      if (iDraft >= 0 && iTpc >= 0 && iMtc >= 0 && iLcf >= 0) {
+        colMap = { iDraft, iTrim, iDisp, iTpc, iMtc, iLcf };
+      }
+    }
+
+    const rawParsed = [];
+    for (let i = startIdx; i < lines.length; i++) {
+      const cols = splitLine(lines[i]);
+      let d, t = 0, disp = NaN, tpc, mtc, lcf;
+      if (colMap) {
+        d = num(cols[colMap.iDraft]);
+        t = colMap.iTrim >= 0 ? num(cols[colMap.iTrim]) : 0;
+        disp = colMap.iDisp >= 0 ? num(cols[colMap.iDisp]) : NaN;
+        tpc = num(cols[colMap.iTpc]);
+        mtc = num(cols[colMap.iMtc]);
+        lcf = num(cols[colMap.iLcf]);
+      } else if (cols.length >= 5) {
+        d = num(cols[0]); disp = num(cols[1]); tpc = num(cols[2]); lcf = num(cols[3]); mtc = num(cols[4]);
+      } else if (cols.length === 4) {
+        d = num(cols[0]); tpc = num(cols[1]); mtc = num(cols[2]); lcf = num(cols[3]);
+      } else continue;
+
+      if (colMap && colMap.iTrim >= 0 && Number.isFinite(t) && Math.abs(t) > 1e-3) continue;
+      if (Number.isFinite(d) && Number.isFinite(tpc) && tpc > 0 && Number.isFinite(mtc) && mtc > 0 && Number.isFinite(lcf)) {
+        rawParsed.push({ draft: d, disp: Number.isFinite(disp) ? disp : NaN, tpc, mtc, lcf });
+      }
+    }
+
+    if (!rawParsed.length) return { error: "No valid Even-Keel rows found." };
+
+    rawParsed.sort((a, b) => a.draft - b.draft);
+    const formattedRows = rawParsed.map((r) => ({
+      draft: r.draft.toFixed(2),
+      disp: Number.isFinite(r.disp) ? String(r.disp) : "",
+      tpc: String(r.tpc),
+      mtc: String(r.mtc),
+      lcf: String(r.lcf)
+    }));
+
+    let detectedRefMode = null;
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220;
+    const lcfs = rawParsed.map((r) => r.lcf);
+    if (lcfs.some((v) => v < 0) && Math.max(...lcfs.map(Math.abs)) < lbp * 0.25 && rawParsed.length >= 2) {
+      detectedRefMode = (rawParsed[rawParsed.length - 1].lcf > rawParsed[0].lcf) ? "MIDSHIP_AFT_POS" : "AP_OR_MIDSHIP";
+    }
+    return { rows: formattedRows, detectedRefMode };
+  }
+
+  function applyImportedHydro(res) {
+    if (res.error) { showToast(res.error); return; }
+    state.hydrostatics = res.rows;
+    hydroFilterQuery = "";
+    editingHydroIdx = -1;
+    let datumMsg = "";
+    if (res.detectedRefMode && state.refMode !== res.detectedRefMode) {
+      state.refMode = res.detectedRefMode;
+      datumMsg = res.detectedRefMode === "MIDSHIP_AFT_POS" ? " • Datum: ⊗ (+Aft/-Fwd)" : " • Datum: ⊗ (+Fwd/-Aft)";
+    }
+    saveState(); renderAll();
+    const ttCount = cachedTrimTable ? cachedTrimTable.rows.length : 0;
+    showToast(`Loaded ${res.rows.length} full hydro rows • Generated ${ttCount} Trim Table rows (1m step)` + datumMsg);
+  }
+
+  // ==================== POURING SEQUENCE SIMULATOR ====================
+  function simulatePouringSequence(da0, dm0, df0, orderedSteps) {
+    let curDa = da0, curDm = dm0, curDf = df0;
+    const stages = [{
+      step: 0, label: "Initial", holdIdx: null, holdName: null, weightMt: 0,
+      pouredMap: {}, tableDA: null, tableDF: null, stepDA: 0, stepDM: 0, stepDF: 0,
+      da: curDa, dm: curDm, df: curDf, qm: calcQM(curDa, curDm, curDf), trim: curDa - curDf,
+      flag: (curDa - curDf) < -0.005 ? "By Head" : ""
+    }];
+
+    const pouredSoFar = {};
+    orderedSteps.forEach((st, idx) => {
+      const curQm = calcQM(curDa, curDm, curDf);
+      let lu = lookupTrimTable(curQm);
+      if (lu && lu.holds[st.holdIdx]) {
+        const h0 = lu.holds[st.holdIdx];
+        const estDM = ((st.weightMt / lu.unitW) * (h0.dA + h0.dF)) / 2.0;
+        lu = lookupTrimTable(curQm + estDM / 2.0) || lu;
+      }
+      const hCell = lu ? lu.holds[st.holdIdx] : { dA: 0, dF: 0 };
+      const unitW = lu ? lu.unitW : 100;
+      const stepDA = (st.weightMt / unitW) * hCell.dA;
+      const stepDF = (st.weightMt / unitW) * hCell.dF;
+      const stepDM = (stepDA + stepDF) / 2.0;
+
+      curDa += stepDA; curDm += stepDM; curDf += stepDF;
+      pouredSoFar[st.holdIdx] = (pouredSoFar[st.holdIdx] || 0) + st.weightMt;
+      const newTrim = curDa - curDf;
+
+      let flag = "";
+      if (newTrim < -0.005) flag = "⚠ Trims By Head at this step";
+      else if (newTrim > 3.0) flag = "⚠ Excessive Stern Trim (> 3.0 m)";
+
+      stages.push({
+        step: idx + 1, label: `Step ${idx + 1}: ${st.name}`, holdIdx: st.holdIdx, holdName: st.name,
+        weightMt: st.weightMt, pouredMap: Object.assign({}, pouredSoFar),
+        tableDA: hCell.dA, tableDF: hCell.dF, unitW,
+        stepDA, stepDM, stepDF,
+        da: curDa, dm: curDm, df: curDf, qm: calcQM(curDa, curDm, curDf), trim: newTrim, flag
+      });
+    });
+    return stages;
+  }
+
+  // ==================== BULK CARRIER 7/9-HOLD SVG ====================
+  function renderBulkCarrierSvg(svgId, selectedIndices, weightsByHoldIdx, trimM, interactiveMode, activePourHoldIdx = null) {
+    const svg = $(svgId);
+    const n = state.holdCount;
+    const selectedSet = new Set(selectedIndices);
+    let maxW = 0;
+    selectedIndices.forEach((idx) => { const w = weightsByHoldIdx[idx]; if (Number.isFinite(w) && w > maxW) maxW = w; });
+    if (maxW <= 0) maxW = 1;
+
+    const tiltDeg = Math.max(-3.2, Math.min(3.2, -(Number.isFinite(trimM) ? trimM : 0) * 1.25));
+    const startX = 74, endX = 326, gap = n === 9 ? 2.5 : 3.5;
+    const slotW = (endX - startX) / n;
+    const hatchY = 44, holdY = 48, holdH = 34;
+    const activeColors = ["#0e7c7b", "#0b6bcb", "#d97706"];
+    const sortedSel = selectedIndices.slice().sort((a, b) => a - b);
+
+    let holdsMarkup = "";
+    for (let i = 0; i < n; i++) {
+      const posFromAft = n - 1 - i;
+      const x = startX + posFromAft * slotW + gap / 2;
+      const w = slotW - gap;
+      const isSel = selectedSet.has(i);
+      const isCurrentPour = activePourHoldIdx === i;
+      const selOrder = sortedSel.indexOf(i);
+      const wVal = weightsByHoldIdx[i];
+      const hasCargo = Number.isFinite(wVal) && Math.abs(wVal) > 0.05;
+      const isNeg = isSel && Number.isFinite(wVal) && wVal < -0.001;
+      const fillH = hasCargo ? holdH * Math.max(0.18, Math.min(1, Math.abs(wVal) / maxW)) : 0;
+      const fillColor = isNeg ? "#e05252" : (isSel ? activeColors[selOrder % activeColors.length] : "#94a3b8");
+      const hatchColor = isCurrentPour ? "#ef4444" : (isSel ? "#f59e0b" : "#64748b");
+      const clickAttr = interactiveMode ? `class="ship-hold-click" data-mode="${interactiveMode}" data-idx="${i}"` : "";
+      const wtLabel = isSel && hasCargo ? `${Math.round(wVal)}t` : "";
+
+      holdsMarkup += `
+        <g ${clickAttr}>
+          ${isSel ? `<rect x="${(x - 1.5).toFixed(1)}" y="${(holdY - 5).toFixed(1)}" width="${(w + 3).toFixed(1)}" height="${(holdH + 7).toFixed(1)}" rx="3" fill="${isCurrentPour ? "#ef4444" : "#f59e0b"}" fill-opacity="${isCurrentPour ? "0.24" : "0.14"}" stroke="${isCurrentPour ? "#ef4444" : "#f59e0b"}" stroke-width="${isCurrentPour ? "2" : "1.5"}"/>` : ""}
+          <rect x="${(x + 2).toFixed(1)}" y="${hatchY}" width="${(w - 4).toFixed(1)}" height="4" rx="1" fill="${hatchColor}"/>
+          <rect x="${x.toFixed(1)}" y="${holdY}" width="${w.toFixed(1)}" height="${holdH}" rx="2" fill="${isSel ? fillColor : "#94a3b8"}" fill-opacity="${isSel ? "0.12" : "0.09"}" stroke="${isSel ? fillColor : "#64748b"}" stroke-opacity="${isSel ? "0.95" : "0.45"}" stroke-width="${isSel ? "1.6" : "1"}"/>
+          ${hasCargo ? `<rect x="${(x + 0.8).toFixed(1)}" y="${(holdY + holdH - fillH).toFixed(1)}" width="${(w - 1.6).toFixed(1)}" height="${fillH.toFixed(1)}" rx="1.5" fill="${fillColor}" fill-opacity="0.84"/>` : ""}
+          <text x="${(x + w / 2).toFixed(1)}" y="39" text-anchor="middle" font-size="${n === 9 ? 7.8 : 8.8}" font-weight="800" font-family="monospace" fill="${isSel ? "#d97706" : "currentColor"}" opacity="${isSel ? "1" : "0.62"}">${i + 1}</text>
+          ${wtLabel ? `<text x="${(x + w / 2).toFixed(1)}" y="${(holdY + holdH / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="${n === 9 ? 7.0 : 8.0}" font-weight="900" font-family="monospace" fill="#ffffff">${wtLabel}</text>` : ""}
+        </g>
+      `;
+    }
+
+    svg.innerHTML = `
+      <line x1="0" y1="77" x2="380" y2="77" stroke="#2d8cf0" stroke-opacity="0.5" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <rect x="0" y="77" width="380" height="35" fill="#2d8cf0" fill-opacity="0.08"/>
+      <g transform="rotate(${tiltDeg.toFixed(2)} 195 68)">
+        <path d="M18 46 L332 46 L346 40 L364 38 L352 68 C350 80 344 88 332 88 L30 88 L18 70 L14 54 Z" fill="#0b4f8a" fill-opacity="0.16" stroke="#0b4f8a" stroke-width="2"/>
+        <line x1="348" y1="40" x2="348" y2="27" stroke="#0b4f8a" stroke-width="1.6"/>
+        <rect x="28" y="22" width="34" height="24" rx="2" fill="#0b4f8a"/>
+        <rect x="31" y="16" width="26" height="6" rx="1" fill="#134074"/>
+        <rect x="35" y="25" width="22" height="4" rx="1" fill="#ffffff" fill-opacity="0.85"/>
+        <path d="M34 16 L36 8 L45 8 L46 16 Z" fill="#0e7c7b"/>
+        ${holdsMarkup}
+      </g>
+    `;
+  }
+
+  function syncSeqWithSel(selArr, seqArr) {
+    const validSet = new Set(selArr);
+    const next = seqArr.filter((idx) => validSet.has(idx));
+    selArr.forEach((idx) => { if (!next.includes(idx)) next.push(idx); });
+    return next;
+  }
+
+  function switchHoldCount(newCount) {
+    if ((newCount !== 7 && newCount !== 9) || state.holdCount === newCount) return;
+    const keepTheme = state.theme, keepTab = state.activeTab, keepSub = state.surveySub, keepTrimMode = state.trimMode;
+    state = Object.assign(makeDefaultState(newCount), {
+      theme: keepTheme, activeTab: keepTab, surveySub: keepSub, trimMode: keepTrimMode
+    });
+    saveState(); renderAll();
+    showToast(`Switched to ${newCount}-Hold Bulk Carrier`);
+  }
+
+  function toggleHoldSelection(mode, holdIdx) {
+    const selKey = mode === 2 ? "sel2" : "sel3";
+    const seqKey = mode === 2 ? "seq2" : "seq3";
+    let arr = state[selKey].slice();
+    const pos = arr.indexOf(holdIdx);
+    if (pos !== -1) arr.splice(pos, 1);
+    else { if (arr.length >= mode) arr.shift(); arr.push(holdIdx); }
+    state[selKey] = arr;
+    state[seqKey] = syncSeqWithSel(arr, state[seqKey]);
+    saveState(); renderTrimmingTab();
+  }
+
+  // ==================== RENDER TAB 1: VESSEL ====================
+  function renderVesselTab() {
+    const n = state.holdCount;
+    const dim = state.s_tableDimUnit;
+    const scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
+
+    $("headerVesselSub").textContent = `• ${state.v_name || (n + "-Hold Vessel")}`;
+    $("setupProfileInfo").textContent = VESSEL_PRESETS[n].label;
+    $("setupHoldCountLbl").textContent = n;
+
+    // Collapsible helpers
+    const setCollapse = (show, headId, bodyId, btnId) => {
+      $(bodyId).classList.toggle("hidden", !show);
+      $(headId).classList.toggle("collapsed", !show);
+      $(btnId).textContent = show ? "Hide" : "Show / Edit";
+      $(btnId).className = show ? "sm-btn soft" : "sm-btn warn";
+    };
+    setCollapse(state.showMarksSection, "marksCardHead", "marksCardBody", "btnToggleMarks");
+    setCollapse(state.showLcgSection, "lcgCardHead", "lcgCardBody", "btnToggleLcg");
+    setCollapse(state.showHydroSection, "hydroCardHead", "hydroCardBody", "btnToggleHydro");
+
+    $("marksSummarySub").textContent = state.showMarksSection
+      ? "Editing unlocked • Positive Aft from FP/Mid/AP"
+      : `A(${state.marks.aA}/${state.marks.mA}/${state.marks.fA}m) • Hidden to prevent edits`;
+    $("lcgSummarySub").textContent = state.showLcgSection
+      ? "Editing unlocked • Tap Hide when finished"
+      : `${n} Holds configured • Hidden to prevent edits`;
+
+    const fh = cachedFullHydro;
+    const hydroRange = fh && fh.rows.length
+      ? `${fh.rows.length} full rows (${fmt(fh.minDraft, 2)}–${fmt(fh.maxDraft, 2)} m)`
+      : "No hydrostatic rows";
+    $("hydroMetaLbl").textContent = state.showHydroSection
+      ? `${hydroRange} • Full table used for Draft Survey`
+      : `${hydroRange} • Hidden to prevent edits`;
+
+    const tt = cachedTrimTable;
+    const midDraft = tt && tt.rows.length ? tt.rows[Math.floor(tt.rows.length / 2)].draft : 12.0;
+    const sampleLu = lookupTrimTable(midDraft);
+    renderBulkCarrierSvg("shipSvgVessel", state.trimMode === 3 ? state.sel3 : state.sel2, {}, 0, 0);
+
+    // Sync mark fields
+    ["aA", "mA", "fA", "aB", "mB", "fB", "lbmA", "lbmB"].forEach((k) => {
+      const el = $("m_" + k);
+      if (el && document.activeElement !== el && el.value !== String(state.marks[k] || "")) {
+        el.value = String(state.marks[k] || "");
+      }
+    });
+
+    // Hold LCG table
+    $("holdLcgBody").innerHTML = state.holds.map((h, idx) => {
+      const cell = sampleLu ? sampleLu.holds[idx] : null;
+      return `<tr>
+        <td style="text-align:left;font-weight:800">${esc(h.name)}</td>
+        <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-lcgidx="${idx}" value="${esc(h.lcg)}" /></td>
+        <td>${cell ? fmtSigned(cell.dA * scale, dec) : "—"} ${dim}</td>
+        <td>${cell ? fmtSigned(cell.dF * scale, dec) : "—"} ${dim}</td>
+        <td style="color:var(--accent);font-weight:800">${cell ? fmtSigned(cell.dTrim * scale, dec) : "—"}</td>
+      </tr>`;
+    }).join("");
+
+    renderHydroTableRows();
+  }
+
+  function renderHydroTableRows() {
+    const total = state.hydrostatics.length;
+    const isLarge = total > 50;
+    $("hydroFilterWrap").style.display = isLarge ? "flex" : "none";
+    if ($("hydroFilterDraft") && document.activeElement !== $("hydroFilterDraft")) {
+      $("hydroFilterDraft").value = hydroFilterQuery;
+    }
+
+    if (!state.showHydroSection) {
+      $("hydroTableBody").innerHTML = "";
+      return;
+    }
+
+    const q = hydroFilterQuery.trim();
+    const htmlParts = [];
+    for (let idx = 0; idx < total; idx++) {
+      const r = state.hydrostatics[idx];
+      if (q && !String(r.draft).includes(q)) continue;
+      if (!isLarge || idx === editingHydroIdx) {
+        htmlParts.push(`<tr>
+          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="draft" value="${esc(r.draft)}" /></td>
+          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="disp" value="${esc(r.disp || "")}" /></td>
+          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="tpc" value="${esc(r.tpc)}" /></td>
+          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="mtc" value="${esc(r.mtc)}" /></td>
+          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="lcf" value="${esc(r.lcf)}" /></td>
+          <td><button type="button" class="sm-btn danger" data-delhy="${idx}" title="Remove row">×</button></td>
+        </tr>`);
+      } else {
+        htmlParts.push(`<tr>
+          <td style="font-weight:800">${esc(r.draft)}</td>
+          <td>${esc(r.disp || "—")}</td>
+          <td>${esc(r.tpc)}</td>
+          <td>${esc(r.mtc)}</td>
+          <td>${esc(r.lcf)}</td>
+          <td><button type="button" class="sm-btn" data-edithy="${idx}" style="padding:2px 6px;font-size:10px">Edit</button></td>
+        </tr>`);
+      }
+    }
+    $("hydroTableBody").innerHTML = htmlParts.join("");
+  }
+
+  // ==================== RENDER TAB 2: DRAFT SURVEY ====================
+  function renderSurveyTab() {
+    const calc = recomputeAllSurveys();
+    const sub = state.surveySub;
+
+    $("surveySubTabs").querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.val === sub);
+    });
+
+    const isResults = sub === "results";
+    $("surveyFormView").style.display = isResults ? "none" : "flex";
+    $("surveyResultsView").style.display = isResults ? "flex" : "none";
+
+    if (!isResults) {
+      const idx = Number(sub);
+      const sv = state.surveys[idx];
+      const res = idx === 0 ? calc.s0 : calc.s1;
+
+      $("svStageBadge").textContent = idx === 0 ? "I" : "F";
+      $("svStageTitle").textContent = idx === 0
+        ? "Initial Survey — Observed Draughts"
+        : "Final / Intermediate Survey — Observed Draughts";
+
+      // Sync fields without disrupting focused input
+      const map = {
+        sv_date: sv.date, sv_ap: sv.ap, sv_as: sv.as, sv_mp: sv.mp, sv_ms: sv.ms, sv_fp: sv.fp, sv_fs: sv.fs,
+        sv_dens: sv.dens, sv_mDisp: sv.mDisp, sv_mTpc: sv.mTpc, sv_mLcf: sv.mLcf, sv_mMctM: sv.mMctM, sv_mMctP: sv.mMctP,
+        sv_bw: sv.bw, sv_fw: sv.fw, sv_hsfo: sv.hsfo, sv_lsmgo: sv.lsmgo, sv_lo: sv.lo, sv_other: sv.other
+      };
+      Object.keys(map).forEach((id) => {
+        const el = $(id);
+        if (el && document.activeElement !== el && el.value !== String(map[id] || "")) {
+          el.value = String(map[id] || "");
+        }
+      });
+
+      ["aft", "mid", "fwd"].forEach((st) => {
+        $("sv_ab_" + st).querySelectorAll("button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.val === sv.ab[st]);
+        });
+      });
+      const allA = sv.ab.fwd === "A" && sv.ab.mid === "A" && sv.ab.aft === "A";
+      const allB = sv.ab.fwd === "B" && sv.ab.mid === "B" && sv.ab.aft === "B";
+      $("sv_ab_all").querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", (b.dataset.val === "A" && allA) || (b.dataset.val === "B" && allB));
+      });
+      $("sv_offsetHint").textContent = allA
+        ? "All stations: Set A"
+        : (allB ? "All stations: Set B" : `Mixed (F:${sv.ab.fwd} M:${sv.ab.mid} A:${sv.ab.aft})`);
+
+      setSegActive("svHydroModeToggle", sv.hydroMode);
+      $("svManualHydroBox").style.display = sv.hydroMode === "manual" ? "flex" : "none";
+      $("sv_hydroStatus").value = res.valid ? res.hydro.note : (res.error || "Check inputs");
+
+      const dTot = optNum(sv.bw) + optNum(sv.fw) + optNum(sv.hsfo) + optNum(sv.lsmgo) + optNum(sv.lo) + optNum(sv.other);
+      $("svDeductTotal").textContent = `Total: ${fmt(dTot, 1)} t`;
+
+      // Geometry summary strip
+      if (res.geom) {
+        const g = res.geom;
+        $("svGeomSummary").innerHTML = `
+          <div class="draft-summary" style="margin-top:2px">
+            <div class="draft-metric"><div class="draft-metric-label">Corr AFT</div><div class="draft-metric-val">${fmt(g.aft, 3)}m</div></div>
+            <div class="draft-metric"><div class="draft-metric-label">Corr MID</div><div class="draft-metric-val">${fmt(g.mid, 3)}m</div></div>
+            <div class="draft-metric"><div class="draft-metric-label">Corr FWD</div><div class="draft-metric-val">${fmt(g.fwd, 3)}m</div></div>
+            <div class="draft-metric"><div class="draft-metric-label">QM (MMM)</div><div class="draft-metric-val">${fmt(g.quarterMean, 3)}m</div></div>
+            <div class="draft-metric"><div class="draft-metric-label">True Trim</div><div class="draft-metric-val">${fmtTrim(g.trueTrim)}</div></div>
+          </div>
+          <div class="info-strip" style="margin-top:6px">
+            <span>LBM Used: ${fmt(g.lbm, 2)}m • ${fmtDeflection(g.aft, g.mid, g.fwd)}</span>
+            <strong>Lookup Draft: ${fmt(g.lookupDraft, 3)} m</strong>
+          </div>
+        `;
+      } else {
+        $("svGeomSummary").innerHTML = `<div class="alert-err">${esc(res.error)}</div>`;
+      }
+
+      // Live stage result card
+      if (!res.valid) {
+        $("svStageResultCard").innerHTML = `<div class="alert-err">${esc(res.error)}</div>`;
+      } else {
+        $("svStageResultCard").innerHTML = `
+          <div class="result-header">
+            <h3 class="result-title">${idx === 0 ? "INITIAL" : "FINAL / INTERM."} SURVEY RESULT</h3>
+            <button type="button" class="sm-btn accent" data-sendstage="${idx}">Send to Trimming →</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-lbl">Net Displacement</div>
+              <div class="kpi-val">${fmt(res.netDisp, 1)} t</div>
+              <div class="kpi-sub">Corr Disp ${fmt(res.correctedDisp, 1)} − Ded ${fmt(res.deductions.total, 1)}</div>
+            </div>
+            <div class="kpi-box accent">
+              <div class="kpi-lbl">Cargo on Board (Est.)</div>
+              <div class="kpi-val">${Number.isFinite(res.cargoOnBoard) ? fmt(res.cargoOnBoard, 1) + " t" : "—"}</div>
+              <div class="kpi-sub">DWT ${fmt(res.dwt, 1)} t • Const ${esc(state.v_constant || "0")} t</div>
+            </div>
+          </div>
+          <div class="step-list">
+            <div class="step-item"><div class="step-top"><span class="step-label">Hydrostatic Disp / TPC / LCF</span><span class="step-val">${fmt(res.hydro.disp, 1)} t | ${fmt(res.hydro.tpc, 2)} | ${fmt(res.hydro.lcfSurvey, 2)} m</span></div></div>
+            <div class="step-item"><div class="step-top"><span class="step-label">1st Trim Corr / 2nd Trim Corr</span><span class="step-val">${fmtSigned(res.firstTrimCorr, 2)} t | ${fmtSigned(res.secondTrimCorr, 2)} t</span></div><div class="step-formula">MCTC−50: ${fmt(res.hydro.mctM, 2)} | MCTC+50: ${fmt(res.hydro.mctP, 2)} | Trim-Corr Disp: ${fmt(res.trimCorrDisp, 2)} t</div></div>
+            <div class="step-item"><div class="step-top"><span class="step-label">Density Corr (${fmt(res.dockDens, 4)} / ${fmt(res.refDens, 3)})</span><span class="step-val">${fmtSigned(res.densityCorr, 2)} t → ${fmt(res.correctedDisp, 2)} t</span></div></div>
+          </div>
+        `;
+      }
+    } else {
+      renderSurveyResultsView(calc);
+    }
+  }
+
+  function renderSurveyResultsView(calc) {
+    const { s0, s1, loadedCargo, sourceLabel, targetCargo, remainingCargo } = calc;
+
+    if ($("sv_remark") && document.activeElement !== $("sv_remark") && $("sv_remark").value !== state.sv_remark) {
+      $("sv_remark").value = state.sv_remark;
+    }
+
+    const v0 = (fn) => (s0 && s0.valid ? fn(s0) : "—");
+    const v1 = (fn) => (s1 && s1.valid ? fn(s1) : "—");
+
+    const rows = [
+      ["Survey Date", v0((s) => s.date || "—"), v1((s) => s.date || "—")],
+      ["Obs. Mean AFT / MID / FWD", v0((s) => `${fmt(s.geom.aftObs, 3)} / ${fmt(s.geom.midObs, 3)} / ${fmt(s.geom.fwdObs, 3)}`), v1((s) => `${fmt(s.geom.aftObs, 3)} / ${fmt(s.geom.midObs, 3)} / ${fmt(s.geom.fwdObs, 3)}`)],
+      ["Mark Corr AFT / MID / FWD", v0((s) => `${fmtSigned(s.geom.aftCorr, 3)} / ${fmtSigned(s.geom.midCorr, 3)} / ${fmtSigned(s.geom.fwdCorr, 3)}`), v1((s) => `${fmtSigned(s.geom.aftCorr, 3)} / ${fmtSigned(s.geom.midCorr, 3)} / ${fmtSigned(s.geom.fwdCorr, 3)}`)],
+      ["Corr. AFT / MID / FWD (m)", v0((s) => `${fmt(s.geom.aft, 3)} / ${fmt(s.geom.mid, 3)} / ${fmt(s.geom.fwd, 3)}`), v1((s) => `${fmt(s.geom.aft, 3)} / ${fmt(s.geom.mid, 3)} / ${fmt(s.geom.fwd, 3)}`)],
+      ["True Trim / LBM Used (m)", v0((s) => `${fmtSigned(s.geom.trueTrim, 3)} / ${fmt(s.geom.lbm, 2)}`), v1((s) => `${fmtSigned(s.geom.trueTrim, 3)} / ${fmt(s.geom.lbm, 2)}`)],
+      ["Quarter Mean MMM (m)", v0((s) => fmt(s.geom.quarterMean, 3)), v1((s) => fmt(s.geom.quarterMean, 3))],
+      ["Lookup Draft (m)", v0((s) => fmt(s.geom.lookupDraft, 3)), v1((s) => fmt(s.geom.lookupDraft, 3))],
+      ["Hydrostatic Disp (t)", v0((s) => fmt(s.hydro.disp, 2)), v1((s) => fmt(s.hydro.disp, 2))],
+      ["1st Trim Correction (t)", v0((s) => fmtSigned(s.firstTrimCorr, 2)), v1((s) => fmtSigned(s.firstTrimCorr, 2))],
+      ["2nd Trim Correction (t)", v0((s) => fmtSigned(s.secondTrimCorr, 2)), v1((s) => fmtSigned(s.secondTrimCorr, 2))],
+      ["Trim-Corrected Disp (t)", v0((s) => fmt(s.trimCorrDisp, 2)), v1((s) => fmt(s.trimCorrDisp, 2))],
+      ["Dock Density / Corr (t)", v0((s) => `${fmt(s.dockDens, 4)} (${fmtSigned(s.densityCorr, 2)})`), v1((s) => `${fmt(s.dockDens, 4)} (${fmtSigned(s.densityCorr, 2)})`)],
+      ["Corrected Displacement (t)", v0((s) => fmt(s.correctedDisp, 2)), v1((s) => fmt(s.correctedDisp, 2))],
+      ["Total Deductions (t)", v0((s) => fmt(s.deductions.total, 2)), v1((s) => fmt(s.deductions.total, 2))],
+      ["NET DISPLACEMENT (t)", v0((s) => fmt(s.netDisp, 2)), v1((s) => fmt(s.netDisp, 2)), true],
+      ["Deadweight at Survey (t)", v0((s) => fmt(s.dwt, 2)), v1((s) => fmt(s.dwt, 2))],
+      ["Cargo on Board Est. (t)", v0((s) => fmt(s.cargoOnBoard, 2)), v1((s) => fmt(s.cargoOnBoard, 2))]
+    ];
+
+    const cargoDiff = (s0 && s0.valid && s1 && s1.valid) ? (s1.netDisp - s0.netDisp) : NaN;
+    const cargoLabel = Number.isFinite(cargoDiff)
+      ? (cargoDiff >= 0 ? "CARGO LOADED" : "CARGO DISCHARGED")
+      : "CARGO CHANGE";
+
+    $("svComparisonCard").innerHTML = `
+      <div class="result-header">
+        <h3 class="result-title">DRAFT SURVEY SUMMARY</h3>
+        <span style="font-size:11px;font-weight:800;color:var(--text-muted)">${esc(state.v_name)}</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-lbl">${cargoLabel}</div>
+          <div class="kpi-val">${Number.isFinite(cargoDiff) ? fmt(Math.abs(cargoDiff), 3) + " t" : "—"}</div>
+          <div class="kpi-sub">Final Net − Initial Net</div>
+        </div>
+        <div class="kpi-box highlight">
+          <div class="kpi-lbl">Remaining to Load</div>
+          <div class="kpi-val">${Number.isFinite(remainingCargo) ? fmt(remainingCargo, 1) + " t" : "—"}</div>
+          <div class="kpi-sub">Target ${fmt(targetCargo, 0)} − Loaded ${fmt(loadedCargo, 1)}</div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="spec-table">
+          <thead><tr><th style="text-align:left">ITEM</th><th>INITIAL</th><th>FINAL / INTERM.</th></tr></thead>
+          <tbody>
+            ${rows.map((r) => `<tr class="${r[3] ? "total-row" : ""}"><td class="lbl-col">${r[0]}</td><td class="num-col">${r[1]}</td><td class="num-col">${r[2]}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    // Bridge Card to Trimming
+    const srcStage = calc.activeStageForTrim;
+    const srcSurvey = srcStage === 1 ? s1 : s0;
+    $("svToTrimBridgeCard").innerHTML = `
+      <div class="result-header">
+        <h3 class="result-title">BRIDGE TO CARGO TRIMMING</h3>
+        <span style="font-size:11px;font-weight:800;color:var(--accent)">Auto Remaining W</span>
+      </div>
+      <div class="row-gap">
+        <div class="grid-2">
+          <div class="field">
+            <label for="sv_resTargetCargo">Target / B/L Cargo (MT)</label>
+            <input type="text" class="num-in" inputmode="text" id="sv_resTargetCargo" value="${esc(state.v_targetCargo)}" />
+          </div>
+          <div class="field">
+            <label>Remaining Cargo (Auto)</label>
+            <input type="text" value="${Number.isFinite(remainingCargo) ? fmt(remainingCargo, 1) + " MT" : "—"}" disabled />
+          </div>
+        </div>
+        <p class="helper-note">Source: ${esc(sourceLabel || "Complete survey")} • Drafts from ${srcStage === 1 ? "Final/Interm." : "Initial"} Survey (${srcSurvey && srcSurvey.valid ? `A ${fmt(srcSurvey.geom.aft, 2)} / M ${fmt(srcSurvey.geom.mid, 2)} / F ${fmt(srcSurvey.geom.fwd, 2)}m` : "—"}).</p>
+        <button type="button" class="full-cta" id="btnSendAllToTrim">Send Drafts &amp; Remaining Cargo to Trimming →</button>
+      </div>
+    `;
+
+    // Build printable A4 HTML & copyable text report
+    buildSurveyReports(calc, rows, cargoDiff);
+  }
+
+  function buildSurveyReports(calc, _summaryRows, cargoDiff) {
+    const { s0, s1 } = calc;
+    const v0 = (fn) => (s0 && s0.valid ? fn(s0) : "—");
+    const v1 = (fn) => (s1 && s1.valid ? fn(s1) : "—");
+    const f3 = (n) => (Number.isFinite(n) ? n.toFixed(3) : "—");
+    const f4 = (n) => (Number.isFinite(n) ? n.toFixed(4) : "—");
+
+    // Exact original SurveyPdf.java Particulars (2x2 grid)
+    const particulars = [
+      { label: "Vessel name", value: (state.v_name || "").trim() || "—" },
+      { label: "Flag", value: (state.v_flag || "").trim() || "—" },
+      { label: "Port of loading", value: (state.v_pol || "").trim() || "—" },
+      { label: "Port of discharge", value: (state.v_pod || "").trim() || "—" }
+    ];
+
+    const lsVal = String(state.v_lightship || "").trim() === "" ? "—" : f3(num(state.v_lightship));
+    const hasKeel = optNum(state.v_keel) > 0;
+
+    // Exact original SurveyPdf.java Rows, Labels, Order, Precision & Emphasis
+    const pdfRows = [
+      { label: "Survey date", initial: (state.surveys[0].date || "").trim() || "—", finalValue: (state.surveys[1].date || "").trim() || "—", emphasis: false }
+    ];
+
+    if ((s0 && s0.valid) || (s1 && s1.valid)) {
+      const add = (label, fn, emphasis = false) => {
+        pdfRows.push({ label, initial: v0((s) => f3(fn(s))), finalValue: v1((s) => f3(fn(s))), emphasis });
+      };
+      add("Forward mean draught (m)", (s) => s.geom.fwdObs);
+      add("Forward draught correction (m)", (s) => s.geom.fwdCorr);
+      add("Corrected forward draught (m)", (s) => s.geom.fwd);
+      add("Aft mean draught (m)", (s) => s.geom.aftObs);
+      add("Aft draught correction (m)", (s) => s.geom.aftCorr);
+      add("Corrected aft draught (m)", (s) => s.geom.aft);
+      add("Midships mean draught (m)", (s) => s.geom.midObs);
+      add("Midships draught correction (m)", (s) => s.geom.midCorr);
+      add("Corrected midships draught (m)", (s) => s.geom.mid);
+      add("Apparent trim (m)", (s) => s.geom.apparentTrim);
+      add("True trim (m)", (s) => s.geom.trueTrim);
+      add("Hog/sag (m)", (s) => s.geom.hogSag);
+      add("Quarter-mean draught (m)", (s) => s.geom.quarterMean, true);
+      if (hasKeel) {
+        add("Hydrostatic lookup draught (m)", (s) => s.geom.lookupDraft, true);
+      }
+      add("Tabulated displacement (t)", (s) => s.hydro.disp);
+      add("TPC (t/cm)", (s) => s.hydro.tpc);
+      add("LCF (m)", (s) => s.hydro.lcfSurvey);
+      add("MCTC at lookup draught − 0.50 m (t·m/cm)", (s) => s.hydro.mctM);
+      add("MCTC at lookup draught + 0.50 m (t·m/cm)", (s) => s.hydro.mctP);
+      add("First trim correction (t)", (s) => s.firstTrimCorr);
+      add("Second trim correction (t)", (s) => s.secondTrimCorr);
+      add("Trim-corrected displacement (t)", (s) => s.trimCorrDisp);
+      pdfRows.push({
+        label: "Dock water density (t/m³)",
+        initial: v0((s) => f4(s.dockDens)),
+        finalValue: v1((s) => f4(s.dockDens)),
+        emphasis: false
+      });
+      add("Density correction (t)", (s) => s.densityCorr);
+      add("Corrected displacement (t)", (s) => s.correctedDisp);
+      pdfRows.push({ label: "Lightship (t)", initial: lsVal, finalValue: lsVal, emphasis: false });
+      add("Deadweight at survey (t)", (s) => s.dwt, true);
+      add("Ballast water (t)", (s) => s.deductions.bw);
+      add("Fresh water (t)", (s) => s.deductions.fw);
+      add("HSFO (t)", (s) => s.deductions.hsfo);
+      add("LSMGO (t)", (s) => s.deductions.lsmgo);
+      add("Lubricating oil (LO), t", (s) => s.deductions.lo);
+      add("Other deductions (t)", (s) => s.deductions.other);
+      add("Total deductions (t)", (s) => s.deductions.total);
+      add("Net displacement (t)", (s) => s.netDisp, true);
+
+      let cargoLbl = "Cargo loaded / discharged (t)";
+      let cargoVal = "—";
+      if (Number.isFinite(cargoDiff)) {
+        if (Math.abs(cargoDiff) < 0.0005) {
+          cargoVal = f3(0);
+        } else {
+          cargoLbl = cargoDiff > 0 ? "Cargo loaded (t)" : "Cargo discharged (t)";
+          cargoVal = f3(Math.abs(cargoDiff));
+        }
+      }
+      pdfRows.push({ label: cargoLbl, initial: "", finalValue: cargoVal, emphasis: true });
+    }
+
+    const remarkText = (state.sv_remark || "").trim();
+    lastPdfReport = {
+      title: "Draft Survey Report",
+      particulars,
+      rows: pdfRows,
+      remark: remarkText
+    };
+
+    // Matching browser @media print HTML mirroring SurveyPdf.java
+    $("printArea").innerHTML = `
+      <div class="p-accent"></div>
+      <div class="p-title">${esc(lastPdfReport.title)}</div>
+      <table class="p-meta">
+        <tr>
+          <td class="pl">${esc(particulars[0].label)}</td><td class="pv">${esc(particulars[0].value)}</td>
+          <td class="pl">${esc(particulars[1].label)}</td><td class="pv">${esc(particulars[1].value)}</td>
+        </tr>
+        <tr>
+          <td class="pl">${esc(particulars[2].label)}</td><td class="pv">${esc(particulars[2].value)}</td>
+          <td class="pl">${esc(particulars[3].label)}</td><td class="pv">${esc(particulars[3].value)}</td>
+        </tr>
+      </table>
+      <table class="p-table">
+        <thead>
+          <tr><th style="width:58%">Item</th><th class="r" style="width:21%">Initial</th><th class="r" style="width:21%">Final</th></tr>
+        </thead>
+        <tbody>
+          ${pdfRows.map((r, i) => `<tr class="${r.emphasis ? "p-emph" : (i % 2 === 1 ? "p-stripe" : "")}"><td>${esc(r.label)}</td><td class="r">${esc(r.initial)}</td><td class="r">${esc(r.finalValue)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="p-rem-head">Remark:</div>
+      ${remarkText ? `<div class="p-rem-body">${esc(remarkText)}</div>` : `<div class="p-rem-line"></div><div class="p-rem-line"></div>`}
+      <div class="p-sigs">
+        <div class="p-sig-col"><div>Surveyor</div><div class="p-sig-line"></div></div>
+        <div class="p-sig-col"><div>Master / Chief Officer</div><div class="p-sig-line"></div></div>
+      </div>
+    `;
+
+    lastSurveyTextReport = [
+      lastPdfReport.title,
+      ...particulars.map((p) => `${p.label}: ${p.value}`),
+      "",
+      "Item | Initial | Final",
+      ...pdfRows.map((r) => `${r.label} | ${r.initial} | ${r.finalValue}`),
+      "",
+      "Remark:" + (remarkText ? " " + remarkText : ""),
+      "",
+      "Surveyor: ____________________",
+      "Master / Chief Officer: ____________________"
+    ].join("\n");
+  }
+
+  function pushSurveyToTrimming(stageIdx, switchTab = true) {
+    const calc = recomputeAllSurveys();
+    const res = stageIdx === 0 ? calc.s0 : calc.s1;
+    if (!res || !res.valid) { showToast("Complete the survey drafts first"); return; }
+    state.tr_da = res.geom.aft.toFixed(2);
+    state.tr_dm = res.geom.mid.toFixed(2);
+    state.tr_df = res.geom.fwd.toFixed(2);
+    if (Number.isFinite(calc.remainingCargo) && calc.remainingCargo > 0) {
+      state.cargoSource = "auto";
+    }
+    if (switchTab) state.activeTab = "trim";
+    saveState(); renderAll();
+    showToast(`Pulled A ${state.tr_da} / M ${state.tr_dm} / F ${state.tr_df} m to Trimming`);
+  }
+
+  // ==================== RENDER TAB 3: EVEN-KEEL TRIMMING TABLE ====================
+  function renderTrimTableTab() {
+    const tt = cachedTrimTable;
+    const dim = state.s_tableDimUnit;
+    const scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
+
+    $("ttLegendUnit").textContent = tt ? fmt(tt.unitW, 0) : state.s_tableUnit;
+    $("ttLegendDim").textContent = dim;
+    $("genTableSub").textContent = tt
+      ? `Even-Keel Only (1m step to max • ${tt.rows.length} drafts) • ΔdA / ΔdF (${dim}) per ${fmt(tt.unitW, 0)} MT`
+      : "Import valid Hydrostatic Data in VESSEL tab";
+
+    if (!tt || !tt.rows.length) {
+      $("genTrimTable").innerHTML = `<tr><td>No hydrostatic data available.</td></tr>`;
+      return;
+    }
+
+    let headHtml = `<thead><tr><th>Draft</th><th>TPC</th><th>MTC</th><th>LCF</th>`;
+    state.holds.forEach((h) => { headHtml += `<th>${esc(h.name)}<br/><small>ΔA/ΔF</small></th>`; });
+    headHtml += `</tr></thead>`;
+
+    let bodyHtml = `<tbody>`;
+    tt.rows.forEach((cell) => {
+      bodyHtml += `<tr>
+        <td style="font-weight:900">${fmt(cell.draft, 2)}</td>
+        <td>${fmt(cell.tpc, 1)}</td>
+        <td>${fmt(cell.mtc, 0)}</td>
+        <td>${fmt(cell.lcf, 2)}</td>
+        ${cell.holds.map((hc) => `<td><div class="trim-cell-pair"><span class="trim-cell-a">${fmtSigned(hc.dA * scale, dec)}</span><span class="trim-cell-f">${fmtSigned(hc.dF * scale, dec)}</span></div></td>`).join("")}
+      </tr>`;
+    });
+    bodyHtml += `</tbody>`;
+    $("genTrimTable").innerHTML = headHtml + bodyHtml;
+    renderLiveLookup();
+  }
+
+  function renderLiveLookup() {
+    const qm = num(state.lu_draft);
+    const dim = state.s_tableDimUnit, scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
+    if (!Number.isFinite(qm)) {
+      $("lu_hydroStrip").innerHTML = `<span>Enter QM Draft to interpolate Even-Keel Table.</span>`;
+      $("lu_holdsTable").innerHTML = ""; return;
+    }
+    const lu = lookupTrimTable(qm);
+    if (!lu) return;
+    const dispTxt = Number.isFinite(lu.disp) ? `Disp ${fmt(lu.disp, 0)}t | ` : "";
+    $("lu_hydroStrip").innerHTML = `
+      <span>Even-Keel @ QM=${fmt(qm, 2)}m${lu.clamped ? " (clamped)" : ""}:</span>
+      <strong>${dispTxt}TPC ${fmt(lu.tpc, 2)} | MTC ${fmt(lu.mtc, 1)} | LCF ${fmt(lu.lcf, 2)}m</strong>
+    `;
+    $("lu_holdsTable").innerHTML = `
+      <thead><tr><th>HOLD</th><th>ΔdA (${dim}/${fmt(lu.unitW, 0)}t)</th><th>ΔdF (${dim}/${fmt(lu.unitW, 0)}t)</th><th>ΔTrim (${dim})</th></tr></thead>
+      <tbody>${state.holds.map((h, idx) => `<tr>
+        <td style="font-weight:800">${esc(h.name)}</td>
+        <td style="color:var(--primary);font-weight:800">${fmtSigned(lu.holds[idx].dA * scale, dec)}</td>
+        <td style="color:var(--accent);font-weight:800">${fmtSigned(lu.holds[idx].dF * scale, dec)}</td>
+        <td style="font-weight:800">${fmtSigned(lu.holds[idx].dTrim * scale, dec)}</td>
+      </tr>`).join("")}</tbody>
+    `;
+  }
+
+  // ==================== RENDER TAB 4: TRIMMING (2-HOLD & 3-HOLD) ====================
+  function resolveRequiredTrim(valStr, dir) {
+    if (dir === "EVEN") return 0;
+    const v = num(valStr);
+    if (!Number.isFinite(v)) return NaN;
+    return v < 0 ? v : v * dirSign(dir);
+  }
+
+  function renderTrimmingTab() {
+    const calc = recomputeAllSurveys();
+    const mode = state.trimMode; // 2 or 3
+    const n = state.holdCount;
+    const dim = state.s_tableDimUnit, scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
+
+    // Mode tabs & constraint visibility
+    $("trimModeTabs").querySelectorAll("button").forEach((b) => b.classList.toggle("active", Number(b.dataset.val) === mode));
+    $("trimVisualTitle").textContent = mode === 2 ? "2-HOLD TRIMMING (LCG + EVEN-KEEL TABLE)" : "3-HOLD TRIMMING (EVEN-KEEL TABLE @ QM)";
+    $("pickerHintTrim").textContent = mode === 2 ? "Tap 2 Holds to Trim (highlighted on vessel)" : "Tap 3 Holds to Trim (ΔdA/ΔdF @ QM Draft)";
+    $("trim3ConstraintCard").style.display = mode === 3 ? "block" : "none";
+
+    // Auto vs Manual Remaining Cargo
+    setSegActive("cargoSourceToggle", state.cargoSource);
+    $("autoCargoPanel").style.display = state.cargoSource === "auto" ? "flex" : "none";
+    $("manualCargoPanel").style.display = state.cargoSource === "manual" ? "block" : "none";
+
+    if ($("tr_targetCargo") && document.activeElement !== $("tr_targetCargo")) {
+      $("tr_targetCargo").value = String(state.v_targetCargo || "");
+    }
+    $("tr_autoW_ro").value = Number.isFinite(calc.remainingCargo) ? `${fmt(calc.remainingCargo, 1)} MT` : "Complete Survey";
+    $("tr_autoBreakdown").textContent = Number.isFinite(calc.remainingCargo)
+      ? `Target ${fmt(calc.targetCargo, 1)} − Loaded ${fmt(calc.loadedCargo, 1)} (${calc.sourceLabel}) = ${fmt(calc.remainingCargo, 1)} MT`
+      : "Enter Target Cargo & valid Draft Survey (or switch to Manual input).";
+
+    const W = state.cargoSource === "auto" ? calc.remainingCargo : num(state.tr_manualW);
+
+    // Sync trimming inputs
+    const selKey = mode === 2 ? "sel2" : "sel3";
+    const seqKey = mode === 2 ? "seq2" : "seq3";
+    const stageKey = mode === 2 ? "stage2" : "stage3";
+    const validSel = state[selKey].filter((i) => i >= 0 && i < n).sort((a, b) => a - b);
+    state[seqKey] = syncSeqWithSel(validSel, state[seqKey]);
+
+    // Hold picker strip (AFT Left -> FWD Right)
+    const pickerEl = $("holdPickerTrim");
+    pickerEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    const selSet = new Set(validSel);
+    $("pickerCountTrim").textContent = `${validSel.length} / ${mode} selected`;
+    let pHtml = "";
+    for (let pos = 0; pos < n; pos++) {
+      const idx = n - 1 - pos;
+      pHtml += `<button type="button" class="hold-chip ${selSet.has(idx) ? "selected" : ""}" data-mode="${mode}" data-idx="${idx}">${esc(state.holds[idx].name)}</button>`;
+    }
+    pickerEl.innerHTML = pHtml;
+
+    const da0 = num(state.tr_da), dm0 = num(state.tr_dm), df0 = num(state.tr_df);
+    const reqTrimM = resolveRequiredTrim(state.tr_reqTrim, state.tr_reqDir);
+    const initQm = calcQM(da0, dm0, df0);
+    const initTrimM = (Number.isFinite(da0) && Number.isFinite(df0)) ? (da0 - df0) : NaN;
+    const lu = Number.isFinite(initQm) ? lookupTrimTable(initQm) : null;
+
+    $("tr_actualBadge").textContent = Number.isFinite(initQm)
+      ? `${fmtTrim(initTrimM)} | QM ${fmt(initQm, 2)} m (${fmtDeflection(da0, dm0, df0)})`
+      : "—";
+    $("tr_hydroBadge").textContent = lu
+      ? `MTC ${fmt(lu.mtc, 0)} | LCF ${fmt(lu.lcf, 2)} m | TPC ${fmt(lu.tpc, 1)}`
+      : "No Hydro Data";
+
+    // Auto-loaded Hold Cards
+    $("loadedHoldsTrim").innerHTML = validSel.length === 0
+      ? `<div class="helper-note">Select ${mode} holds above to load particulars.</div>`
+      : validSel.map((idx) => {
+          const h = state.holds[idx], hc = lu ? lu.holds[idx] : null;
+          return `<div class="loaded-hold-pill">
+            <div class="loaded-hold-head">
+              <span>${esc(h.name)}</span>
+              <span class="loaded-hold-badge">${mode === 2 ? `LCG ${esc(h.lcg)}m` : (hc ? `ΔT ${fmtSigned(hc.dTrim * scale, dec)}${dim}` : "—")}</span>
+            </div>
+            <div class="loaded-hold-specs">${hc ? `ΔdA ${fmtSigned(hc.dA * scale, dec)} | ΔdF ${fmtSigned(hc.dF * scale, dec)} ${dim}/${fmt(lu.unitW, 0)}t` : "—"}</div>
+          </div>`;
+        }).join("");
+
+    // Dynamic 3-Hold constraint labels
+    if (mode === 3) {
+      const slotNames = [0, 1, 2].map((s) => (s < validSel.length ? state.holds[validSel[s]].name : `H${s + 1}`));
+      $("h3_fixedSlotGroup").querySelectorAll(".seg-btn").forEach((b, idx) => { b.textContent = slotNames[idx]; });
+      $("h3_fixedWLbl").textContent = `Fixed Tonnage for ${slotNames[state.h3_fixedSlot]} (MT)`;
+      const pairBtns = $("h3_ratioPairGroup").querySelectorAll(".seg-btn");
+      pairBtns[0].textContent = `${slotNames[0]} : ${slotNames[1]}`;
+      pairBtns[1].textContent = `${slotNames[1]} : ${slotNames[2]}`;
+      pairBtns[2].textContent = `${slotNames[0]} : ${slotNames[2]}`;
+      const [pA, pB] = state.h3_ratioPair.split("-").map(Number);
+      $("h3_ratioALbl").textContent = `Ratio ${slotNames[pA]} (%)`;
+      $("h3_ratioBLbl").textContent = `Ratio ${slotNames[pB]} (%)`;
+      $("h3_equalNote").textContent = `${slotNames[1]} auto-assigned W / 3; ${slotNames[0]} & ${slotNames[2]} solved for target trim.`;
+    }
+
+    const resCard = $("trimResultCard");
+    const seqCard = $("trimSeqCard");
+    const showErr = (msg) => {
+      resCard.innerHTML = `<div class="alert-err">${esc(msg)}</div>`;
+      seqCard.innerHTML = "";
+      $("stageBarTrim").innerHTML = "";
+      renderBulkCarrierSvg("shipSvgTrim", validSel, {}, Number.isFinite(initTrimM) ? initTrimM : 0, mode);
+      $("shipTrimLabel").textContent = "Target: —";
+      lastTrimReport = "";
+    };
+
+    if (validSel.length !== mode) return showErr(`Select exactly ${mode} holds (${validSel.length}/${mode} selected).`);
+    if (!Number.isFinite(da0) || !Number.isFinite(dm0) || !Number.isFinite(df0)) return showErr("Enter Initial AFT, MID, and FWD drafts.");
+    if (!lu) return showErr("Import or enter valid Hydrostatic Data in VESSEL tab.");
+    if (!(W > 0)) return showErr(state.cargoSource === "auto"
+      ? "Auto Remaining Cargo W <= 0 (check Target Cargo & Survey, or switch to Manual)."
+      : "Cargo to load W must be > 0 MT.");
+    if (!Number.isFinite(reqTrimM)) return showErr("Enter a valid Required Trim.");
+
+    const estSinkM = W / (lu.tpc * 100.0);
+    const midQm = initQm + estSinkM / 2.0;
+    const solveLu = lookupTrimTable(midQm) || lu;
+    const reqDeltaTrimM = reqTrimM - initTrimM;
+    const reqDeltaTrimCm = reqDeltaTrimM * 100.0;
+
+    const weightsByIdx = {};
+    let resultHtml = "";
+    let reportHeaderLines = [];
+
+    if (mode === 2) {
+      const idx1 = validSel[0], idx2 = validSel[1];
+      const h1 = state.holds[idx1], h2 = state.holds[idx2];
+      const lcg1 = num(h1.lcg), lcg2 = num(h2.lcg);
+      if (!Number.isFinite(lcg1) || !Number.isFinite(lcg2)) return showErr("Invalid Hold LCG in VESSEL tab.");
+      if (Math.abs(lcg1 - lcg2) < 1e-6) return showErr("Selected holds cannot have identical LCG.");
+
+      const mtc = solveLu.mtc, tpc = solveLu.tpc, lcf = solveLu.lcf;
+      const trimMomentTm = reqDeltaTrimCm * mtc;
+      const reqArmAft = trimMomentTm / W;
+      const reqLcg = state.refMode === "AP_OR_MIDSHIP" ? (lcf - reqArmAft) : (lcf + reqArmAft);
+      const w1 = W * (reqLcg - lcg2) / (lcg1 - lcg2);
+      const w2 = W - w1;
+      weightsByIdx[idx1] = w1; weightsByIdx[idx2] = w2;
+
+      const warn = (w1 < -0.001 || w2 < -0.001)
+        ? `Out of range: Req. LCG (${fmt(reqLcg, 2)}m) lies outside ${h1.name} & ${h2.name} (negative cargo).` : "";
+      const opSign = state.refMode === "AP_OR_MIDSHIP" ? "−" : "+";
+
+      resultHtml = `
+        <div class="result-header">
+          <h3 class="result-title">2-HOLD DISTRIBUTION (W = ${fmt(W, 1)} MT)</h3>
+          <button type="button" class="copy-btn" id="btnCopyTrim">Copy Report</button>
+        </div>
+        ${warn ? `<div class="alert-warn">⚠ ${esc(warn)}</div>` : ""}
+        <div class="hold-result-grid">
+          <div class="hold-result-box ${w1 < -0.001 ? "negative" : ""}">
+            <div class="hold-res-name">${esc(h1.name)} (LCG ${fmt(lcg1, 2)}m)</div>
+            <div class="hold-res-weight">${fmt(w1, 1)} MT</div>
+            <div class="hold-res-meta">Share: ${fmt((w1 / W) * 100, 1)}%</div>
+          </div>
+          <div class="hold-result-box alt ${w2 < -0.001 ? "negative" : ""}">
+            <div class="hold-res-name">${esc(h2.name)} (LCG ${fmt(lcg2, 2)}m)</div>
+            <div class="hold-res-weight">${fmt(w2, 1)} MT</div>
+            <div class="hold-res-meta">Share: ${fmt((w2 / W) * 100, 1)}%</div>
+          </div>
+        </div>
+        <div class="steps-title">Calculation Breakdown (Even-Keel Lookup @ QM)</div>
+        <div class="step-list">
+          <div class="step-item"><div class="step-top"><span class="step-label">1. QM Draft &amp; Hydrostatics</span><span class="step-val">QM₀ ${fmt(initQm, 3)}m → Mid QM ${fmt(midQm, 3)}m</span></div><div class="step-formula">MTC ${fmt(mtc, 1)} | LCF ${fmt(lcf, 2)}m | TPC ${fmt(tpc, 2)}</div></div>
+          <div class="step-item"><div class="step-top"><span class="step-label">2. Required ΔTrim &amp; Moment</span><span class="step-val">${fmtSigned(reqDeltaTrimM, 3)}m (${fmtSigned(trimMomentTm, 0)} t·m)</span></div><div class="step-formula">${fmtTrim(initTrimM)} → ${fmtTrim(reqTrimM)}</div></div>
+          <div class="step-item"><div class="step-top"><span class="step-label">3. Required Cargo LCG</span><span class="step-val">${fmt(reqLcg, 3)} m</span></div><div class="step-formula">LCF ${opSign} (M_trim / W) = ${fmt(lcf, 2)} ${opSign} (${fmt(reqArmAft, 3)})</div></div>
+        </div>
+      `;
+      reportHeaderLines = [
+        `=== 2-HOLD CARGO TRIMMING (${state.v_name || n + "-Hold"}) ===`,
+        `Cargo W: ${fmt(W, 1)} MT (${state.cargoSource.toUpperCase()}) | Mid-QM ${fmt(midQm, 2)}m | Req. LCG: ${fmt(reqLcg, 3)}m`,
+        `Allocation: ${h1.name} = ${fmt(w1, 1)} MT (${fmt((w1 / W) * 100, 1)}%) | ${h2.name} = ${fmt(w2, 1)} MT (${fmt((w2 / W) * 100, 1)}%)`
+      ];
+    } else {
+      // 3-Hold Trimming Table Solver
+      const selHolds = validSel.map((i) => state.holds[i]);
+      const unitW = solveLu.unitW;
+      const aPerMt = validSel.map((idx) => solveLu.holds[idx].dA / unitW);
+      const fPerMt = validSel.map((idx) => solveLu.holds[idx].dF / unitW);
+      const tPerMt = [0, 1, 2].map((s) => aPerMt[s] - fPerMt[s]);
+
+      const weights = [0, 0, 0];
+      let constraintNote = "";
+      if (state.h3_constraint === "FIXED") {
+        const fSlot = Number(state.h3_fixedSlot);
+        const wFixed = num(state.h3_fixedW);
+        if (!Number.isFinite(wFixed)) return showErr("Enter a valid Fixed Tonnage.");
+        const others = [0, 1, 2].filter((s) => s !== fSlot);
+        const sA = others[0], sB = others[1], denom = tPerMt[sA] - tPerMt[sB];
+        if (Math.abs(denom) < 1e-10) return showErr(`Identical ΔTrim for ${selHolds[sA].name} & ${selHolds[sB].name}.`);
+        const remW = W - wFixed, remTrim = reqDeltaTrimM - wFixed * tPerMt[fSlot];
+        const wA = (remTrim - remW * tPerMt[sB]) / denom;
+        weights[fSlot] = wFixed; weights[sA] = wA; weights[sB] = remW - wA;
+        constraintNote = `Fixed ${selHolds[fSlot].name} = ${fmt(wFixed, 1)} MT`;
+      } else if (state.h3_constraint === "RATIO") {
+        const [pA, pB] = state.h3_ratioPair.split("-").map(Number);
+        const rA = num(state.h3_ratioA), rB = num(state.h3_ratioB);
+        if (!Number.isFinite(rA) || !Number.isFinite(rB) || rA + rB <= 0 || rA < 0 || rB < 0) return showErr("Enter valid positive ratio values.");
+        const sC = [0, 1, 2].find((s) => s !== pA && s !== pB);
+        const alpha = rA / (rA + rB), tAB = alpha * tPerMt[pA] + (1 - alpha) * tPerMt[pB], denom = tAB - tPerMt[sC];
+        if (Math.abs(denom) < 1e-10) return showErr("Combined ratio ΔTrim matches remaining hold.");
+        const wAB = (reqDeltaTrimM - W * tPerMt[sC]) / denom;
+        weights[pA] = alpha * wAB; weights[pB] = (1 - alpha) * wAB; weights[sC] = W - wAB;
+        constraintNote = `Ratio ${selHolds[pA].name}:${selHolds[pB].name} = ${fmt(rA, 0)}:${fmt(rB, 0)}`;
+      } else {
+        const wMid = W / 3.0, denom = tPerMt[0] - tPerMt[2];
+        if (Math.abs(denom) < 1e-10) return showErr(`Identical ΔTrim for ${selHolds[0].name} & ${selHolds[2].name}.`);
+        const remW = W - wMid, remTrim = reqDeltaTrimM - wMid * tPerMt[1];
+        weights[1] = wMid; weights[0] = (remTrim - remW * tPerMt[2]) / denom; weights[2] = remW - weights[0];
+        constraintNote = `Mid ${selHolds[1].name} = W/3 (${fmt(wMid, 1)} MT)`;
+      }
+
+      const details = [0, 1, 2].map((s) => {
+        const w = weights[s];
+        weightsByIdx[validSel[s]] = w;
+        const dA = w * aPerMt[s], dF = w * fPerMt[s];
+        return { name: selHolds[s].name, w, pct: (w / W) * 100, dA, dM: (dA + dF) / 2, dF, dT: dA - dF };
+      });
+      const negList = details.filter((d) => d.w < -0.001);
+      const warn = negList.length ? `Negative cargo in ${negList.map((d) => `${d.name} (${fmt(d.w, 1)} MT)`).join(", ")}. Adjust constraint or holds.` : "";
+
+      resultHtml = `
+        <div class="result-header">
+          <h3 class="result-title">3-HOLD RESULT (W = ${fmt(W, 1)} MT)</h3>
+          <button type="button" class="copy-btn" id="btnCopyTrim">Copy Report</button>
+        </div>
+        ${warn ? `<div class="alert-warn">⚠ ${esc(warn)}</div>` : ""}
+        <div class="alloc-list">
+          ${details.map((d) => `<div class="alloc-item ${d.w < -0.001 ? "negative" : ""}">
+            <div class="alloc-top"><span class="alloc-name">${esc(d.name)}</span><span class="alloc-weight">${fmt(d.w, 1)} MT (${fmt(d.pct, 1)}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Math.min(100, d.pct)).toFixed(1)}%"></div></div>
+            <div class="alloc-deltas"><span>ΔdA: ${fmtSigned(d.dA, 3)}m</span><span>ΔdM: ${fmtSigned(d.dM, 3)}m</span><span>ΔdF: ${fmtSigned(d.dF, 3)}m</span><strong>ΔT: ${fmtSigned(d.dT, 3)}m</strong></div>
+          </div>`).join("")}
+        </div>
+        <div class="step-list">
+          <div class="step-item"><div class="step-top"><span class="step-label">Constraint</span><span class="step-val">${esc(constraintNote)}</span></div><div class="step-formula">Initial QM ${fmt(initQm, 3)}m → Mid-QM ${fmt(midQm, 3)}m | ΔTrim ${fmtSigned(reqDeltaTrimM, 3)}m</div></div>
+        </div>
+      `;
+      reportHeaderLines = [
+        `=== 3-HOLD TRIMMING TABLE (${state.v_name || n + "-Hold"}) ===`,
+        `Cargo W: ${fmt(W, 1)} MT (${state.cargoSource.toUpperCase()}) | ${constraintNote}`,
+        `Allocation: ${details.map((d) => `${d.name} ${fmt(d.w, 1)} MT (${fmt(d.pct, 1)}%)`).join(" | ")}`
+      ];
+    }
+
+    // Step-by-Step Pouring Sequence
+    const orderedSteps = state[seqKey].map((hIdx) => ({
+      holdIdx: hIdx, name: state.holds[hIdx].name, weightMt: weightsByIdx[hIdx]
+    }));
+    const stages = simulatePouringSequence(da0, dm0, df0, orderedSteps);
+    if (state[stageKey] > stages.length - 1 || state[stageKey] < 0) state[stageKey] = stages.length - 1;
+    const activeSt = stages[state[stageKey]];
+    const finalSt = stages[stages.length - 1];
+
+    // Stage bar & Vessel SVG
+    $("stageBarTrim").innerHTML = stages.map((st, idx) => {
+      const lbl = idx === 0 ? "Initial" : (idx === stages.length - 1 ? `S${idx} Final` : `S${idx}: ${st.holdName}`);
+      return `<button type="button" class="stage-btn ${state[stageKey] === idx ? "active" : ""}" data-stagemode="${mode}" data-stage="${idx}">${esc(lbl)}</button>`;
+    }).join("");
+
+    renderBulkCarrierSvg("shipSvgTrim", validSel, activeSt.pouredMap, activeSt.trim, mode, activeSt.holdIdx);
+    $("shipTrimLabel").textContent = `${activeSt.label}: A ${fmt(activeSt.da, 2)} | M ${fmt(activeSt.dm, 2)} | F ${fmt(activeSt.df, 2)}`;
+
+    // Append Final Drafts (AFT | MID | FWD | QM | TRIM) to result card
+    resultHtml += `
+      <div class="draft-summary">
+        <div class="draft-metric"><div class="draft-metric-label">Final AFT</div><div class="draft-metric-val">${fmt(finalSt.da, 2)}m</div></div>
+        <div class="draft-metric"><div class="draft-metric-label">Final MID</div><div class="draft-metric-val">${fmt(finalSt.dm, 2)}m</div></div>
+        <div class="draft-metric"><div class="draft-metric-label">Final FWD</div><div class="draft-metric-val">${fmt(finalSt.df, 2)}m</div></div>
+        <div class="draft-metric"><div class="draft-metric-label">Final QM</div><div class="draft-metric-val">${fmt(finalSt.qm, 2)}m</div></div>
+        <div class="draft-metric"><div class="draft-metric-label">Final Trim</div><div class="draft-metric-val">${fmtTrim(finalSt.trim)}</div></div>
+      </div>
+    `;
+    resCard.innerHTML = resultHtml;
+
+    // Pouring Sequence Card
+    const orderControls = state[seqKey].map((hIdx, pos) => `
+      <div class="seq-slot-pill">
+        <span class="seq-num">${pos + 1}${pos === 0 ? "st" : (pos === 1 ? "nd" : "rd")}</span>
+        <span>${esc(state.holds[hIdx].name)}</span>
+        <button type="button" class="seq-move-btn" data-seqmode="${mode}" data-pos="${pos}" data-dir="-1" ${pos === 0 ? "disabled" : ""}>◀</button>
+        <button type="button" class="seq-move-btn" data-seqmode="${mode}" data-pos="${pos}" data-dir="1" ${pos === state[seqKey].length - 1 ? "disabled" : ""}>▶</button>
+      </div>
+    `).join(`<span style="font-weight:900;color:var(--text-muted)">→</span>`);
+
+    const quickPresets = mode === 2
+      ? `<button type="button" class="sm-btn soft" data-seqpreset="swap2">⇄ Swap Order</button>`
+      : `<button type="button" class="sm-btn soft" data-seqpreset="fwd3">Fwd→Aft</button>
+         <button type="button" class="sm-btn soft" data-seqpreset="aft3">Aft→Fwd</button>
+         <button type="button" class="sm-btn soft" data-seqpreset="mid3">Mid First</button>`;
+
+    seqCard.innerHTML = `
+      <div class="result-header">
+        <h3 class="result-title">POURING SEQUENCE &amp; STEP DRAFTS</h3>
+        <div class="btn-row">${quickPresets}</div>
+      </div>
+      <p class="helper-note" style="margin-bottom:8px">Reorder holds to pick which pours first. Tap any step to preview vessel trim.</p>
+      <div class="seq-order-bar">${orderControls}</div>
+      <div class="row-gap">
+        ${stages.map((st, idx) => `
+          <div class="seq-step-card ${idx === state[stageKey] ? "active-stage" : ""}" data-stagemode="${mode}" data-stage="${idx}">
+            <div class="seq-step-head">
+              <span>${idx === 0 ? "0. Initial Drafts" : `${idx}. Pour ${esc(st.holdName)}`}</span>
+              <span style="font-family:var(--mono);color:var(--primary)">${idx === 0 ? "Before Trimming" : `+${fmt(st.weightMt, 1)} MT`}</span>
+            </div>
+            <div class="seq-step-meta">${idx === 0
+              ? `Initial (${fmtDeflection(st.da, st.dm, st.df)})`
+              : `Table @ QM: ΔA ${fmtSigned(st.tableDA * scale, dec)} / ΔF ${fmtSigned(st.tableDF * scale, dec)} ${dim}/${fmt(st.unitW, 0)}t • Step ΔA ${fmtSigned(st.stepDA, 3)} | ΔM ${fmtSigned(st.stepDM, 3)} | ΔF ${fmtSigned(st.stepDF, 3)}m`}</div>
+            <div class="seq-draft-row">
+              <div><div class="seq-draft-lbl">AFT (L)</div><div class="seq-draft-val">${fmt(st.da, 2)}m</div></div>
+              <div><div class="seq-draft-lbl">MID</div><div class="seq-draft-val">${fmt(st.dm, 2)}m</div></div>
+              <div><div class="seq-draft-lbl">FWD (R)</div><div class="seq-draft-val">${fmt(st.df, 2)}m</div></div>
+              <div><div class="seq-draft-lbl">QM</div><div class="seq-draft-val">${fmt(st.qm, 2)}m</div></div>
+              <div><div class="seq-draft-lbl">TRIM</div><div class="seq-draft-val">${fmtTrim(st.trim)}</div></div>
+            </div>
+            ${st.flag ? `<div class="seq-flag">${esc(st.flag)}</div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    lastTrimReport = [
+      ...reportHeaderLines,
+      `--- POURING SEQUENCE (${orderedSteps.map((s) => s.name).join(" -> ")}) ---`,
+      ...stages.map((st) => st.step === 0
+        ? `Init: AFT ${fmt(st.da, 2)} | MID ${fmt(st.dm, 2)} | FWD ${fmt(st.df, 2)} | QM ${fmt(st.qm, 2)} | Trim ${fmtTrim(st.trim)}`
+        : `Step ${st.step} (+${fmt(st.weightMt, 1)}t ${st.holdName}): AFT ${fmt(st.da, 2)} | MID ${fmt(st.dm, 2)} | FWD ${fmt(st.df, 2)} | QM ${fmt(st.qm, 2)} | Trim ${fmtTrim(st.trim)}`)
+    ].join("\n");
+
+    const copyBtn = $("btnCopyTrim");
+    if (copyBtn) copyBtn.onclick = () => copyText(lastTrimReport);
+  }
+
+  // ==================== SYNC ALL UI ====================
+  function setSegActive(groupId, val) {
+    const g = $(groupId);
+    if (!g) return;
+    g.querySelectorAll("button").forEach((b) => b.classList.toggle("active", String(b.dataset.val) === String(val)));
+  }
+
+  function renderAll() {
+    buildTrimmingTable();
+    document.documentElement.setAttribute("data-theme", state.theme);
+    $("btnTheme").textContent = state.theme === "dark" ? "Day" : "Night";
+
+    const tab = state.activeTab;
+    ["Vessel", "Survey", "Table", "Trim"].forEach((name) => {
+      const low = name.toLowerCase();
+      $("tabBtn" + name).classList.toggle("active", tab === low);
+      $("panel" + name).classList.toggle("active", tab === low);
+    });
+
+    setSegActive("hullToggleVessel", state.holdCount);
+    setSegActive("hullToggleTrim", state.holdCount);
+
+    const scalarKeys = [
+      "v_name", "v_flag", "v_pol", "v_pod", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant", "v_targetCargo",
+      "s_tableUnit", "lu_draft", "tr_manualW", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
+      "h3_fixedW", "h3_ratioA", "h3_ratioB"
+    ];
+    scalarKeys.forEach((k) => {
+      const el = $(k);
+      if (el && document.activeElement !== el && el.value !== String(state[k] || "")) el.value = String(state[k] || "");
+    });
+
+    $("tr_reqTrim").disabled = state.tr_reqDir === "EVEN";
+    setSegActive("refModeGroup", state.refMode);
+    $("refModeDesc").textContent = state.refMode === "AP_OR_MIDSHIP"
+      ? "Coordinates increase Forward from AP (or Midship +Fwd / -Aft)."
+      : "Positive (+) Aft of Midship, Negative (−) Fwd of Midship.";
+    setSegActive("s_tableDimUnit", state.s_tableDimUnit);
+    setSegActive("tr_reqDir", state.tr_reqDir);
+    setSegActive("h3_fixedSlotGroup", state.h3_fixedSlot);
+    setSegActive("h3_ratioPairGroup", state.h3_ratioPair);
+
+    $("h3_constraintCards").querySelectorAll(".radio-card").forEach((c) => c.classList.toggle("active", c.dataset.val === state.h3_constraint));
+    $("h3_fixedPanel").style.display = state.h3_constraint === "FIXED" ? "flex" : "none";
+    $("h3_ratioPanel").style.display = state.h3_constraint === "RATIO" ? "flex" : "none";
+    $("h3_equalPanel").style.display = state.h3_constraint === "EQUAL_MID" ? "block" : "none";
+
+    renderVesselTab();
+    renderSurveyTab();
+    renderTrimTableTab();
+    renderTrimmingTab();
+  }
+
+  // ==================== LOAD BUILT-IN MV MERIDIAN DEMO SURVEY (9,793.899 t) ====================
+  function loadDemoSurvey() {
+    state.v_name = "MV Meridian";
+    state.v_flag = "Liberia";
+    state.v_pol = "Port Hedland";
+    state.v_pod = "Qingdao";
+    state.s_lbp = "150";
+    state.v_refDens = "1.025";
+    state.v_lightship = "10000";
+    state.v_constant = "85";
+    state.v_keel = "0";
+    state.v_targetCargo = "12500";
+    state.refMode = "MIDSHIP_AFT_POS";
+    state.marks = { aA: "-4", mA: "0", fA: "2", aB: "-6", mB: "-0.5", fB: "3", lbmA: "144", lbmB: "141" };
+    state.surveys[0] = {
+      date: "2026-11-16",
+      fp: "4.90", fs: "4.96", mp: "5.17", ms: "5.23", ap: "5.46", as: "5.52",
+      ab: { aft: "A", mid: "A", fwd: "A" },
+      hydroMode: "manual", mDisp: "14820", mTpc: "28.4", mLcf: "1.3", mMctM: "180", mMctP: "196",
+      dens: "1.018", bw: "1250", fw: "80", hsfo: "180", lsmgo: "35", lo: "5", other: "30"
+    };
+    state.surveys[1] = {
+      date: "2026-11-20",
+      fp: "7.72", fs: "7.76", mp: "7.96", ms: "8.00", ap: "8.24", as: "8.28",
+      ab: { aft: "A", mid: "A", fwd: "A" },
+      hydroMode: "manual", mDisp: "23760", mTpc: "34.8", mLcf: "-1.6", mMctM: "240", mMctP: "264",
+      dens: "1.022", bw: "430", fw: "68", hsfo: "160", lsmgo: "32", lo: "4", other: "30"
+    };
+    state.activeTab = "survey";
+    state.surveySub = "results";
+    saveState(); renderAll();
+    showToast("Loaded MV Meridian Demo Survey (9,793.899 t)");
+  }
+
+  // ==================== EVENT BINDING ====================
+  function bindEvents() {
+    document.addEventListener("focusin", (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains("num-in")) lastFocusedNumInput = e.target;
+    });
+
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el && el.classList && el.classList.contains("num-in")) {
+        const cleaned = el.value.replace(/[^0-9.,\-+]/g, "");
+        if (cleaned !== el.value) el.value = cleaned;
+      }
+    }, true);
+
+    $("btnToggleSign").addEventListener("mousedown", (e) => e.preventDefault());
+    $("btnToggleSign").addEventListener("click", () => {
+      const el = (document.activeElement && document.activeElement.classList.contains("num-in")) ? document.activeElement : lastFocusedNumInput;
+      if (!el || el.disabled) { showToast("Tap any numeric field first, then tap ±"); return; }
+      const val = el.value.trim();
+      el.value = val.startsWith("-") ? val.slice(1) : (val.startsWith("+") ? "-" + val.slice(1) : "-" + val);
+      el.focus();
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    $("btnTheme").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); renderAll(); });
+
+    // Reset Confirmation Modal
+    $("btnReset").addEventListener("click", () => $("resetModal").classList.add("open"));
+    $("btnCancelReset").addEventListener("click", () => $("resetModal").classList.remove("open"));
+    $("resetModal").addEventListener("click", (e) => { if (e.target === $("resetModal")) $("resetModal").classList.remove("open"); });
+    $("btnConfirmReset").addEventListener("click", () => {
+      $("resetModal").classList.remove("open");
+      const keepTheme = state.theme, keepTab = state.activeTab, keepCount = state.holdCount;
+      state = Object.assign(makeDefaultState(keepCount), { theme: keepTheme, activeTab: keepTab });
+      saveState(); renderAll(); showToast("Reset to default vessel data");
+    });
+
+    // Main Tabs
+    $("tabBtnVessel").addEventListener("click", () => { state.activeTab = "vessel"; saveState(); renderAll(); });
+    $("tabBtnSurvey").addEventListener("click", () => { state.activeTab = "survey"; saveState(); renderAll(); });
+    $("tabBtnTable").addEventListener("click", () => { state.activeTab = "table"; saveState(); renderAll(); });
+    $("tabBtnTrim").addEventListener("click", () => { state.activeTab = "trim"; saveState(); renderAll(); });
+    $("btnGoVesselFromTable").addEventListener("click", () => { state.activeTab = "vessel"; saveState(); renderAll(); });
+
+    // Sub-tabs (Survey & Trimming)
+    $("surveySubTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.surveySub = b.dataset.val;
+      saveState(); renderSurveyTab();
+    });
+
+    $("trimModeTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.trimMode = Number(b.dataset.val);
+      saveState(); renderTrimmingTab();
+    });
+
+    // Hull 7/9 toggles
+    ["hullToggleVessel", "hullToggleTrim"].forEach((id) => {
+      $(id).addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (b) switchHoldCount(Number(b.dataset.val));
+      });
+    });
+
+    // Collapsible sections
+    $("btnToggleMarks").addEventListener("click", () => { state.showMarksSection = !state.showMarksSection; saveState(); renderVesselTab(); });
+    $("btnToggleLcg").addEventListener("click", () => { state.showLcgSection = !state.showLcgSection; saveState(); renderVesselTab(); });
+    $("btnToggleHydro").addEventListener("click", () => { state.showHydroSection = !state.showHydroSection; saveState(); renderVesselTab(); });
+
+    $("btnLoadDemoSurvey").addEventListener("click", loadDemoSurvey);
+    $("btnLoadVesselPreset").addEventListener("click", () => {
+      const p = VESSEL_PRESETS[state.holdCount];
+      state.s_lbp = p.lbp; state.refMode = p.refMode;
+      state.holds = p.holds.map((h) => Object.assign({}, h));
+      state.hydrostatics = p.hydrostatics.map((r) => Object.assign({}, r));
+      saveState(); renderAll(); showToast(`Loaded default ${state.holdCount}-Hold vessel`);
+    });
+
+    // CSV Import & Paste
+    $("btnImportFile").addEventListener("click", () => $("hydroFileInput").click());
+    $("hydroFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => applyImportedHydro(parseHydroCsv(String(reader.result || "")));
+      reader.readAsText(file); e.target.value = "";
+    });
+    $("btnTogglePaste").addEventListener("click", () => $("pasteBox").classList.toggle("open"));
+    $("btnFillSample1D").addEventListener("click", () => {
+      $("hydroPasteArea").value = [
+        "draft_m,displacement_t,tpc_t_per_cm,lcf_m,mctc_t_m_per_cm",
+        "5,51908.5,110.3,-9.42,1885.09",
+        "8,85478.01,113.29,-8.51,2014.54",
+        "12,131905.03,119.41,-2.27,2348.24",
+        "16,180594.56,123.45,2.15,2591.91",
+        "19,217804.86,124.43,3.2,2651.06",
+        "19.3,221537.91,124.45,3.26,2654.77"
+      ].join("\n");
+    });
+    $("btnParsePaste").addEventListener("click", () => {
+      const res = parseHydroCsv($("hydroPasteArea").value);
+      if (!res.error) $("pasteBox").classList.remove("open");
+      applyImportedHydro(res);
+    });
+    $("btnCopyHydroCsv").addEventListener("click", () => {
+      const csv = ["draft_m,displacement_t,tpc_t_per_cm,lcf_m,mctc_t_m_per_cm"]
+        .concat(state.hydrostatics.map((r) => `${r.draft},${r.disp || ""},${r.tpc},${r.lcf},${r.mtc}`)).join("\n");
+      copyText(csv);
+    });
+    $("btnAddHydroRow").addEventListener("click", () => {
+      const last = state.hydrostatics[state.hydrostatics.length - 1] || { draft: "10.00", disp: "60000", tpc: "65", mtc: "950", lcf: "0" };
+      state.hydrostatics.push({
+        draft: ((Number.isFinite(num(last.draft)) ? num(last.draft) : 10) + 1.0).toFixed(2),
+        disp: last.disp || "", tpc: last.tpc, mtc: last.mtc, lcf: last.lcf
+      });
+      saveState(); renderAll();
+    });
+
+    // Inline edits on Hydrostatic & Hold LCG tables
+    $("hydroTableBody").addEventListener("input", (e) => {
+      const inp = e.target.closest("input[data-hyidx]");
+      if (!inp) return;
+      const idx = Number(inp.dataset.hyidx), field = inp.dataset.hfield;
+      if (!state.hydrostatics[idx]) return;
+      state.hydrostatics[idx][field] = inp.value;
+      saveState(); buildTrimmingTable(); renderSurveyTab(); renderTrimTableTab(); renderTrimmingTab();
+    });
+    $("hydroFilterDraft").addEventListener("input", (e) => {
+      hydroFilterQuery = e.target.value;
+      renderHydroTableRows();
+    });
+
+    $("hydroTableBody").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("button[data-edithy]");
+      if (editBtn) {
+        editingHydroIdx = Number(editBtn.dataset.edithy);
+        renderHydroTableRows();
+        return;
+      }
+      const btn = e.target.closest("button[data-delhy]");
+      if (!btn) return;
+      if (state.hydrostatics.length <= 2) { showToast("Keep at least 2 hydrostatic rows"); return; }
+      state.hydrostatics.splice(Number(btn.dataset.delhy), 1);
+      editingHydroIdx = -1;
+      saveState(); renderAll();
+    });
+    $("holdLcgBody").addEventListener("input", (e) => {
+      const inp = e.target.closest("input[data-lcgidx]");
+      if (!inp) return;
+      const idx = Number(inp.dataset.lcgidx);
+      if (!state.holds[idx]) return;
+      state.holds[idx].lcg = inp.value;
+      saveState(); buildTrimmingTable(); renderTrimTableTab(); renderTrimmingTab();
+    });
+
+    // Mark Offsets inputs
+    ["aA", "mA", "fA", "aB", "mB", "fB", "lbmA", "lbmB"].forEach((k) => {
+      $("m_" + k).addEventListener("input", (e) => {
+        state.marks[k] = e.target.value;
+        saveState(); renderSurveyTab();
+      });
+    });
+
+    // Survey stage inputs
+    const svFieldMap = {
+      sv_date: "date", sv_ap: "ap", sv_as: "as", sv_mp: "mp", sv_ms: "ms", sv_fp: "fp", sv_fs: "fs",
+      sv_dens: "dens", sv_mDisp: "mDisp", sv_mTpc: "mTpc", sv_mLcf: "mLcf", sv_mMctM: "mMctM", sv_mMctP: "mMctP",
+      sv_bw: "bw", sv_fw: "fw", sv_hsfo: "hsfo", sv_lsmgo: "lsmgo", sv_lo: "lo", sv_other: "other"
+    };
+    Object.keys(svFieldMap).forEach((id) => {
+      $(id).addEventListener("input", (e) => {
+        const idx = state.surveySub === "1" ? 1 : 0;
+        state.surveys[idx][svFieldMap[id]] = e.target.value;
+        saveState(); renderSurveyTab(); renderTrimmingTab();
+      });
+    });
+
+    $("sv_ab_all").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const idx = state.surveySub === "1" ? 1 : 0;
+      state.surveys[idx].ab.fwd = b.dataset.val;
+      state.surveys[idx].ab.mid = b.dataset.val;
+      state.surveys[idx].ab.aft = b.dataset.val;
+      saveState(); renderSurveyTab();
+    });
+
+    ["sv_ab_aft", "sv_ab_mid", "sv_ab_fwd"].forEach((id) => {
+      $(id).addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const idx = state.surveySub === "1" ? 1 : 0;
+        state.surveys[idx].ab[b.dataset.st] = b.dataset.val;
+        saveState(); renderSurveyTab();
+      });
+    });
+
+    $("svHydroModeToggle").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const idx = state.surveySub === "1" ? 1 : 0;
+      state.surveys[idx].hydroMode = b.dataset.val;
+      saveState(); renderSurveyTab();
+    });
+
+    $("sv_remark").addEventListener("input", (e) => {
+      state.sv_remark = e.target.value;
+      saveState();
+      if (state.surveySub === "results") renderSurveyTab();
+    });
+
+    $("btnExportPdf").addEventListener("click", () => {
+      renderSurveyTab();
+      const baseName = (state.v_name || "Draft-Survey").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");
+      const fileName = `${baseName}-Draft-Survey-Report.pdf`;
+      if (window.AndroidBridge && typeof window.AndroidBridge.exportSurveyPdf === "function" && lastPdfReport) {
+        window.AndroidBridge.exportSurveyPdf(JSON.stringify(lastPdfReport), fileName);
+      } else {
+        window.print();
+      }
+    });
+
+    $("btnCopySurveyText").addEventListener("click", () => copyText(lastSurveyTextReport));
+
+    // Scalar inputs
+    const scalarIds = [
+      "v_name", "v_flag", "v_pol", "v_pod", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant", "v_targetCargo",
+      "s_tableUnit", "lu_draft", "tr_manualW", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
+      "h3_fixedW", "h3_ratioA", "h3_ratioB"
+    ];
+    scalarIds.forEach((id) => {
+      $(id).addEventListener("input", (e) => {
+        state[id] = e.target.value;
+        saveState();
+        if (id === "s_lbp" || id === "s_tableUnit") { buildTrimmingTable(); renderTrimTableTab(); }
+        if (id === "lu_draft") renderLiveLookup();
+        else {
+          if (id === "v_name") $("headerVesselSub").textContent = `• ${state.v_name || (state.holdCount + "-Hold Vessel")}`;
+          renderSurveyTab();
+          renderTrimmingTab();
+        }
+      });
+    });
+
+    // Inline Target Cargo in Trimming Auto mode & Survey Results Bridge
+    $("tr_targetCargo").addEventListener("input", (e) => {
+      state.v_targetCargo = e.target.value;
+      saveState(); renderSurveyTab(); renderTrimmingTab();
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "sv_resTargetCargo") {
+        state.v_targetCargo = e.target.value;
+        saveState(); renderTrimmingTab();
+        const c = recomputeAllSurveys();
+        const box = $("svToTrimBridgeCard");
+        if (box) {
+          const ro = box.querySelector("input[disabled]");
+          if (ro) ro.value = Number.isFinite(c.remainingCargo) ? `${fmt(c.remainingCargo, 1)} MT` : "—";
+        }
+      }
+    });
+
+    // Pull drafts from survey into Trimming
+    $("btnPullFromSurvey").addEventListener("click", () => {
+      const calc = recomputeAllSurveys();
+      pushSurveyToTrimming(calc.activeStageForTrim, false);
+    });
+
+    // Cargo Auto / Manual toggle
+    $("cargoSourceToggle").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.cargoSource = b.dataset.val;
+      saveState(); renderTrimmingTab();
+    });
+
+    // Hold picker & SVG tap
+    ["holdPickerTrim", "shipSvgTrim"].forEach((id) => {
+      $(id).addEventListener("click", (e) => {
+        const t = e.target.closest("[data-idx]");
+        if (!t) return;
+        toggleHoldSelection(Number(t.dataset.mode), Number(t.dataset.idx));
+      });
+    });
+
+    // Delegated clicks for Survey->Trim bridge, Stage bar, Pouring Sequence
+    document.addEventListener("click", (e) => {
+      const sendSt = e.target.closest("[data-sendstage]");
+      if (sendSt) { pushSurveyToTrimming(Number(sendSt.dataset.sendstage), true); return; }
+
+      if (e.target && e.target.id === "btnSendAllToTrim") {
+        const calc = recomputeAllSurveys();
+        pushSurveyToTrimming(calc.activeStageForTrim, true);
+        return;
+      }
+
+      const stEl = e.target.closest("[data-stagemode]");
+      if (stEl) {
+        const mode = Number(stEl.dataset.stagemode), stIdx = Number(stEl.dataset.stage);
+        if (mode === 2) state.stage2 = stIdx; else state.stage3 = stIdx;
+        saveState(); renderTrimmingTab(); return;
+      }
+
+      const mvBtn = e.target.closest(".seq-move-btn");
+      if (mvBtn) {
+        const mode = Number(mvBtn.dataset.seqmode), pos = Number(mvBtn.dataset.pos), dir = Number(mvBtn.dataset.dir);
+        const key = mode === 2 ? "seq2" : "seq3";
+        const arr = state[key].slice(), swapWith = pos + dir;
+        if (swapWith >= 0 && swapWith < arr.length) {
+          const tmp = arr[pos]; arr[pos] = arr[swapWith]; arr[swapWith] = tmp;
+          state[key] = arr; saveState(); renderTrimmingTab();
+        }
+        return;
+      }
+
+      const preBtn = e.target.closest("[data-seqpreset]");
+      if (preBtn) {
+        const p = preBtn.dataset.seqpreset;
+        if (p === "swap2") state.seq2 = state.seq2.slice().reverse();
+        else if (p === "fwd3") state.seq3 = state.sel3.slice().sort((a, b) => a - b);
+        else if (p === "aft3") state.seq3 = state.sel3.slice().sort((a, b) => b - a);
+        else if (p === "mid3") { const s = state.sel3.slice().sort((a, b) => a - b); if (s.length === 3) state.seq3 = [s[1], s[0], s[2]]; }
+        saveState(); renderTrimmingTab();
+      }
+    });
+
+    function bindSeg(id, key, asInt = false) {
+      $(id).addEventListener("click", (e) => {
+        const b = e.target.closest(".seg-btn");
+        if (!b) return;
+        state[key] = asInt ? Number(b.dataset.val) : b.dataset.val;
+        saveState(); renderAll();
+      });
+    }
+
+    bindSeg("refModeGroup", "refMode");
+    bindSeg("s_tableDimUnit", "s_tableDimUnit");
+    bindSeg("tr_reqDir", "tr_reqDir");
+    bindSeg("h3_fixedSlotGroup", "h3_fixedSlot", true);
+    bindSeg("h3_ratioPairGroup", "h3_ratioPair");
+
+    $("h3_constraintCards").addEventListener("click", (e) => {
+      const c = e.target.closest(".radio-card");
+      if (!c) return;
+      state.h3_constraint = c.dataset.val;
+      saveState(); renderAll();
+    });
+  }
+
+  bindEvents();
+  renderAll();
+})();
+</script>
+</body>
+</html>
