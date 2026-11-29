@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -25,28 +26,31 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
 
+    private lateinit var rootView: FrameLayout
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPdfReport: SurveyPdf.Report? = null
+    private var pendingJsonExport: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#0B2545"))
+        rootView = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#F7F5EE"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
+        val root = rootView
 
         webView = WebView(this).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(Color.parseColor("#EDF2F8"))
+            setBackgroundColor(Color.parseColor("#F7F5EE"))
             overScrollMode = View.OVER_SCROLL_NEVER
 
             settings.apply {
@@ -76,24 +80,38 @@ class MainActivity : Activity() {
                     filePathCallback?.onReceiveValue(null)
                     filePathCallback = callback
                     return try {
+                        val acceptTypes = fileChooserParams?.acceptTypes?.filterNotNull().orEmpty()
+                        val isJsonPicker = acceptTypes.any { it.contains("json", ignoreCase = true) }
                         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE)
                             type = "*/*"
                             putExtra(
                                 Intent.EXTRA_MIME_TYPES,
-                                arrayOf(
-                                    "text/csv",
-                                    "text/plain",
-                                    "text/tab-separated-values",
-                                    "text/comma-separated-values",
-                                    "application/csv",
-                                    "*/*"
-                                )
+                                if (isJsonPicker) {
+                                    arrayOf(
+                                        "application/json",
+                                        "text/json",
+                                        "text/plain",
+                                        "application/octet-stream",
+                                        "*/*"
+                                    )
+                                } else {
+                                    arrayOf(
+                                        "text/csv",
+                                        "text/plain",
+                                        "text/tab-separated-values",
+                                        "text/comma-separated-values",
+                                        "application/csv",
+                                        "application/json",
+                                        "*/*"
+                                    )
+                                }
                             )
                         }
+                        val chooserTitle = if (isJsonPicker) "Import Vessel JSON" else "Import Hydrostatic CSV / TXT"
                         @Suppress("DEPRECATION")
                         startActivityForResult(
-                            Intent.createChooser(intent, "Import Hydrostatic CSV / TXT"),
+                            Intent.createChooser(intent, chooserTitle),
                             FILE_CHOOSER_REQUEST_CODE
                         )
                         true
@@ -161,6 +179,20 @@ class MainActivity : Activity() {
                     Toast.makeText(this, "PDF export failed: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
+        } else if (requestCode == JSON_EXPORT_REQUEST_CODE) {
+            val jsonContent = pendingJsonExport
+            pendingJsonExport = null
+            if (resultCode == RESULT_OK && data?.data != null && jsonContent != null) {
+                try {
+                    contentResolver.openOutputStream(data.data!!)?.use { out ->
+                        out.write(jsonContent.toByteArray(Charsets.UTF_8))
+                        out.flush()
+                    }
+                    Toast.makeText(this, "Vessel JSON saved", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this, "JSON export failed: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
@@ -183,6 +215,7 @@ class MainActivity : Activity() {
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         pendingPdfReport = null
+        pendingJsonExport = null
         if (::webView.isInitialized) {
             webView.destroy()
         }
@@ -194,6 +227,35 @@ class MainActivity : Activity() {
         fun copyText(text: String) {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             clipboard?.setPrimaryClip(ClipData.newPlainText("Draft Survey & Trimming Report", text))
+        }
+
+        @JavascriptInterface
+        fun setSystemTheme(isDark: Boolean) {
+            runOnUiThread {
+                val bg = Color.parseColor(if (isDark) "#12161C" else "#F7F5EE")
+                if (::rootView.isInitialized) rootView.setBackgroundColor(bg)
+                if (::webView.isInitialized) webView.setBackgroundColor(bg)
+                @Suppress("DEPRECATION")
+                window.statusBarColor = bg
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = bg
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val appearance = if (isDark) 0 else (
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                    )
+                    window.insetsController?.setSystemBarsAppearance(
+                        appearance,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    val flags = if (isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    @Suppress("DEPRECATION")
+                    window.decorView.systemUiVisibility = flags
+                }
+            }
         }
 
         @JavascriptInterface
@@ -215,10 +277,31 @@ class MainActivity : Activity() {
                 }
             }
         }
+
+        @JavascriptInterface
+        fun exportJsonFile(jsonContent: String, fileName: String) {
+            runOnUiThread {
+                try {
+                    pendingJsonExport = jsonContent
+                    val safeName = fileName.ifBlank { "vessel-profile.json" }
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, if (safeName.endsWith(".json", ignoreCase = true)) safeName else "$safeName.json")
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, JSON_EXPORT_REQUEST_CODE)
+                } catch (e: Exception) {
+                    pendingJsonExport = null
+                    Toast.makeText(this@MainActivity, "Cannot export JSON: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 1001
         private const val PDF_EXPORT_REQUEST_CODE = 1002
+        private const val JSON_EXPORT_REQUEST_CODE = 1003
     }
 }
