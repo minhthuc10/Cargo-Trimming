@@ -473,6 +473,15 @@
     border-color: var(--amber-border);
     background: var(--surface);
   }
+  .sand-field.is-missing {
+    border-color: var(--err-border);
+    background: var(--err-bg);
+  }
+  .req-star {
+    color: var(--err-text);
+    font-weight: 900;
+    margin-left: 2px;
+  }
   .sand-field label {
     font-size: 11px;
     font-weight: 600;
@@ -3295,12 +3304,12 @@
         </div>
       </div>
 
-      <!-- Card 3: Cubic Capacity & Stowage Factor (Common / Per-Hold) -->
+      <!-- Card 3: Hold Capacity & Stowage Factor (Common / Per-Hold) -->
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">3. Hold Cubic &amp; Stowage Factor (SF)</h2>
-            <p class="card-sub">Common SF or Per-Hold SF → Max Loadable per Hold</p>
+            <h2 class="card-title">3. Hold Capacity &amp; Stowage Factor (SF)</h2>
+            <p class="card-sub">Hold Capacity from Vessel Info (read-only) • Common or Per-Hold SF → Max Loadable</p>
           </div>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer">
             <input type="checkbox" class="ld-chk" id="ld_cubicEnabled" />
@@ -3336,7 +3345,7 @@
               <thead>
                 <tr>
                   <th>Hold</th>
-                  <th>Grain m³</th>
+                  <th>Hold Capacity (m³)</th>
                   <th id="ld_sfColHdr">SF (m³/mt)</th>
                   <th>Max Cubic (mt)</th>
                   <th>Est. Share (mt)</th>
@@ -3574,6 +3583,7 @@
   <!-- ==================== FULLSCREEN VIEW: EDIT VESSEL (EXACT SCREENSHOT 6) ==================== -->
   <section id="panelVessel" class="tab-panel">
     <div class="pad-x stack-12" style="padding-top:6px">
+      <div id="vesselReqBanner"></div>
 
       <!-- VESSEL IDENTITY -->
       <div class="stack-8">
@@ -3582,27 +3592,17 @@
           <button type="button" class="sm-btn soft" id="btnOpenMgrFromEdit">Vessel Management →</button>
         </div>
         <div class="sand-field">
-          <label for="v_name">Vessel Name</label>
-          <input type="text" id="v_name" placeholder="e.g. MV Sakura Queen" />
+          <label for="v_name">Vessel Name <span class="req-star">*</span></label>
+          <input type="text" id="v_name" required placeholder="e.g. MV Sakura Queen" />
         </div>
         <div class="grid-2">
           <div class="sand-field">
-            <label for="v_imo">IMO Number</label>
-            <input type="text" id="v_imo" placeholder="e.g. 9876543" />
+            <label for="v_imo">IMO Number <span class="req-star">*</span></label>
+            <input type="text" id="v_imo" required placeholder="e.g. 9816542" />
           </div>
           <div class="sand-field">
-            <label for="v_flag">Flag State</label>
-            <input type="text" id="v_flag" placeholder="e.g. Panama" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="sand-field">
-            <label for="v_pol">Port of Loading</label>
-            <input type="text" id="v_pol" placeholder="Optional" />
-          </div>
-          <div class="sand-field">
-            <label for="v_pod">Port of Discharge</label>
-            <input type="text" id="v_pod" placeholder="Optional" />
+            <label for="v_flag">Flag State <span class="req-star">*</span></label>
+            <input type="text" id="v_flag" required placeholder="e.g. Panama" />
           </div>
         </div>
       </div>
@@ -3630,43 +3630,43 @@
         <div class="sec-kicker">DIMENSIONS</div>
         <div class="grid-2">
           <div class="sand-field">
-            <label for="s_lbp">LBP (m)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="s_lbp" />
+            <label for="s_lbp">LBP (m) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="s_lbp" required placeholder="Required" />
           </div>
           <div class="sand-field">
-            <label for="v_lightship">Lightship Displacement (mt)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_lightship" />
+            <label for="v_lightship">Lightship Displacement (mt) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_lightship" required placeholder="Required" />
           </div>
         </div>
         <div class="grid-2">
           <div class="sand-field">
-            <label for="v_refDens">Hydrostatic Table Density (t/m³)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_refDens" />
+            <label for="v_refDens">Hydrostatic Table Density (t/m³) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_refDens" required placeholder="1.025" />
           </div>
           <div class="sand-field">
-            <label for="v_targetCargo">Target / B/L Cargo (mt)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_targetCargo" />
+            <label for="v_fwa">FWA (mm) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_fwa" required placeholder="e.g. 410" />
           </div>
         </div>
         <div class="grid-3">
           <div class="sand-field">
-            <label for="v_llSummer">Summer Loadline (m)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llSummer" placeholder="Opt." />
+            <label for="v_llSummer">Summer Loadline (m) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llSummer" required placeholder="Required" />
           </div>
           <div class="sand-field">
-            <label for="v_llTropical">Tropical (m)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llTropical" placeholder="Opt." />
+            <label for="v_llTropical">Tropical (m) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llTropical" required placeholder="Required" />
           </div>
           <div class="sand-field">
-            <label for="v_llWinter">Winter (m)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llWinter" placeholder="Opt." />
+            <label for="v_llWinter">Winter (m) <span class="req-star">*</span></label>
+            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llWinter" required placeholder="Required" />
           </div>
         </div>
         <div class="sand-field">
-          <label for="v_maxFwCap">Max FW Tank Capacity (m³ / mt) <span style="color:var(--err-text)">*</span></label>
-          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_maxFwCap" placeholder="Required for Loadable (e.g. 450)" />
+          <label for="v_maxFwCap">Max FW Tank Capacity (m³ / mt) <span class="req-star">*</span></label>
+          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_maxFwCap" required placeholder="Required for Loadable (e.g. 450)" />
         </div>
-        <p class="helper-note" style="margin-top:-4px">* Required before Loadable calculation — caps FW ROB when FW Madeup / Supply exceeds tank capacity.</p>
+        <p class="helper-note" style="margin-top:-4px"><span class="req-star">*</span> Required vessel particulars — must be completed before saving. Max FW Tank caps FW Madeup / Supply in Loadable.</p>
       </div>
 
       <!-- DRAFT MARK POSITIONS -->
@@ -3800,7 +3800,7 @@
               <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
             <div>
-              <div class="expand-link-title">Cargo Hold LCGs (<span id="setupHoldCountLbl">9</span> Holds)</div>
+              <div class="expand-link-title">Cargo Hold LCGs &amp; Capacity (<span id="setupHoldCountLbl">9</span> Holds)</div>
               <div class="expand-link-sub" id="lcgSummarySub">LCG from Midship (+Aft / −Fwd) • Tap to edit</div>
             </div>
           </div>
@@ -3818,7 +3818,7 @@
                 <tr>
                   <th style="text-align:left">HOLD</th>
                   <th>LCG (+Aft/−Fwd)</th>
-                  <th>Grain m³</th>
+                  <th>Hold Capacity (m³)</th>
                   <th>ΔdA</th>
                   <th>ΔdF</th>
                   <th>ΔTrim</th>
@@ -4135,6 +4135,7 @@
   const VESSEL_PRESETS = {
     7: {
       name: "MV Panamax Star",
+      imo: "9742108",
       flag: "Panama",
       pol: "Port Hedland",
       pod: "Qingdao",
@@ -4149,6 +4150,7 @@
       llSummer: "14.45",
       llTropical: "14.75",
       llWinter: "14.15",
+      fwa: "318",
       maxFwCap: "350",
       tableUnit: "100",
       tableDimUnit: "m",
@@ -4202,6 +4204,7 @@
     },
     9: {
       name: "MV Sakura Queen",
+      imo: "9816542",
       flag: "Panama",
       pol: "Port Hedland",
       pod: "Qingdao",
@@ -4216,6 +4219,7 @@
       llSummer: "18.20",
       llTropical: "18.58",
       llWinter: "17.82",
+      fwa: "410",
       maxFwCap: "450",
       tableUnit: "100",
       tableDimUnit: "m",
@@ -4450,6 +4454,7 @@
       v_llSummer: p.llSummer,
       v_llTropical: p.llTropical,
       v_llWinter: p.llWinter,
+      v_fwa: p.fwa,
       v_maxFwCap: p.maxFwCap,
       s_tableUnit: p.tableUnit,
       s_tableDimUnit: p.tableDimUnit,
@@ -4526,6 +4531,7 @@
         const base = makeDefaultState(hc);
         const merged = Object.assign(base, parsed);
         if (parsed.v_maxFwCap === undefined) merged.v_maxFwCap = "";
+        if (parsed.v_fwa === undefined) merged.v_fwa = "";
         // Migrate old tab/sub values gracefully
         if (merged.activeTab === "vessel") {
           merged.activeTab = "survey";
@@ -5512,10 +5518,48 @@
   }
 
   // ==================== RENDER EDIT VESSEL (SCREENSHOT 6) ====================
+  const REQUIRED_VESSEL_FIELDS = [
+    { id: "v_name",       label: "Vessel Name",               type: "text" },
+    { id: "v_imo",        label: "IMO Number",                type: "text" },
+    { id: "v_flag",       label: "Flag State",                type: "text" },
+    { id: "s_lbp",        label: "LBP (m)",                   type: "pos" },
+    { id: "v_lightship",  label: "Lightship (mt)",            type: "pos" },
+    { id: "v_refDens",    label: "Hydrostatic Table Density", type: "pos" },
+    { id: "v_fwa",        label: "FWA (mm)",                  type: "pos" },
+    { id: "v_llSummer",   label: "Summer Loadline (m)",       type: "pos" },
+    { id: "v_llTropical", label: "Tropical Loadline (m)",     type: "pos" },
+    { id: "v_llWinter",   label: "Winter Loadline (m)",       type: "pos" },
+    { id: "v_maxFwCap",   label: "Max FW Tank Capacity",      type: "pos" }
+  ];
+
+  function getMissingVesselFields() {
+    return REQUIRED_VESSEL_FIELDS.filter((f) => {
+      const raw = String(state[f.id] ?? "").trim();
+      if (f.type === "text") return raw === "";
+      const v = num(raw);
+      return !(Number.isFinite(v) && v > 0);
+    });
+  }
+
   function renderVesselTab() {
     const n = state.holdCount;
     const dim = state.s_tableDimUnit;
     const scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
+
+    // Highlight any missing required vessel particulars live
+    const missing = getMissingVesselFields();
+    const missSet = new Set(missing.map((f) => f.id));
+    REQUIRED_VESSEL_FIELDS.forEach((f) => {
+      const inp = $(f.id);
+      const wrap = inp && inp.closest(".sand-field");
+      if (wrap) wrap.classList.toggle("is-missing", missSet.has(f.id));
+    });
+    const reqBanner = $("vesselReqBanner");
+    if (reqBanner) {
+      reqBanner.innerHTML = missing.length
+        ? `<div class="alert-err"><strong>Required Vessel Info (${missing.length} missing):</strong> ${esc(missing.map((f) => f.label).join(", "))}</div>`
+        : "";
+    }
 
     const vesselLabel = (state.v_name || (n + "-Hold Vessel")).toUpperCase();
     $("headerVesselSub").textContent = vesselLabel;
@@ -7474,12 +7518,13 @@
       const stageConst = stageTag === "Dep" ? pr.depConst : pr.arrConst;
 
       const h = lookupHydroFull(effD);
+      const vesselFwaM = num(state.v_fwa) > 0 ? (num(state.v_fwa) / 1000.0) : NaN;
       let dispMax, dwaM = 0, fwaM = 0;
       if (p.dwaMode === "seall") {
         dispMax = h.disp;
-        if (h.tpc > 0) {
-          fwaM = dispMax / (4000.0 * h.tpc);
-          if (dens < refDens && refDens > 1.0) dwaM = fwaM * ((refDens - dens) / (refDens - 1.0));
+        fwaM = Number.isFinite(vesselFwaM) ? vesselFwaM : (h.tpc > 0 ? dispMax / (4000.0 * h.tpc) : 0);
+        if (fwaM > 0 && dens < refDens && refDens > 1.0) {
+          dwaM = fwaM * ((refDens - dens) / (refDens - 1.0));
         }
       } else {
         dispMax = h.disp * (dens / refDens);
@@ -7508,7 +7553,7 @@
         return Object.assign({ valid: false, error: "Enable at least 1 cargo hold in Cubic Capacity (or disable Cubic check)." }, baseInfo);
       }
       if (!(wCubic > 0)) {
-        return Object.assign({ valid: false, error: "Enter valid Grain Capacity (m³) and Stowage Factor (> 0) for enabled holds." }, baseInfo);
+        return Object.assign({ valid: false, error: "Enter valid Hold Capacity (m³) in Edit Vessel and Stowage Factor (> 0) for enabled holds." }, baseInfo);
       }
       const avgSf = totalCapM3 > 0 ? (totalCapM3 * bsFactor) / wCubic : NaN;
       const wCubicForSolved = wCubic - totalFixedLoaded;
@@ -8168,7 +8213,7 @@
               <span>${esc(hr.name)}</span>
             </label>
           </td>
-          <td><input type="text" class="num-in" inputmode="text" data-ldhcap="${hr.idx}" value="${esc(state.holds[hr.idx].cap || "")}" /></td>
+          <td data-ldhcapdisp="${hr.idx}" style="font-weight:700;color:var(--text-muted)">${hr.cap > 0 ? fmtComma(hr.cap, 0) : "—"}</td>
           <td>${ld.sfMode === "perhold"
             ? `<input type="text" class="num-in" inputmode="text" data-ldhsf="${hr.idx}" value="${esc(ld.holdSf[hr.idx] || "")}" />`
             : `<span data-ldhsfdisp="${hr.idx}" style="color:var(--text-muted);font-weight:700">${esc(ld.commonSf || "—")}</span>`}</td>
@@ -8180,8 +8225,8 @@
       holdRows.forEach((hr) => {
         const chk = tbody.querySelector(`input[data-ldhen="${hr.idx}"]`);
         if (chk) chk.checked = hr.enabled;
-        const capEl = tbody.querySelector(`input[data-ldhcap="${hr.idx}"]`);
-        if (capEl && document.activeElement !== capEl) capEl.value = String(state.holds[hr.idx].cap || "");
+        const capDisp = tbody.querySelector(`[data-ldhcapdisp="${hr.idx}"]`);
+        if (capDisp) capDisp.textContent = hr.cap > 0 ? fmtComma(hr.cap, 0) : "—";
         if (ld.sfMode === "perhold") {
           const sfEl = tbody.querySelector(`input[data-ldhsf="${hr.idx}"]`);
           if (sfEl && document.activeElement !== sfEl) sfEl.value = String(ld.holdSf[hr.idx] || "");
@@ -8370,8 +8415,8 @@
     setSegActive("hullToggleTrim", state.holdCount);
 
     const scalarKeys = [
-      "v_name", "v_imo", "v_flag", "v_pol", "v_pod", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant", "v_targetCargo",
-      "v_llSummer", "v_llTropical", "v_llWinter", "v_maxFwCap",
+      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant",
+      "v_llSummer", "v_llTropical", "v_llWinter", "v_fwa", "v_maxFwCap",
       "s_tableUnit", "lu_draft", "tr_manualW", "tr_maxDm", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
       "h3_fixedW", "h3_ratioA", "h3_ratioB"
     ];
@@ -8495,6 +8540,7 @@
         v_llSummer: src.v_llSummer || "",
         v_llTropical: src.v_llTropical || "",
         v_llWinter: src.v_llWinter || "",
+        v_fwa: src.v_fwa || "",
         v_maxFwCap: src.v_maxFwCap || "",
         s_tableUnit: src.s_tableUnit,
         s_tableDimUnit: src.s_tableDimUnit,
@@ -8577,6 +8623,7 @@
       v_llSummer: strOr(vSrc.v_llSummer, base.v_llSummer),
       v_llTropical: strOr(vSrc.v_llTropical, base.v_llTropical),
       v_llWinter: strOr(vSrc.v_llWinter, base.v_llWinter),
+      v_fwa: strOr(vSrc.v_fwa, ""),
       v_maxFwCap: strOr(vSrc.v_maxFwCap, ""),
       s_tableUnit: strOr(vSrc.s_tableUnit, base.s_tableUnit),
       s_tableDimUnit: vSrc.s_tableDimUnit === "cm" ? "cm" : "m",
@@ -8822,6 +8869,7 @@
     fresh.v_cargoDesc = "";
     if (($("nv_lbp").value || "").trim()) fresh.s_lbp = $("nv_lbp").value.trim();
     if (($("nv_lightship").value || "").trim()) fresh.v_lightship = $("nv_lightship").value.trim();
+    fresh.v_fwa = "";
     fresh.v_maxFwCap = ($("nv_maxFwCap").value || "").trim();
 
     if (newVesselTemplate === "blank") {
@@ -9025,7 +9073,21 @@
     $("btnQuickEditVessel").addEventListener("click", () => setEditVesselOpen(true));
     $("btnGoVesselFromTable").addEventListener("click", () => setEditVesselOpen(true));
     $("btnCloseEditVessel").addEventListener("click", () => setEditVesselOpen(false));
-    $("btnSaveEditVessel").addEventListener("click", () => { setEditVesselOpen(false); showToast("Vessel profile saved"); });
+    $("btnSaveEditVessel").addEventListener("click", () => {
+      const missing = getMissingVesselFields();
+      if (missing.length) {
+        renderVesselTab();
+        const firstEl = $(missing[0].id);
+        if (firstEl) {
+          firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstEl.focus();
+        }
+        showToast(`Fill required: ${missing.slice(0, 3).map((f) => f.label).join(", ")}${missing.length > 3 ? ` (+${missing.length - 3})` : ""}`);
+        return;
+      }
+      setEditVesselOpen(false);
+      showToast("Vessel profile saved");
+    });
 
     $("btnDrawerDemoSurvey").addEventListener("click", loadDemoSurvey);
 
@@ -9408,8 +9470,8 @@
 
     // Scalar inputs
     const scalarIds = [
-      "v_name", "v_imo", "v_flag", "v_pol", "v_pod", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant", "v_targetCargo",
-      "v_llSummer", "v_llTropical", "v_llWinter", "v_maxFwCap",
+      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant",
+      "v_llSummer", "v_llTropical", "v_llWinter", "v_fwa", "v_maxFwCap",
       "s_tableUnit", "lu_draft", "tr_manualW", "tr_maxDm", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
       "h3_fixedW", "h3_ratioA", "h3_ratioB"
     ];
@@ -9425,6 +9487,7 @@
             $("headerVesselSub").textContent = label;
             $("drawerVesselName").textContent = label;
           }
+          renderVesselTab();
           renderSurveyAndDeductibles();
           renderReportTab();
           renderTrimmingTab();
@@ -9727,17 +9790,8 @@
       saveState(); renderLoadableTab();
     });
 
-    // Hold Cubic & Per-Hold SF table inline edits
+    // Hold Capacity & Per-Hold SF table inline edits (Hold Capacity is read-only from Vessel Info)
     $("ld_holdTableBody").addEventListener("input", (e) => {
-      const capEl = e.target.closest("input[data-ldhcap]");
-      if (capEl) {
-        const idx = Number(capEl.dataset.ldhcap);
-        if (state.holds[idx]) {
-          state.holds[idx].cap = capEl.value;
-          saveState(); renderLoadableTab(); renderVesselTab();
-        }
-        return;
-      }
       const sfEl = e.target.closest("input[data-ldhsf]");
       if (sfEl) {
         const idx = Number(sfEl.dataset.ldhsf);
