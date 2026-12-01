@@ -9,12 +9,27 @@ android {
     applicationId = "com.maritime.cargotrimming"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "2.0"
+    versionCode = 4
+    versionName = "2.2"
+  }
+
+  signingConfigs {
+    create("release") {
+      val ksFile = rootProject.file("release.keystore")
+      if (ksFile.exists() && project.hasProperty("RELEASE_STORE_PASSWORD")) {
+        storeFile = ksFile
+        storePassword = project.property("RELEASE_STORE_PASSWORD").toString()
+        keyAlias = project.property("RELEASE_KEY_ALIAS").toString()
+        keyPassword = project.property("RELEASE_KEY_PASSWORD").toString()
+      } else {
+        initWith(getByName("debug"))
+      }
+    }
   }
 
   buildTypes {
     release {
+      signingConfig = signingConfigs.getByName("release")
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
