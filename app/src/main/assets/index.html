@@ -2,9 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#F7F5EE" id="metaThemeColor" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" id="metaAppleStatusBar" />
+<meta name="apple-mobile-web-app-title" content="Draft &amp; Trim" />
+<meta name="format-detection" content="telephone=no" />
 <title>Draft Survey &amp; Cargo Trimming</title>
+<!-- PWA_MANIFEST_SLOT -->
 <link rel="icon" type="image/png" href="data:image/png;base64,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" />
 <style>
   :root {
@@ -2388,6 +2394,132 @@
   /* Printable A4 Draft Survey Report */
   #printArea { display: none; }
 
+  /* ==================== iOS / iPadOS SAFARI & PWA ENHANCEMENTS ==================== */
+  html {
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  .app-header {
+    height: calc(var(--hdr-h) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .drawer-panel {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .bottom-nav,
+  .container,
+  .deduct-sticky-total {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .drawer-body, .table-wrap, .modal-box, .ld-rob-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  @media (display-mode: standalone) {
+    html, body { overscroll-behavior-y: none; }
+  }
+
+  /* Prevent iOS/iPadOS Safari auto-zoom on input/select/textarea focus (font-size >= 16px) */
+  body.is-ios input[type="text"],
+  body.is-ios input[type="number"],
+  body.is-ios input[type="search"],
+  body.is-ios select,
+  body.is-ios textarea {
+    font-size: 16px !important;
+  }
+  body.is-ios .draft-pill-box input {
+    padding: 0 4px;
+  }
+  body.is-ios .ld-rob-tbl input.rob-in,
+  body.is-ios .ld-arrdep-tbl input.num-in,
+  body.is-ios .hydro-tbl input.num-in {
+    min-width: 68px;
+  }
+
+  /* Platform visibility helpers */
+  .ios-only { display: none; }
+  body.is-ios .ios-only { display: inline-flex; }
+  .ios-install-only { display: none; }
+  body.is-ios:not(.is-standalone) .ios-install-only { display: flex; }
+  .web-only-row { display: none; }
+  body.is-web-browser .web-only-row { display: flex; }
+
+  .ios-install-steps {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ios-install-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .ios-step-num {
+    flex: 0 0 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .pwa-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-top: 6px;
+  }
+
+  /* iPadOS / Tablet Responsive Layout */
+  @media (min-width: 820px) {
+    .header-inner,
+    .container,
+    .bottom-nav-inner,
+    .deduct-sticky-total-inner {
+      max-width: 960px;
+    }
+    .container {
+      padding-left: max(10px, env(safe-area-inset-left, 0px));
+      padding-right: max(10px, env(safe-area-inset-right, 0px));
+    }
+    .bnav-btn {
+      gap: 3px;
+    }
+    .bnav-btn span {
+      font-size: 12px;
+    }
+    .modal-box {
+      max-width: 440px;
+    }
+    .modal-box.wide {
+      max-width: 680px;
+    }
+  }
+
   @media (max-width: 390px) {
     .hull-headers-row, .hull-diagram-grid { grid-template-columns: minmax(0, 1fr) 144px minmax(0, 1fr); }
     .hull-svg-wrap { width: 144px; height: 300px; }
@@ -2471,6 +2603,7 @@
       </div>
     </div>
     <div class="hdr-actions">
+      <button type="button" class="sign-pill-btn ios-only" id="btnHeaderSign" title="Toggle minus sign (±)" aria-label="Toggle minus sign">±</button>
       <button type="button" class="hdr-icon-btn" id="btnQuickEditVessel" title="Edit Vessel Profile" aria-label="Edit Vessel">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9"/>
@@ -2492,6 +2625,7 @@
       <h1 class="hdr-title">Edit Vessel</h1>
     </div>
     <div class="hdr-actions">
+      <button type="button" class="sign-pill-btn ios-only" id="btnEditHeaderSign" title="Toggle minus sign (±)" aria-label="Toggle minus sign">±</button>
       <button type="button" class="hdr-icon-btn amber-check" id="btnSaveEditVessel" aria-label="Done">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="20 6 9 17 4 12"/>
@@ -2638,6 +2772,18 @@
       <span class="m-switch" id="themeSwitchVisual"></span>
     </button>
 
+    <button type="button" class="drawer-item ios-install-only" id="btnDrawerInstallIos">
+      <span class="drawer-item-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"/>
+          <polyline points="8 7 12 3 16 7"/>
+          <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+        </svg>
+        <span>Install on iPhone / iPad</span>
+      </span>
+      <span style="font-size:11px;color:var(--navy);font-weight:700">Offline App</span>
+    </button>
+
     <div class="drawer-divider"></div>
 
     <button type="button" class="drawer-item danger" id="btnReset">
@@ -2650,7 +2796,10 @@
       </span>
     </button>
   </div>
-  <div class="drawer-foot">Draft Survey &amp; Cargo Trimming<br/>2/OFF DANG MINH THUC-PROMOS</div>
+  <div class="drawer-foot">
+    <div>Draft Survey &amp; Cargo Trimming<br/>2/OFF DANG MINH THUC-PROMOS</div>
+    <div id="pwaOfflineBadge"></div>
+  </div>
 </aside>
 
 <!-- ==================== MAIN CONTENT ==================== -->
@@ -3574,7 +3723,18 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>Save to Device</span>
+          <span id="btnExportPdfLabel">Save to Device</span>
+        </button>
+      </div>
+
+      <div class="web-only-row" style="justify-content:center">
+        <button type="button" class="pill-btn-outline" id="btnPrintSurvey" style="width:100%;height:42px;font-size:13px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Print / AirPrint A4</span>
         </button>
       </div>
     </div>
@@ -4123,6 +4283,22 @@
   </div>
 </div>
 
+<!-- iOS / iPadOS Add to Home Screen Guide Modal -->
+<div class="modal-backdrop" id="iosInstallModal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+  <div class="modal-box">
+    <h3 class="modal-title" id="iosInstallTitle">Install on iPhone / iPad</h3>
+    <p class="modal-text">Add <strong>Draft &amp; Trim</strong> to your Home Screen to launch full-screen like a native app and use <strong>100% offline</strong> at sea:</p>
+    <ol class="ios-install-steps">
+      <li><span class="ios-step-num">1</span><span>Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button (square with upward arrow) on the toolbar.</span></li>
+      <li><span class="ios-step-num">2</span><span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span></li>
+      <li><span class="ios-step-num">3</span><span>Launch from the Home Screen icon — all calculations, vessel profiles, and PDF export work offline without internet.</span></li>
+    </ol>
+    <div class="modal-actions">
+      <button type="button" class="sm-btn amber" id="btnCloseIosInstall" style="padding:8px 16px;font-size:13px">Got it</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast">Done</div>
 
 <script>
@@ -4658,10 +4834,537 @@
 
   function fallbackCopy(text) {
     const ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); showToast("Copied to clipboard"); } catch (_) {}
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    ta.style.fontSize = "16px";
+    document.body.appendChild(ta);
+    try {
+      if (IS_IOS) {
+        ta.contentEditable = "true";
+        ta.readOnly = true;
+        const range = document.createRange();
+        range.selectNodeContents(ta);
+        const sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+        ta.setSelectionRange(0, text.length);
+      } else {
+        ta.focus();
+        ta.select();
+      }
+      document.execCommand("copy");
+      showToast("Copied to clipboard");
+    } catch (_) {
+      showToast("Copy unavailable — select text manually");
+    }
     document.body.removeChild(ta);
+  }
+
+  // ==================== iOS / iPadOS / WEB PLATFORM & OFFLINE A4 PDF ENGINE ====================
+  const IS_ANDROID_APP = !!(window.AndroidBridge && typeof window.AndroidBridge.exportSurveyPdf === "function");
+  const IS_IOS = !IS_ANDROID_APP && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+  const IS_STANDALONE = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+
+  const SIGNED_NUM_IDS = new Set([
+    "sv_mLcf", "sv_constant", "v_constant", "tr_reqTrim",
+    "m_aA", "m_mA", "m_fA", "m_aB", "m_mB", "m_fB"
+  ]);
+
+  function initPlatformSupport() {
+    if (IS_IOS) document.body.classList.add("is-ios");
+    if (IS_STANDALONE) document.body.classList.add("is-standalone");
+    if (!IS_ANDROID_APP) {
+      document.body.classList.add("is-web-browser");
+      const pdfLbl = $("btnExportPdfLabel");
+      if (pdfLbl) pdfLbl.textContent = IS_IOS ? "Share / Save PDF" : "Save PDF";
+    }
+    // iOS/iPadOS Files app can grey out .csv/.json when restrictive MIME accept lists are set
+    if (IS_IOS) {
+      const hydroIn = $("hydroFileInput");
+      if (hydroIn) hydroIn.removeAttribute("accept");
+      const jsonIn = $("vesselJsonInput");
+      if (jsonIn) jsonIn.removeAttribute("accept");
+    }
+    applyIosInputModes();
+  }
+
+  function applyIosInputModes() {
+    if (!IS_IOS) return;
+    document.querySelectorAll("input.num-in").forEach((el) => {
+      const id = el.id || "";
+      const isSigned = SIGNED_NUM_IDS.has(id) ||
+        el.hasAttribute("data-lcgidx") ||
+        el.getAttribute("data-hfield") === "lcf" ||
+        el.getAttribute("data-ld-field") === "sag" ||
+        el.getAttribute("data-rob-key") === "arr_const" ||
+        el.getAttribute("data-rob-key") === "dep_const";
+      const desired = isSigned ? "text" : "decimal";
+      if (el.getAttribute("inputmode") !== desired) {
+        el.setAttribute("inputmode", desired);
+      }
+    });
+  }
+
+  function toggleActiveNumSign(e) {
+    if (e) e.preventDefault();
+    const el = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("num-in"))
+      ? document.activeElement
+      : lastFocusedNumInput;
+    if (!el || !document.body.contains(el)) {
+      showToast("Tap a numeric field first");
+      return;
+    }
+    const v = el.value;
+    if (v.startsWith("-")) el.value = v.slice(1);
+    else if (v.startsWith("+")) el.value = "-" + v.slice(1);
+    else el.value = "-" + v;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.focus();
+  }
+
+  async function shareOrDownloadBlob(blob, fileName, mimeType) {
+    // Prefer native iOS / iPadOS Share Sheet (Save to Files, AirDrop, Mail, WhatsApp, etc.)
+    if (IS_IOS && typeof File === "function" && navigator.share) {
+      try {
+        const file = new File([blob], fileName, { type: mimeType });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fileName });
+          showToast(`Shared ${fileName}`);
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return true;
+      }
+    }
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      showToast(`Saved ${fileName}`);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Pure-JS Offline A4 PDF Renderer (matches SurveyPdf.kt layout with full Unicode/Vietnamese support)
+  function renderSurveyPdfCanvas(report) {
+    const PAGE_W = 595, PAGE_H = 842;
+    const SCALE = 2.5;
+    const LEFT = 24, RIGHT = PAGE_W - LEFT, TOP = 22, BOTTOM = PAGE_H - 24;
+    const CONTENT_W = RIGHT - LEFT;
+
+    const DARK_NAVY = "#102033";
+    const STEEL_BLUE = "#285882";
+    const HEADER_RULE = "#16324A";
+    const INK = "#1D2939";
+    const MUTED = "#667587";
+    const BANNER_LBL = "#8EA7BE";
+    const SUB_BAND_BG = "#EBF1F6";
+    const SUB_BAND_TEXT = "#3E6385";
+    const SUBTLE_BLUE_BG = "#EAF2FA";
+    const STRONG_BLUE_BG = "#D9E8F6";
+    const STRONG_BLUE_TEXT = "#1B4F82";
+    const TH_BG = "#F2F5F8";
+    const ZEBRA_BG = "#FAFBFD";
+    const BORDER = "#CFD8E1";
+    const RULE = "#E3E9EF";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(PAGE_W * SCALE);
+    canvas.height = Math.round(PAGE_H * SCALE);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(SCALE, SCALE);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+
+    const fontStr = (size, bold) => `${bold ? "700 " : "400 "}${size}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+
+    function roundRectPath(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawBox(x, y, w, h, r, fill, stroke, lineW) {
+      roundRectPath(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 0.75; ctx.stroke(); }
+    }
+
+    function drawLine(x1, y1, x2, y2, color, width) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width || 0.6;
+      ctx.stroke();
+    }
+
+    function wrapLines(text, maxW, size, bold) {
+      ctx.font = fontStr(size, bold);
+      const rawParagraphs = String(text || "").split("\n");
+      const lines = [];
+      for (const para of rawParagraphs) {
+        if (!para.trim()) { lines.push(""); continue; }
+        const words = para.split(/\s+/);
+        let cur = "";
+        for (const word of words) {
+          const test = cur ? (cur + " " + word) : word;
+          if (ctx.measureText(test).width <= maxW || !cur) {
+            cur = test;
+          } else {
+            lines.push(cur);
+            cur = word;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+      return lines.length ? lines : [""];
+    }
+
+    function fitText(text, maxW, size, bold) {
+      const s = String(text ?? "");
+      ctx.font = fontStr(size, bold);
+      if (ctx.measureText(s).width <= maxW) return s;
+      let out = s;
+      while (out.length > 1 && ctx.measureText(out + "…").width > maxW) {
+        out = out.slice(0, -1);
+      }
+      return out + "…";
+    }
+
+    function drawCellText(text, x1, x2, y, h, size, color, bold, align) {
+      const maxW = Math.max(4, x2 - x1);
+      const fitted = fitText(text, maxW, size, bold);
+      ctx.font = fontStr(size, bold);
+      ctx.fillStyle = color;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = align || "left";
+      const tx = align === "center" ? (x1 + x2) / 2 : (align === "right" ? x2 : x1);
+      ctx.fillText(fitted, tx, y + h / 2 + 0.3);
+    }
+
+    function drawObserved(startY, dryRun) {
+      let y = startY;
+      const barH = 19, thH = 17, rowH = 16;
+      const rows = report.observedRows || [];
+      const note = (report.observedNote || "").trim();
+      const noteH = note ? 15 : 0;
+      const totalH = barH + thH + rows.length * rowH + noteH;
+      if (dryRun) return startY + totalH;
+
+      ctx.fillStyle = STEEL_BLUE;
+      ctx.fillRect(LEFT, y, CONTENT_W, barH);
+      drawCellText("OBSERVED DRAFT READINGS", LEFT + 8, RIGHT - 8, y, barH, 7.6, "#FFFFFF", true, "left");
+      y += barH;
+
+      ctx.fillStyle = TH_BG;
+      ctx.fillRect(LEFT, y, CONTENT_W, thH);
+
+      if (!report.isCompare) {
+        const c0 = LEFT, c1 = LEFT + 145, c2 = c1 + 134, c3 = c2 + 134, c4 = RIGHT;
+        drawCellText("Station", c0, c1, y, thH, 7.2, INK, true, "center");
+        drawCellText("Port", c1, c2, y, thH, 7.2, INK, true, "center");
+        drawCellText("Starboard", c2, c3, y, thH, 7.2, INK, true, "center");
+        drawCellText("Mean", c3, c4, y, thH, 7.2, INK, true, "center");
+        y += thH;
+        drawLine(LEFT, y, RIGHT, y, BORDER, 0.7);
+        rows.forEach((r, idx) => {
+          if (idx % 2 === 1) { ctx.fillStyle = ZEBRA_BG; ctx.fillRect(LEFT, y, CONTENT_W, rowH); }
+          drawCellText(r.station, c0 + 6, c1 - 4, y, rowH, 7.5, MUTED, false, "left");
+          drawCellText(r.initPort || "-", c1, c2, y, rowH, 7.5, INK, true, "center");
+          drawCellText(r.initStbd || "-", c2, c3, y, rowH, 7.5, INK, true, "center");
+          drawCellText(r.initMean || "-", c3, c4, y, rowH, 7.6, INK, true, "center");
+          y += rowH;
+          drawLine(LEFT, y, RIGHT, y, RULE, 0.5);
+        });
+        [c1, c2, c3].forEach((vx) => drawLine(vx, startY + barH, vx, y, RULE, 0.5));
+      } else {
+        const stW = 58, numW = (CONTENT_W - stW) / 6;
+        const xs = [LEFT, LEFT + stW];
+        for (let i = 2; i <= 6; i++) xs.push(xs[i - 1] + numW);
+        xs.push(RIGHT);
+        const endLbl = report.endColLabel || "Final";
+        const hdrs = ["Station", "Init Port", "Init Stbd", "Init Mean", `${endLbl} Port`, `${endLbl} Stbd`, `${endLbl} Mean`];
+        for (let i = 0; i < 7; i++) {
+          drawCellText(hdrs[i], xs[i] + 2, xs[i + 1] - 2, y, thH, i === 0 ? 7.2 : 6.7, i === 0 ? INK : SUB_BAND_TEXT, true, "center");
+        }
+        y += thH;
+        drawLine(LEFT, y, RIGHT, y, BORDER, 0.7);
+        rows.forEach((r, idx) => {
+          if (idx % 2 === 1) { ctx.fillStyle = ZEBRA_BG; ctx.fillRect(LEFT, y, CONTENT_W, rowH); }
+          const vals = [r.station, r.initPort, r.initStbd, r.initMean, r.endPort, r.endStbd, r.endMean];
+          drawCellText(vals[0] || "", xs[0] + 6, xs[1] - 2, y, rowH, 7.4, MUTED, false, "left");
+          for (let i = 1; i < 7; i++) {
+            drawCellText(vals[i] || "-", xs[i] + 1, xs[i + 1] - 1, y, rowH, (i === 3 || i === 6) ? 7.6 : 7.4, INK, true, "center");
+          }
+          y += rowH;
+          drawLine(LEFT, y, RIGHT, y, RULE, 0.5);
+        });
+        for (let i = 1; i <= 6; i++) {
+          drawLine(xs[i], startY + barH, xs[i], y, i === 4 ? BORDER : RULE, i === 4 ? 0.9 : 0.5);
+        }
+      }
+
+      if (noteH > 0) {
+        drawCellText(note, LEFT + 6, RIGHT - 6, y, noteH, 6.7, MUTED, false, "left");
+        y += noteH;
+      }
+      ctx.strokeStyle = BORDER;
+      ctx.lineWidth = 0.75;
+      ctx.strokeRect(LEFT, startY, CONTENT_W, y - startY);
+      return y;
+    }
+
+    function drawLedgerCard(x, startY, width, title, items, showSubHdr, dryRun) {
+      let y = startY;
+      const barH = 19, subHdrH = showSubHdr ? 15 : 0, bandH = 14, rowH = 16.5, strongH = 21;
+      const list = items || [];
+      let totalH = barH + subHdrH;
+      for (const it of list) {
+        totalH += it.type === "band" ? bandH : (it.tone === "strong" ? strongH : rowH);
+      }
+      if (dryRun) return startY + totalH;
+
+      ctx.fillStyle = STEEL_BLUE;
+      ctx.fillRect(x, y, width, barH);
+      drawCellText(title, x + 7, x + width - 7, y, barH, 7.6, "#FFFFFF", true, "left");
+      y += barH;
+
+      const hasTwo = showSubHdr || list.some((it) => it.col2);
+      const valColW = hasTwo ? 68 : 96;
+      const c2L = x + width - valColW;
+      const c1L = hasTwo ? (c2L - valColW) : c2L;
+
+      if (showSubHdr) {
+        ctx.fillStyle = TH_BG;
+        ctx.fillRect(x, y, width, subHdrH);
+        drawCellText("Item", x + 7, c1L - 2, y, subHdrH, 6.8, SUB_BAND_TEXT, true, "left");
+        drawCellText("Initial", c1L, c2L - 4, y, subHdrH, 6.8, SUB_BAND_TEXT, true, "right");
+        drawCellText(report.endColLabel || "Final", c2L, x + width - 6, y, subHdrH, 6.8, SUB_BAND_TEXT, true, "right");
+        y += subHdrH;
+        drawLine(x, y, x + width, y, BORDER, 0.7);
+      }
+
+      list.forEach((it, idx) => {
+        if (it.type === "band") {
+          ctx.fillStyle = SUB_BAND_BG;
+          ctx.fillRect(x, y, width, bandH);
+          drawCellText(it.label, x + 7, x + width - 7, y, bandH, 6.5, SUB_BAND_TEXT, true, "left");
+          y += bandH;
+          drawLine(x, y, x + width, y, RULE, 0.5);
+        } else {
+          const h = it.tone === "strong" ? strongH : rowH;
+          ctx.fillStyle = it.tone === "strong" ? STRONG_BLUE_BG : (it.tone === "subtle" ? SUBTLE_BLUE_BG : "#FFFFFF");
+          ctx.fillRect(x, y, width, h);
+          const lColor = it.tone === "strong" ? STRONG_BLUE_TEXT : (it.tone === "subtle" ? INK : MUTED);
+          const lBold = it.tone === "strong" || it.tone === "subtle";
+          const lSize = it.tone === "strong" ? 8.0 : 7.4;
+          const vColor = it.tone === "strong" ? STRONG_BLUE_TEXT : INK;
+          const vSize = it.tone === "strong" ? 8.5 : 7.4;
+
+          if (hasTwo && it.col2) {
+            drawCellText(it.label, x + 7, c1L - 3, y, h, lSize, lColor, lBold, "left");
+            drawCellText(it.col1, c1L, c2L - 4, y, h, vSize, vColor, true, "right");
+            drawCellText(it.col2, c2L, x + width - 6, y, h, vSize, vColor, true, "right");
+          } else if (hasTwo) {
+            const splitX = x + width - 115;
+            drawCellText(it.label, x + 7, splitX - 3, y, h, lSize, lColor, lBold, "left");
+            drawCellText(it.col1, splitX, x + width - 6, y, h, vSize, vColor, true, "right");
+          } else {
+            drawCellText(it.label, x + 7, c1L - 3, y, h, lSize, lColor, lBold, "left");
+            drawCellText(it.col1, c1L, x + width - 6, y, h, vSize, vColor, true, "right");
+          }
+          y += h;
+          if (idx < list.length - 1) drawLine(x, y, x + width, y, RULE, 0.5);
+        }
+      });
+
+      ctx.strokeStyle = BORDER;
+      ctx.lineWidth = 0.75;
+      ctx.strokeRect(x, startY, width, y - startY);
+      return y;
+    }
+
+    function renderMain(dryRun) {
+      let y = TOP;
+      // 1. Title + Rule
+      if (!dryRun) {
+        ctx.font = fontStr(15, true);
+        ctx.fillStyle = DARK_NAVY;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(report.title || "DRAFT SURVEY REPORT", PAGE_W / 2, y);
+      }
+      y += 22;
+      if (!dryRun) drawLine(LEFT, y, RIGHT, y, HEADER_RULE, 1.4);
+      y += 10;
+
+      // 2. Dark Navy Banner
+      const bannerH = 34;
+      const banner = report.banner || [];
+      if (!dryRun && banner.length) {
+        drawBox(LEFT, y, CONTENT_W, bannerH, 5, DARK_NAVY, null, 0);
+        const colW = CONTENT_W / banner.length;
+        banner.forEach((b, idx) => {
+          const cx1 = LEFT + idx * colW + 3;
+          const cx2 = LEFT + (idx + 1) * colW - 3;
+          drawCellText(b.label || "", cx1, cx2, y + 4, 11, 6.1, BANNER_LBL, true, "center");
+          drawCellText((b.value || "-").trim() || "-", cx1, cx2, y + 15, 14, 7.6, "#FFFFFF", true, "center");
+        });
+      }
+      y += bannerH + 8;
+
+      // 3. Info Strip
+      const infoH = 29;
+      const infoStrip = report.infoStrip || [];
+      if (!dryRun && infoStrip.length) {
+        const gap = 6;
+        const boxW = (CONTENT_W - gap * (infoStrip.length - 1)) / infoStrip.length;
+        infoStrip.forEach((it, idx) => {
+          const x1 = LEFT + idx * (boxW + gap);
+          drawBox(x1, y, boxW, infoH, 4, "#FFFFFF", BORDER, 0.7);
+          drawCellText(it.label || "", x1 + 6, x1 + boxW - 6, y + 3, 10, 6.5, MUTED, false, "left");
+          drawCellText((it.value || "-").trim() || "-", x1 + 6, x1 + boxW - 6, y + 13, 13, 7.9, INK, true, "left");
+        });
+      }
+      y += infoH + 9;
+
+      // 4. Observed Drafts
+      y = drawObserved(y, dryRun) + 9;
+
+      // 5. Two-Column Body
+      const colGap = 10;
+      const colW = (CONTENT_W - colGap) / 2;
+      const leftEnd = drawLedgerCard(LEFT, y, colW, "CALCULATION", report.calcRows, !!report.isCompare, dryRun);
+      let rightY = drawLedgerCard(LEFT + colW + colGap, y, colW, "DEADWEIGHT & DEDUCTIBLES", report.deductRows, !!report.isCompare, dryRun);
+      rightY += 8;
+      const rightEnd = drawLedgerCard(LEFT + colW + colGap, rightY, colW, "SURVEY REPORT RESULTS", report.resultRows, false, dryRun);
+      y = Math.max(leftEnd, rightEnd) + 10;
+
+      // 6. Remarks
+      const remarkText = (report.remark || "").trim() || "-";
+      const remLines = wrapLines(remarkText, CONTENT_W - 16, 7.7, false).slice(0, 6);
+      const remBoxH = Math.max(48, 22 + remLines.length * 10.5 + 6);
+      if (!dryRun) {
+        drawBox(LEFT, y, CONTENT_W, remBoxH, 4, "#FFFFFF", BORDER, 0.75);
+        drawCellText("Remarks", LEFT + 8, RIGHT - 8, y + 4, 11, 7.0, MUTED, false, "left");
+        ctx.font = fontStr(7.7, false);
+        ctx.fillStyle = INK;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        remLines.forEach((ln, i) => ctx.fillText(ln, LEFT + 8, y + 17 + i * 10.5));
+      }
+      y += remBoxH;
+      return y - TOP;
+    }
+
+    const sigs = report.signatures || [];
+    const sigBoxH = sigs.length ? 70 : 0;
+    const footerH = 14;
+    const sigTopLimit = BOTTOM - footerH - sigBoxH - (sigBoxH ? 8 : 0);
+    const availH = sigTopLimit - TOP;
+    const measured = renderMain(true);
+    const fitScale = (measured > availH && measured > 0) ? (availH / measured) : 1;
+
+    ctx.save();
+    if (fitScale < 1) {
+      ctx.translate(PAGE_W / 2, TOP);
+      ctx.scale(fitScale, fitScale);
+      ctx.translate(-PAGE_W / 2, -TOP);
+    }
+    renderMain(false);
+    ctx.restore();
+
+    // 7. Bottom-anchored Signatures
+    if (sigs.length) {
+      const topY = BOTTOM - footerH - sigBoxH;
+      const gap = 8;
+      const boxW = (CONTENT_W - gap * (sigs.length - 1)) / sigs.length;
+      sigs.forEach((s, idx) => {
+        const x1 = LEFT + idx * (boxW + gap);
+        drawBox(x1, topY, boxW, sigBoxH, 4, "#FFFFFF", BORDER, 0.75);
+        drawCellText(s.label || "Signature", x1 + 7, x1 + boxW - 7, topY + 5, 11, 7.3, MUTED, false, "left");
+        if (s.name) drawCellText(s.name, x1 + 7, x1 + boxW - 7, topY + 16, 11, 7.4, INK, true, "left");
+        const lineY = topY + sigBoxH - 21;
+        drawLine(x1 + 7, lineY, x1 + boxW - 7, lineY, BORDER, 0.75);
+        drawCellText("Signature", x1 + 7, x1 + boxW / 2, lineY + 4, 11, 6.7, MUTED, false, "left");
+        if (s.date) drawCellText(s.date, x1 + boxW / 2, x1 + boxW - 7, lineY + 4, 11, 6.7, MUTED, false, "right");
+      });
+    }
+
+    // 8. Page Footer
+    drawCellText(report.pageFooter || "Page 1 of 1", LEFT, RIGHT, BOTTOM - 11, 11, 7.0, MUTED, false, "right");
+    return canvas;
+  }
+
+  function canvasToA4PdfBlob(canvas) {
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.93);
+    const b64 = dataUrl.split(",")[1];
+    const binStr = atob(b64);
+    const imgBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+    const enc = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let byteLen = 0;
+    const pushStr = (s) => { const b = enc.encode(s); parts.push(b); byteLen += b.length; };
+    const pushBytes = (b) => { parts.push(b); byteLen += b.length; };
+    const startObj = (num) => { offsets[num] = byteLen; pushStr(`${num} 0 obj\n`); };
+
+    pushStr("%PDF-1.4\n");
+    pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+    startObj(1);
+    pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    startObj(2);
+    pushStr("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+    startObj(3);
+    pushStr("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+    startObj(4);
+    pushStr(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr("\nendstream\nendobj\n");
+    const contentStream = "q 595 0 0 842 0 0 cm /Im0 Do Q\n";
+    startObj(5);
+    pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+    const xrefOffset = byteLen;
+    pushStr("xref\n0 6\n0000000000 65535 f \n");
+    for (let i = 1; i <= 5; i++) {
+      pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+    }
+    pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+    return new Blob(parts, { type: "application/pdf" });
+  }
+
+  async function exportSurveyPdfWeb(report, fileName) {
+    try {
+      const canvas = renderSurveyPdfCanvas(report);
+      const blob = canvasToA4PdfBlob(canvas);
+      const ok = await shareOrDownloadBlob(blob, fileName, "application/pdf");
+      if (!ok) window.print();
+    } catch (_) {
+      window.print();
+    }
   }
 
   // ==================== DRAWER & EDIT VESSEL NAVIGATION ====================
@@ -8359,6 +9062,8 @@
     $("themeSwitchVisual").classList.toggle("on", isDark);
     const metaTheme = $("metaThemeColor");
     if (metaTheme) metaTheme.setAttribute("content", isDark ? "#12161C" : "#F7F5EE");
+    const metaApple = $("metaAppleStatusBar");
+    if (metaApple) metaApple.setAttribute("content", isDark ? "black-translucent" : "default");
     if (window.AndroidBridge && typeof window.AndroidBridge.setSystemTheme === "function") {
       try { window.AndroidBridge.setSystemTheme(isDark); } catch (_) {}
     }
@@ -8444,6 +9149,7 @@
     renderTrimTableTab();
     renderTrimmingTab();
     renderLoadableTab();
+    applyIosInputModes();
   }
 
   // ==================== LOAD BUILT-IN MV MERIDIAN DEMO SURVEY (9,793.899 t) ====================
@@ -8776,15 +9482,9 @@
     }
     try {
       const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast(`Exported ${fileName}`);
+      shareOrDownloadBlob(blob, fileName, "application/json").then((ok) => {
+        if (!ok) showToast("Failed to export JSON");
+      });
     } catch (_) {
       showToast("Failed to export JSON");
     }
@@ -9453,7 +10153,7 @@
       buildSurveyReports(c, diff, pIdx);
     });
 
-    // PDF & Copy Report
+    // PDF, AirPrint & Copy Report
     $("btnExportPdf").addEventListener("click", () => {
       renderReportTab();
       const baseName = (state.v_name || "Draft-Survey").trim().replace(/[^a-zA-Z0-9_-]+/g, "-") || "Draft-Survey";
@@ -9462,11 +10162,44 @@
       const fileName = `${baseName}-Draft-Survey-${suffix}.pdf`;
       if (window.AndroidBridge && typeof window.AndroidBridge.exportSurveyPdf === "function" && lastPdfReport) {
         window.AndroidBridge.exportSurveyPdf(JSON.stringify(lastPdfReport), fileName);
+      } else if (lastPdfReport) {
+        exportSurveyPdfWeb(lastPdfReport, fileName);
       } else {
         window.print();
       }
     });
+    if ($("btnPrintSurvey")) {
+      $("btnPrintSurvey").addEventListener("click", () => {
+        renderReportTab();
+        window.print();
+      });
+    }
     $("btnCopySurveyText").addEventListener("click", () => copyText(lastSurveyTextReport));
+
+    // iOS/iPadOS quick ± sign toggle buttons (preserve focus so numeric keyboard stays open)
+    ["btnHeaderSign", "btnEditHeaderSign"].forEach((id) => {
+      const btn = $(id);
+      if (!btn) return;
+      btn.addEventListener("pointerdown", (e) => e.preventDefault());
+      btn.addEventListener("mousedown", (e) => e.preventDefault());
+      btn.addEventListener("click", toggleActiveNumSign);
+    });
+
+    // iOS/iPadOS Home Screen install guide modal
+    if ($("btnDrawerInstallIos")) {
+      $("btnDrawerInstallIos").addEventListener("click", () => {
+        closeDrawer();
+        $("iosInstallModal").classList.add("open");
+      });
+    }
+    if ($("btnCloseIosInstall")) {
+      $("btnCloseIosInstall").addEventListener("click", () => $("iosInstallModal").classList.remove("open"));
+    }
+    if ($("iosInstallModal")) {
+      $("iosInstallModal").addEventListener("click", (e) => {
+        if (e.target === $("iosInstallModal")) $("iosInstallModal").classList.remove("open");
+      });
+    }
 
     // Scalar inputs
     const scalarIds = [
@@ -9936,9 +10669,11 @@
     $("btnLdCopyReport2").addEventListener("click", copyLdReport);
   }
 
+  initPlatformSupport();
   initFleet();
   bindEvents();
   renderAll();
+  /* PWA_SW_SLOT */
 })();
 </script>
 </body>
