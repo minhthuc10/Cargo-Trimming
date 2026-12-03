@@ -1,0 +1,65 @@
+name: Build iOS IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - "app/src/main/assets/index.html"
+      - "scripts/build_web_pwa.py"
+      - ".github/workflows/build-ios-ipa.yml"
+
+jobs:
+  build-ipa:
+    name: Build Universal iOS/iPadOS IPA
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync Web Bundle into iOS Project
+        run: python3 scripts/build_web_pwa.py
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build Release App (Unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project DraftTrim.xcodeproj \
+            -scheme DraftTrim \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
+
+      - name: Package Unsigned IPA
+        working-directory: ios
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/DraftTrim.app"
+          test -d "$APP_PATH"
+          rm -rf Payload DraftTrim-iOS-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y DraftTrim-iOS-unsigned.ipa Payload
+          ls -lh DraftTrim-iOS-unsigned.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DraftTrim-iOS-unsigned-ipa
+          path: ios/DraftTrim-iOS-unsigned.ipa
+          retention-days: 90

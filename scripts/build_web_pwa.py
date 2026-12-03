@@ -2,16 +2,19 @@
 """
 Synchronizes the single source of truth (app/src/main/assets/index.html) into:
   1. docs/index.html (iOS / iPadOS / Browser installable Offline PWA for GitHub Pages)
-  2. cargo-trimming.html & draft-survey-cargo-trimming.html (standalone offline HTML files)
+  2. ios/DraftTrim/Web/index.html (Native iOS / iPadOS Swift WKWebView .ipa bundle)
+  3. cargo-trimming.html & draft-survey-cargo-trimming.html (standalone offline HTML files)
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "app" / "src" / "main" / "assets" / "index.html"
 DOCS_HTML = ROOT / "docs" / "index.html"
+IOS_HTML = ROOT / "ios" / "DraftTrim" / "Web" / "index.html"
 STANDALONE_TARGETS = [
     ROOT / "cargo-trimming.html",
     ROOT / "draft-survey-cargo-trimming.html",
+    IOS_HTML,
 ]
 
 PWA_MANIFEST_TAGS = (
@@ -43,12 +46,13 @@ def main() -> None:
     DOCS_HTML.parent.mkdir(parents=True, exist_ok=True)
     DOCS_HTML.write_text(pwa_html, encoding="utf-8")
 
-    # 2. Sync standalone single-file HTML copies (no external manifest/sw dependencies)
+    # 2. Sync standalone single-file HTML copies & iOS WKWebView bundle
     standalone_html = (
         html.replace("<!-- PWA_MANIFEST_SLOT -->\n", "", 1)
             .replace("  /* PWA_SW_SLOT */\n", "", 1)
     )
     for target in STANDALONE_TARGETS:
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(standalone_html, encoding="utf-8")
 
     print(f"Built {DOCS_HTML.relative_to(ROOT)} ({len(pwa_html):,} chars)")

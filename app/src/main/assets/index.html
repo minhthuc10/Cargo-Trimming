@@ -2498,19 +2498,21 @@
   @media (min-width: 820px) {
     .header-inner,
     .container,
-    .bottom-nav-inner,
-    .deduct-sticky-total-inner {
+    .deduct-sticky-inner {
       max-width: 960px;
     }
+    .bottom-nav-inner {
+      max-width: 540px;
+    }
     .container {
-      padding-left: max(10px, env(safe-area-inset-left, 0px));
-      padding-right: max(10px, env(safe-area-inset-right, 0px));
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
     }
     .bnav-btn {
       gap: 3px;
     }
     .bnav-btn span {
-      font-size: 12px;
+      font-size: 11.5px;
     }
     .modal-box {
       max-width: 440px;
@@ -2518,6 +2520,407 @@
     .modal-box.wide {
       max-width: 680px;
     }
+  }
+
+  /* ==================== iOS 26 LIQUID GLASS MARITIME DESIGN SYSTEM ==================== */
+  :root {
+    --glass-canvas:
+      radial-gradient(110% 75% at 10% -8%, rgba(196, 224, 245, 0.78) 0%, rgba(196, 224, 245, 0) 56%),
+      radial-gradient(95% 70% at 92% 6%, rgba(246, 228, 186, 0.72) 0%, rgba(246, 228, 186, 0) 54%),
+      radial-gradient(90% 80% at 50% 105%, rgba(206, 226, 238, 0.65) 0%, rgba(206, 226, 238, 0) 60%),
+      linear-gradient(180deg, #EEF3F8 0%, #F4F5F0 52%, #EAEFF5 100%);
+    --glass-bg: rgba(255, 255, 255, 0.62);
+    --glass-bg-strong: rgba(255, 255, 255, 0.78);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.44);
+    --glass-input-bg: rgba(255, 255, 255, 0.68);
+    --glass-dock-bg: rgba(252, 253, 255, 0.72);
+    --glass-dock-active: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 242, 250, 0.84) 100%);
+    --glass-hdr-bg: rgba(244, 247, 251, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-outer-ring: rgba(20, 62, 92, 0.10);
+    --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(22, 90, 125, 0.06);
+    --glass-shadow: 0 10px 28px -12px rgba(15, 42, 65, 0.18), 0 2px 8px rgba(15, 42, 65, 0.06);
+    --glass-dock-shadow: 0 14px 34px -8px rgba(14, 38, 60, 0.24), 0 2px 10px rgba(14, 38, 60, 0.10);
+    --glass-blur: blur(20px) saturate(185%);
+    --glass-blur-heavy: blur(28px) saturate(200%);
+  }
+
+  [data-theme="dark"] {
+    --glass-canvas:
+      radial-gradient(110% 70% at 12% -6%, rgba(24, 72, 108, 0.56) 0%, rgba(24, 72, 108, 0) 58%),
+      radial-gradient(85% 65% at 90% 8%, rgba(122, 86, 22, 0.28) 0%, rgba(122, 86, 22, 0) 54%),
+      radial-gradient(95% 75% at 50% 104%, rgba(20, 56, 82, 0.45) 0%, rgba(20, 56, 82, 0) 60%),
+      linear-gradient(180deg, #0B121B 0%, #101824 52%, #0C141E 100%);
+    --glass-bg: rgba(22, 31, 44, 0.60);
+    --glass-bg-strong: rgba(18, 26, 38, 0.80);
+    --glass-bg-subtle: rgba(26, 37, 52, 0.46);
+    --glass-input-bg: rgba(14, 21, 31, 0.56);
+    --glass-dock-bg: rgba(19, 28, 40, 0.74);
+    --glass-dock-active: linear-gradient(180deg, rgba(92, 184, 230, 0.26) 0%, rgba(92, 184, 230, 0.12) 100%);
+    --glass-hdr-bg: rgba(14, 21, 31, 0.72);
+    --glass-border: rgba(196, 222, 245, 0.16);
+    --glass-outer-ring: rgba(0, 0, 0, 0.36);
+    --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.40);
+    --glass-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.32);
+    --glass-dock-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.68), 0 2px 12px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Fixed atmospheric backdrop (iOS Safari compatible refraction layer) */
+  html, body {
+    background-color: var(--bg);
+  }
+  body {
+    position: relative;
+    background: transparent;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--glass-canvas);
+  }
+
+  /* Translucent Liquid Glass Top App Bar */
+  .app-header {
+    background: var(--glass-hdr-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-outer-ring);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .app-header.scrolled {
+    border-bottom-color: var(--glass-outer-ring);
+    box-shadow: 0 6px 22px -12px rgba(15, 42, 65, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .hdr-icon-btn {
+    border-radius: 999px;
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+  }
+  .hdr-icon-btn:active {
+    transform: scale(0.92);
+    background: var(--glass-bg-strong);
+  }
+  .sign-pill-btn {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--glass-specular), 0 2px 8px rgba(181, 125, 4, 0.14);
+  }
+
+  /* Extra bottom breathing room above floating Liquid Glass dock */
+  .container {
+    padding-bottom: calc(var(--nav-h) + 42px + env(safe-area-inset-bottom, 0px));
+  }
+  body.edit-vessel-open .container,
+  body.vessel-mgr-open .container {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Floating iOS 26 Liquid Glass Bottom Dock */
+  .bottom-nav {
+    background: transparent;
+    border-top: none;
+    pointer-events: none;
+    padding: 0 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav-inner {
+    pointer-events: auto;
+    height: var(--nav-h);
+    padding: 5px;
+    gap: 4px;
+    border-radius: 999px;
+    background: var(--glass-dock-bg);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    backdrop-filter: var(--glass-blur-heavy);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-dock-shadow), var(--glass-specular), 0 0 0 0.5px var(--glass-outer-ring);
+  }
+  .bnav-btn {
+    border-radius: 999px;
+    position: relative;
+    transition: background 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  }
+  .bnav-btn:active {
+    transform: scale(0.94);
+  }
+  .bnav-btn.active {
+    color: var(--navy);
+    background: var(--glass-dock-active);
+    box-shadow: var(--glass-specular), 0 4px 12px -4px rgba(15, 42, 65, 0.22);
+  }
+  .bnav-btn.active svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+  .bnav-btn.active span {
+    font-weight: 700;
+  }
+
+  /* Floating Glass Sticky Deductibles Total Bar above Floating Dock */
+  .deduct-sticky-total {
+    left: 14px;
+    right: 14px;
+    bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px));
+    background: transparent;
+    border-top: none;
+    pointer-events: none;
+  }
+  .deduct-sticky-inner {
+    pointer-events: auto;
+    border-radius: 20px;
+    padding: 11px 18px;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    backdrop-filter: var(--glass-blur-heavy);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-dock-shadow), var(--glass-specular), 0 0 0 0.5px var(--glass-outer-ring);
+  }
+
+  /* Liquid Glass Toast positioned cleanly above Floating Dock */
+  .toast {
+    bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom, 0px));
+    background: rgba(16, 26, 38, 0.84);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30);
+  }
+
+  /* Frosted Liquid Glass Cards & Panels */
+  .card,
+  .density-float-card,
+  .perp-card,
+  .vm-card,
+  .ld-port-card,
+  .hydro-status-card,
+  .seq-step-card,
+  .kpi-card,
+  .hold-res-card,
+  .step-item,
+  .radio-card,
+  .expand-link-row,
+  .ship-box,
+  .draft-summary,
+  .seq-draft-row {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-specular), 0 0 0 0.5px var(--glass-outer-ring);
+    border-radius: 16px;
+  }
+  .perp-card,
+  .draft-summary {
+    background: linear-gradient(180deg, rgba(220, 234, 247, 0.58) 0%, rgba(255, 255, 255, 0.58) 100%);
+  }
+  [data-theme="dark"] .perp-card,
+  [data-theme="dark"] .draft-summary {
+    background: linear-gradient(180deg, rgba(24, 52, 78, 0.62) 0%, rgba(19, 28, 40, 0.62) 100%);
+  }
+  .vm-card.active {
+    background: linear-gradient(180deg, rgba(220, 236, 250, 0.72) 0%, rgba(255, 255, 255, 0.66) 100%);
+    border-color: rgba(22, 90, 125, 0.45);
+  }
+  [data-theme="dark"] .vm-card.active {
+    background: linear-gradient(180deg, rgba(26, 62, 92, 0.68) 0%, rgba(20, 31, 44, 0.68) 100%);
+    border-color: rgba(92, 184, 230, 0.45);
+  }
+  .radio-card.active {
+    background: linear-gradient(180deg, rgba(250, 240, 212, 0.78) 0%, rgba(255, 252, 242, 0.72) 100%);
+    border-color: var(--amber-border);
+  }
+  [data-theme="dark"] .radio-card.active {
+    background: linear-gradient(180deg, rgba(56, 44, 18, 0.72) 0%, rgba(32, 27, 16, 0.68) 100%);
+  }
+
+  /* Frosted Ledger Rows & Deductibles Rows */
+  .ledger-band {
+    background: rgba(226, 234, 242, 0.64);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-outer-ring);
+  }
+  [data-theme="dark"] .ledger-band {
+    background: rgba(24, 35, 49, 0.72);
+  }
+  .ledger-row,
+  .deduct-row {
+    background: var(--glass-bg-subtle);
+    border-bottom-color: var(--glass-outer-ring);
+  }
+
+  /* Liquid Glass Segmented Pill Controls */
+  .pill-seg,
+  .mini-mode-toggle {
+    background: var(--glass-bg-subtle);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 3px rgba(15, 42, 65, 0.08), var(--glass-specular);
+  }
+  .pill-seg-btn {
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+  }
+  .pill-seg-btn.active {
+    background: linear-gradient(180deg, rgba(253, 246, 224, 0.96) 0%, rgba(245, 232, 194, 0.88) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px -3px rgba(181, 125, 4, 0.28);
+  }
+  [data-theme="dark"] .pill-seg-btn.active {
+    background: linear-gradient(180deg, rgba(66, 52, 20, 0.92) 0%, rgba(44, 34, 14, 0.88) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 214, 112, 0.22), 0 3px 10px -3px rgba(0, 0, 0, 0.45);
+  }
+  .mini-mode-toggle button.active {
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-specular), 0 2px 6px rgba(15, 42, 65, 0.14);
+  }
+
+  /* Recessed Glass Inputs & Draft Pills */
+  .sand-field,
+  .sand-input,
+  .draft-pill-box,
+  .deduct-input-box,
+  .sig-mini-field,
+  .paste-box,
+  .hydro-mini-bar {
+    background: var(--glass-input-bg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-outer-ring);
+    box-shadow: inset 0 1px 2px rgba(15, 42, 65, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+  [data-theme="dark"] .sand-field,
+  [data-theme="dark"] .sand-input,
+  [data-theme="dark"] .draft-pill-box,
+  [data-theme="dark"] .deduct-input-box,
+  [data-theme="dark"] .sig-mini-field,
+  [data-theme="dark"] .paste-box,
+  [data-theme="dark"] .hydro-mini-bar {
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .sand-field:focus-within,
+  .sand-input:focus,
+  .draft-pill-box:focus-within,
+  .deduct-input-box:focus-within,
+  .sig-mini-field:focus-within {
+    border-color: var(--navy);
+    background: var(--glass-bg-strong);
+    box-shadow: 0 0 0 3px rgba(22, 90, 125, 0.16), var(--glass-specular);
+  }
+  [data-theme="dark"] .sand-field:focus-within,
+  [data-theme="dark"] .sand-input:focus,
+  [data-theme="dark"] .draft-pill-box:focus-within,
+  [data-theme="dark"] .deduct-input-box:focus-within,
+  [data-theme="dark"] .sig-mini-field:focus-within {
+    box-shadow: 0 0 0 3px rgba(92, 184, 230, 0.22), var(--glass-specular);
+  }
+  .amber-box-input {
+    background: rgba(250, 244, 227, 0.78);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--glass-specular), 0 2px 10px -4px rgba(181, 125, 4, 0.22);
+  }
+  [data-theme="dark"] .amber-box-input {
+    background: rgba(44, 36, 18, 0.72);
+  }
+
+  /* Tactile Liquid Glass Buttons */
+  .pill-btn-outline,
+  .sm-btn,
+  .vm-btn,
+  .modal-btn {
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular), 0 3px 10px -4px rgba(15, 42, 65, 0.16), 0 0 0 0.5px var(--glass-outer-ring);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, opacity 0.14s ease;
+  }
+  .pill-btn-solid,
+  .sm-btn.amber,
+  .vm-btn.amber {
+    background: linear-gradient(180deg, #E8B127 0%, #CFA014 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -8px rgba(181, 125, 4, 0.55);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+  }
+  .pill-btn-navy,
+  .vm-btn.primary {
+    background: linear-gradient(180deg, #1E6D96 0%, #134E6E 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 20px -8px rgba(15, 66, 93, 0.55);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+  }
+  .pill-btn-outline:active,
+  .pill-btn-solid:active,
+  .pill-btn-navy:active,
+  .sm-btn:active,
+  .vm-btn:active,
+  .modal-btn:active {
+    transform: scale(0.965);
+  }
+
+  /* Luminous Ocean Glass Loadable Hero Card */
+  .ld-hero {
+    background:
+      radial-gradient(90% 100% at 95% 0%, rgba(124, 206, 245, 0.30) 0%, rgba(124, 206, 245, 0) 60%),
+      linear-gradient(135deg, #0D3952 0%, #165A7D 58%, #1C6C92 100%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 14px 32px -10px rgba(13, 57, 82, 0.48);
+  }
+  .ld-hero-metrics > div {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 11px;
+    padding: 7px 9px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Liquid Glass Navigation Drawer & Modal Sheets */
+  .drawer-backdrop,
+  .modal-backdrop {
+    background: rgba(10, 18, 28, 0.38);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .drawer-panel {
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    backdrop-filter: var(--glass-blur-heavy);
+    border-right: 1px solid var(--glass-border);
+    box-shadow: 12px 0 38px rgba(10, 22, 36, 0.26), inset -1px 0 0 rgba(255, 255, 255, 0.22);
+  }
+  .drawer-item,
+  .drawer-sub-item {
+    border-radius: 12px;
+    transition: background 0.15s ease, transform 0.14s ease;
+  }
+  .drawer-item:active,
+  .drawer-sub-item:active {
+    transform: scale(0.98);
+  }
+  .modal-box {
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    backdrop-filter: var(--glass-blur-heavy);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    box-shadow: 0 24px 56px -14px rgba(10, 22, 36, 0.36), var(--glass-specular);
+  }
+
+  /* Frosted Data Tables */
+  .table-scroll,
+  .hydro-scroll {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    box-shadow: var(--glass-specular), 0 0 0 0.5px var(--glass-outer-ring);
   }
 
   @media (max-width: 390px) {
@@ -2537,6 +2940,7 @@
 
   @media print {
     @page { size: A4 portrait; margin: 7.5mm 8.5mm; }
+    body::before { display: none !important; }
     body { background: #fff !important; color: #1D2939 !important; font-family: Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .app-header, .container, .bottom-nav, .deduct-sticky-total, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast { display: none !important; }
     #printArea { display: flex !important; flex-direction: column; min-height: 278mm; color: #1D2939; }
@@ -4822,10 +5226,21 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  function postIosBridge(payload) {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosBridge) {
+      try { window.webkit.messageHandlers.iosBridge.postMessage(payload); return true; } catch (_) {}
+    }
+    return false;
+  }
+
   function copyText(text) {
     if (!text) return;
     if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
       try { window.AndroidBridge.copyText(text); showToast("Copied to clipboard"); return; } catch (_) {}
+    }
+    if (postIosBridge({ action: "copyText", text })) {
+      showToast("Copied to clipboard");
+      return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard")).catch(() => fallbackCopy(text));
@@ -4865,11 +5280,12 @@
 
   // ==================== iOS / iPadOS / WEB PLATFORM & OFFLINE A4 PDF ENGINE ====================
   const IS_ANDROID_APP = !!(window.AndroidBridge && typeof window.AndroidBridge.exportSurveyPdf === "function");
-  const IS_IOS = !IS_ANDROID_APP && (
+  const IS_IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosBridge);
+  const IS_IOS = IS_IOS_APP || (!IS_ANDROID_APP && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
-  const IS_STANDALONE = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  ));
+  const IS_STANDALONE = IS_IOS_APP || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
 
   const SIGNED_NUM_IDS = new Set([
     "sv_mLcf", "sv_constant", "v_constant", "tr_reqTrim",
@@ -4878,6 +5294,7 @@
 
   function initPlatformSupport() {
     if (IS_IOS) document.body.classList.add("is-ios");
+    if (IS_IOS_APP) document.body.classList.add("is-ios-app");
     if (IS_STANDALONE) document.body.classList.add("is-standalone");
     if (!IS_ANDROID_APP) {
       document.body.classList.add("is-web-browser");
@@ -4928,8 +5345,30 @@
     el.focus();
   }
 
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || "");
+        const idx = res.indexOf(",");
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
   async function shareOrDownloadBlob(blob, fileName, mimeType) {
-    // Prefer native iOS / iPadOS Share Sheet (Save to Files, AirDrop, Mail, WhatsApp, etc.)
+    // 1. Inside native iOS .ipa (WKWebView): hand off directly to UIActivityViewController
+    if (IS_IOS_APP) {
+      try {
+        const base64 = await blobToBase64(blob);
+        if (postIosBridge({ action: "shareFile", base64, fileName, mimeType })) {
+          return true;
+        }
+      } catch (_) {}
+    }
+    // 2. Prefer native iOS / iPadOS Safari Share Sheet (Save to Files, AirDrop, Mail, WhatsApp, etc.)
     if (IS_IOS && typeof File === "function" && navigator.share) {
       try {
         const file = new File([blob], fileName, { type: mimeType });
@@ -9061,12 +9500,13 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     $("themeSwitchVisual").classList.toggle("on", isDark);
     const metaTheme = $("metaThemeColor");
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#12161C" : "#F7F5EE");
+    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0B121B" : "#EEF3F8");
     const metaApple = $("metaAppleStatusBar");
     if (metaApple) metaApple.setAttribute("content", isDark ? "black-translucent" : "default");
     if (window.AndroidBridge && typeof window.AndroidBridge.setSystemTheme === "function") {
       try { window.AndroidBridge.setSystemTheme(isDark); } catch (_) {}
     }
+    postIosBridge({ action: "setTheme", isDark });
 
     // Header & Bottom Nav switching between normal tabs vs Edit Vessel vs Vessel Management
     const editOpen = !!state.editVesselOpen;
@@ -10171,7 +10611,14 @@
     if ($("btnPrintSurvey")) {
       $("btnPrintSurvey").addEventListener("click", () => {
         renderReportTab();
-        window.print();
+        if (!postIosBridge({ action: "print" })) {
+          window.print();
+        }
+      });
+    }
+    if (IS_IOS_APP) {
+      document.querySelectorAll(".bnav-btn").forEach((b) => {
+        b.addEventListener("click", () => postIosBridge({ action: "haptic" }));
       });
     }
     $("btnCopySurveyText").addEventListener("click", () => copyText(lastSurveyTextReport));

@@ -1,65 +1,61 @@
-# Hướng dẫn chạy & cài đặt trên trình duyệt iOS / iPadOS (iPhone & iPad)
+# Hướng dẫn sử dụng trên iOS / iPadOS (Liquid Glass UI — PWA & File `.ipa`)
 
-Ứng dụng **Mariner's Draft & Trim** đã được tối ưu và đóng gói sẵn thành **Progressive Web App (PWA)** hoàn chỉnh tại thư mục `docs/`, hỗ trợ chạy trực tiếp trên **Safari (iOS / iPadOS)** và cài đặt ra Màn hình chính (**Add to Home Screen**) để hoạt động **100% offline ngoài biển** như một ứng dụng native.
+Ứng dụng **Mariner's Draft & Trim** hiện hỗ trợ **2 hình thức đầy đủ cho iPhone & iPad**, cùng sử dụng chung giao diện **Liquid Glass (iOS 26 style)** hỗ trợ cả **Day Maritime Glass** và **Night Bridge Dark Glass**:
 
----
-
-## Những nâng cấp dành riêng cho iOS / iPadOS
-
-1. **Cài đặt như ứng dụng thật (Offline PWA):**
-   - Tích hợp `docs/manifest.webmanifest`, `docs/sw.js` (Service Worker cache toàn bộ tài nguyên), `apple-touch-icon.png` (180×180), `viewport-fit=cover` và thanh trạng thái đồng bộ với *Night Bridge Mode*.
-   - Sau lần mở đầu tiên có mạng, toàn bộ ứng dụng chạy **100% không cần Internet**.
-2. **Tối ưu nhập liệu & chống giật zoom Safari:**
-   - Tự động áp dụng `font-size: 16px` cho mọi ô nhập trên iOS/iPadOS để Safari **không tự động zoom** mỗi khi chạm vào ô nhập số.
-   - Tự động mở **bàn phím số (`decimal`)** cho các ô số dương (mớn nước, khấu trừ, nhiên liệu, tỷ trọng...) và bổ sung nút **`±` ngay trên thanh tiêu đề** để đảo dấu 1 chạm mà không làm ẩn bàn phím.
-   - Hỗ trợ đầy đủ vùng an toàn (*Notch / Dynamic Island / Home Indicator*) và mở rộng bố cục cho màn hình rộng **iPadOS** (`≥ 820px`).
-3. **Xuất báo cáo PDF A4 & Sao lưu JSON chuẩn iOS Share Sheet (100% Offline):**
-   - Tích hợp bộ vẽ **PDF A4 thuần JavaScript** tái tạo đúng bố cục của `SurveyPdf.kt` (hỗ trợ đầy đủ tiếng Việt & ký hiệu hàng hải `±`, `Δ`, `m³`, không cần thư viện ngoài).
-   - Khi bấm **Share / Save PDF** hoặc **Export JSON** trên iPhone/iPad: mở thẳng **iOS Share Sheet** để *Lưu vào Tệp (Save to Files)*, *AirDrop*, *Gửi Email / Zalo / WhatsApp*.
-   - Có thêm nút **Print / AirPrint A4** cho phép in trực tiếp từ trình duyệt.
-4. **Sửa lỗi chọn file trên ứng dụng Tệp (Apple Files):**
-   - Gỡ bỏ bộ lọc MIME gây xám file trên iOS/iPadOS để luôn chọn được file bảng thủy tĩnh `.csv`/`.txt` và hồ sơ tàu `.json` từ *iCloud Drive* hoặc *Trên iPhone/iPad của tôi*.
+1. **Web App / Offline PWA** tại thư mục `docs/` (không cần cài đặt phức tạp, chia sẻ 1 đường link cho bất kỳ ai).
+2. **Ứng dụng iOS / iPadOS native (`.ipa`)** tại thư mục `ios/` — tự động biên dịch bằng Xcode trên `macos-latest` qua **GitHub Actions**.
 
 ---
 
-## Cách sử dụng trên iPhone & iPad
+## 1. Giao diện Liquid Glass (iOS 26)
 
-### Cách 1: Cài đặt PWA Offline qua GitHub Pages (Khuyên dùng)
-
-1. Push toàn bộ mã nguồn (bao gồm thư mục `docs/`) lên nhánh `main` của repository GitHub.
-2. Vào **GitHub Repository → Settings → Pages**:
-   - **Source:** chọn `Deploy from a branch`
-   - **Branch:** chọn `main` và thư mục `/docs` → bấm **Save**.
-3. Sau ~1 phút, mở đường dẫn trên **Safari** của iPhone / iPad:
-   `https://<username>.github.io/Cargo-Trimming/`
-4. Trên **Safari**, bấm nút **Chia sẻ (Share — ô vuông có mũi tên lên)** → chọn **Thêm vào MH chính (Add to Home Screen)** → **Thêm (Add)**.
-5. Mở biểu tượng **Draft & Trim** từ màn hình chính: ứng dụng chạy toàn màn hình không thanh địa chỉ và dùng được **offline hoàn toàn**.
-
-> **Lưu ý:** Trên iOS/iPadOS, nên dùng **Safari** để cài đặt ra Màn hình chính và đảm bảo dữ liệu `localStorage` được lưu bền vững. Nên định kỳ sao lưu đội tàu bằng **Vessel Management → Export All (.json)** vào *Tệp (Files)*.
-
-### Cách 2: Chạy trong mạng LAN nội bộ trên tàu (không cần Internet)
-
-Nếu muốn chia sẻ nhanh cho nhiều iPhone/iPad trên cùng Wi-Fi nội bộ của tàu từ máy tính buồng lái:
-
-```bash
-cd docs
-python3 -m http.server 8080
-```
-
-Sau đó mở `http://<IP-máy-tính>:8080` trên Safari của iPhone/iPad. *(Lưu ý: Service Worker offline yêu cầu HTTPS hoặc `localhost`, nên để cài PWA offline vĩnh viễn hãy dùng Cách 1 qua HTTPS).*
-
-### Cách 3: Dùng file HTML độc lập
-
-File `cargo-trimming.html` (đồng bộ cùng mã nguồn) đã có sẵn đầy đủ tính năng iOS/iPadOS (chống zoom, bàn phím số, xuất PDF offline, Share Sheet) và có thể mở trực tiếp trên trình duyệt mà không cần file đi kèm.
+- **Floating Liquid Glass Dock:** thanh điều hướng dạng viên thuốc kính nổi phía dưới với thấu kính highlight cho tab đang chọn và vùng an toàn chuẩn cho Home Indicator.
+- **Kính mờ quang học (`backdrop-filter: blur() saturate()`):** áp dụng đồng bộ trên Header, Cards, Segmented Controls, Drawer, Modal, Sticky Deductibles Bar và các ô nhập liệu.
+- **Day & Night Bridge Mode:** nền khí quyển hàng hải ban ngày dịu mắt và nền xanh thẫm buồng lái ban đêm (giữ nguyên độ tương phản số liệu sắc nét).
+- **Tối ưu iOS / iPadOS:** chống Safari tự động zoom (`16px` input), tự bật bàn phím số `decimal`, nút **`±`** trên thanh tiêu đề đảo dấu 1 chạm, bố cục rộng cho iPad (`≥ 820px`), xuất **PDF A4 offline** + **JSON** qua iOS Share Sheet và **AirPrint**.
 
 ---
 
-## Đồng bộ mã nguồn khi chỉnh sửa sau này
+## 2. Cách 1: Dùng ngay qua trình duyệt Safari / PWA Offline (Khuyên dùng cho mọi người)
 
-Nguồn chuẩn duy nhất là `app/src/main/assets/index.html`. Mỗi khi chỉnh sửa xong, chỉ cần chạy:
+- Mở đường dẫn trên **Safari** (iPhone hoặc iPad — **không cần tài khoản GitHub**):
+  `https://minhthuc10.github.io/Cargo-Trimming/`
+- Bấm **Share (`⎋`) → Add to Home Screen → Add**.
+- Mở biểu tượng từ Màn hình chính để chạy toàn màn hình và dùng **100% offline ngoài biển**.
+
+---
+
+## 3. Cách 2: Tải & cài đặt file `.ipa` (Build tự động bằng GitHub Actions)
+
+### Tự động build file `DraftTrim-iOS-unsigned.ipa`
+Mỗi khi push thay đổi lên nhánh `main` (hoặc bấm **Run workflow** thủ công):
+1. Vào tab **Actions** trên GitHub → chọn workflow **Build iOS IPA (Unsigned)**.
+2. Mở lần chạy mới nhất (màu xanh ✓) → kéo xuống mục **Artifacts** → tải **`DraftTrim-iOS-unsigned-ipa`** (giải nén sẽ được file `DraftTrim-iOS-unsigned.ipa`).
+
+### Tính năng Native có trong bản `.ipa` (`ios/DraftTrim/WebViewController.swift`)
+- Chạy `WKWebView` toàn màn hình edge-to-edge cho cả iPhone & iPad (hỗ trợ Split View).
+- Cầu nối native `iosBridge`:
+  - Mở thẳng **iOS Share Sheet** (`UIActivityViewController`) cho file PDF A4 & JSON (tương thích cả iPad popover).
+  - In trực tiếp qua **AirPrint** (`UIPrintInteractionController`).
+  - Đồng bộ màu thanh trạng thái (`preferredStatusBarStyle`) theo *Night Bridge Mode*.
+  - Phản hồi rung nhẹ (`UIImpactFeedbackGenerator`) khi chuyển tab & sao chép trực tiếp vào Clipboard hệ thống.
+
+### Cách cài file `.ipa` unsigned lên iPhone / iPad
+Vì iOS yêu cầu chữ ký ứng dụng trước khi cài `.ipa`, bạn có thể dùng một trong các công cụ sau:
+- **Sideloadly** (Windows / macOS) hoặc **AltStore / SideStore**: ký bằng Apple ID miễn phí (cần làm mới mỗi 7 ngày).
+- **TrollStore** (nếu máy hỗ trợ) hoặc chứng chỉ doanh nghiệp / chứng chỉ cá nhân (**ESign / Feather / Apple Developer \$99/năm**): cài vĩnh viễn không cần làm mới 7 ngày.
+
+---
+
+## 4. Đồng bộ mã nguồn khi chỉnh sửa sau này
+
+Nguồn chuẩn duy nhất là `app/src/main/assets/index.html`. Mỗi khi chỉnh sửa xong, chạy:
 
 ```bash
 python3 scripts/build_web_pwa.py
 ```
 
-Lệnh này sẽ tự động cập nhật lại `docs/index.html` (bản PWA cho iOS/iPadOS) cùng `cargo-trimming.html` và `draft-survey-cargo-trimming.html`.
+Lệnh này tự động cập nhật đồng thời:
+- `docs/index.html` (Web PWA)
+- `ios/DraftTrim/Web/index.html` (Native iOS `.ipa`)
+- `cargo-trimming.html` & `draft-survey-cargo-trimming.html` (HTML độc lập)

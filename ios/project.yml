@@ -1,0 +1,34 @@
+name: DraftTrim
+options:
+  bundleIdPrefix: com.maritime
+  deploymentTarget:
+    iOS: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "2.4"
+    CURRENT_PROJECT_VERSION: "6"
+    GENERATE_INFOPLIST_FILE: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+targets:
+  DraftTrim:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: DraftTrim
+        excludes:
+          - Info.plist
+          - Web/**
+      - path: DraftTrim/Web/index.html
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: DraftTrim/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.maritime.cargotrimming
+        PRODUCT_NAME: DraftTrim
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_BITCODE: NO

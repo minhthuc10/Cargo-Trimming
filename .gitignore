@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+ios/DraftTrim.xcodeproj
+ios/build
+ios/Payload
+ios/*.ipa
