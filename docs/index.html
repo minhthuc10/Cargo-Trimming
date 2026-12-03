@@ -4886,13 +4886,29 @@
   <div class="modal-box">
     <h3 class="modal-title" id="saveSurveyTitle">Save Draft Survey</h3>
     <p class="modal-text" id="saveSurveyPreview" style="margin-bottom:10px">Save all stages (Initial / Intermediate / Final), deductibles, remarks &amp; signatures to recall anytime.</p>
+    <div id="saveSurveyModeWrap" style="margin-bottom:10px;display:none">
+      <div class="pill-seg compact" id="saveSurveyModeSeg">
+        <button type="button" class="pill-seg-btn" data-val="overwrite">
+          <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Overwrite</span>
+        </button>
+        <button type="button" class="pill-seg-btn active" data-val="new">
+          <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Save As New</span>
+        </button>
+      </div>
+    </div>
+    <div class="sand-field" id="saveSurveyTargetWrap" style="margin-bottom:10px;display:none">
+      <label for="saveSurveyTargetSelect">Select Saved Survey to Overwrite</label>
+      <select id="saveSurveyTargetSelect" style="width:100%;border:none;background:transparent;color:var(--text);font-size:14px;font-weight:700;outline:none;padding:2px 0"></select>
+    </div>
     <div class="sand-field" style="margin-bottom:14px">
       <label for="saveSurveyNameInput">Survey Record Name</label>
       <input type="text" id="saveSurveyNameInput" placeholder="e.g. MV Sakura Queen • Port Hedland • 2026-11-26" autocomplete="off" />
     </div>
     <div class="modal-actions">
       <button type="button" class="modal-btn" id="btnCancelSaveSurvey">Cancel</button>
-      <button type="button" class="sm-btn amber" id="btnConfirmSaveSurvey" style="padding:8px 16px;font-size:13px">Save Record</button>
+      <button type="button" class="sm-btn amber" id="btnConfirmSaveSurvey" style="padding:8px 16px;font-size:13px">Save As New</button>
     </div>
   </div>
 </div>
@@ -9844,13 +9860,52 @@
     if ($("drawerSavedSvCount")) $("drawerSavedSvCount").textContent = `${n} saved`;
   }
 
-  function openSaveSurveyModal() {
+  let saveSurveyMode = "new"; // "overwrite" | "new"
+
+  function syncSaveSurveyModalUi(listOpt) {
+    const list = Array.isArray(listOpt) ? listOpt : loadSavedSurveys();
+    const hasExisting = list.length > 0;
+    if (!hasExisting) saveSurveyMode = "new";
+    const isOv = hasExisting && saveSurveyMode === "overwrite";
+    if ($("saveSurveyModeWrap")) $("saveSurveyModeWrap").style.display = hasExisting ? "block" : "none";
+    if ($("saveSurveyTargetWrap")) $("saveSurveyTargetWrap").style.display = isOv ? "block" : "none";
+    setSegActive("saveSurveyModeSeg", isOv ? "overwrite" : "new");
+    if ($("btnConfirmSaveSurvey")) {
+      $("btnConfirmSaveSurvey").textContent = isOv ? "Overwrite Survey" : "Save As New";
+    }
+    if (isOv && $("saveSurveyTargetSelect")) {
+      const selId = $("saveSurveyTargetSelect").value;
+      const targetRec = list.find((r) => r.id === selId);
+      if (targetRec) $("saveSurveyNameInput").value = targetRec.title || "";
+    }
+  }
+
+  function openSaveSurveyModal(forceMode = null, targetId = null) {
     const calc = recomputeAllSurveys();
+    const list = loadSavedSurveys();
     const vName = (state.v_name || "Vessel").trim();
     const port = (state.v_pol || state.v_pod || "").trim();
     const stDate = (state.surveys[2] && state.surveys[2].date) || (state.surveys[1] && state.surveys[1].date) || (state.surveys[0] && state.surveys[0].date) || new Date().toISOString().slice(0, 10);
     const defaultTitle = [vName, port, stDate].filter(Boolean).join(" • ");
+
+    const selEl = $("saveSurveyTargetSelect");
+    if (selEl) {
+      selEl.innerHTML = list.map((r) => {
+        const cTxt = Number.isFinite(r.cargoLoaded) ? ` (${fmtComma(r.cargoLoaded, 1)} mt)` : "";
+        return `<option value="${esc(r.id)}">${esc(r.title)}${esc(cTxt)}</option>`;
+      }).join("");
+      const preId = targetId || state.activeSavedSurveyId || (list[0] && list[0].id) || "";
+      if (preId && list.some((r) => r.id === preId)) selEl.value = preId;
+    }
+
+    const activeExists = !!(state.activeSavedSurveyId && list.some((r) => r.id === state.activeSavedSurveyId));
+    if (forceMode === "overwrite" && list.length) saveSurveyMode = "overwrite";
+    else if (forceMode === "new") saveSurveyMode = "new";
+    else saveSurveyMode = activeExists ? "overwrite" : "new";
+
     $("saveSurveyNameInput").value = defaultTitle;
+    syncSaveSurveyModalUi(list);
+
     const loadedStr = Number.isFinite(calc.loadedCargo) ? `${fmtComma(calc.loadedCargo, 1)} mt` : "In progress";
     const stagesDone = ["Init", "Interm", "Final"].filter((_, i) => calc.stages[i] && calc.stages[i].valid).join(" / ") || "Drafts";
     $("saveSurveyPreview").innerHTML = `<strong>${esc(vName)}</strong> • Cargo: <strong>${esc(loadedStr)}</strong> • Valid stages: <strong>${esc(stagesDone)}</strong>`;
@@ -9860,11 +9915,20 @@
 
   function confirmSaveSurvey() {
     const calc = recomputeAllSurveys();
+    const list = loadSavedSurveys();
+    const isOv = saveSurveyMode === "overwrite" && list.length > 0;
+    const targetId = isOv && $("saveSurveyTargetSelect") ? $("saveSurveyTargetSelect").value : "";
+    const existingIdx = targetId ? list.findIndex((r) => r.id === targetId) : -1;
+
     const title = ($("saveSurveyNameInput").value || "").trim() || `${state.v_name || "Draft Survey"} • ${new Date().toISOString().slice(0, 10)}`;
     const stagesDone = ["Initial", "Intermediate", "Final"].filter((_, i) => calc.stages[i] && calc.stages[i].valid);
     const stDate = (state.surveys[2] && state.surveys[2].date) || (state.surveys[1] && state.surveys[1].date) || (state.surveys[0] && state.surveys[0].date) || new Date().toISOString().slice(0, 10);
+    const recId = (isOv && existingIdx >= 0)
+      ? list[existingIdx].id
+      : ("sv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6));
+
     const rec = {
-      id: "sv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      id: recId,
       title,
       savedAt: new Date().toISOString(),
       vesselName: state.v_name || "",
@@ -9889,12 +9953,19 @@
         surveys: JSON.parse(JSON.stringify(state.surveys || []))
       }
     };
-    const list = loadSavedSurveys();
-    list.unshift(rec);
+
+    if (isOv && existingIdx >= 0) {
+      list.splice(existingIdx, 1);
+      list.unshift(rec);
+    } else {
+      list.unshift(rec);
+    }
+    state.activeSavedSurveyId = rec.id;
+    saveState();
     persistSavedSurveys(list);
     $("saveSurveyModal").classList.remove("open");
     if ($("savedSurveysModal").classList.contains("open")) renderSavedSurveysList();
-    showToast(`Saved "${title}"`);
+    showToast(isOv && existingIdx >= 0 ? `Overwritten "${title}"` : `Saved as new "${title}"`);
   }
 
   function openSavedSurveysModal() {
@@ -9912,14 +9983,15 @@
       return;
     }
     wrap.innerHTML = list.map((rec) => {
+      const isAct = state.activeSavedSurveyId && state.activeSavedSurveyId === rec.id;
       const cargoTxt = Number.isFinite(rec.cargoLoaded) ? `${fmtComma(rec.cargoLoaded, 1)} mt` : "—";
       const route = [rec.pol, rec.pod].filter(Boolean).join(" → ");
       const stTxt = Array.isArray(rec.stagesDone) && rec.stagesDone.length ? rec.stagesDone.join(", ") : "Drafts";
       const savedDate = rec.savedAt ? new Date(rec.savedAt).toLocaleString([], { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
       return `
-        <div class="saved-sv-card">
+        <div class="saved-sv-card"${isAct ? ' style="border-color:var(--navy);border-width:1.6px"' : ""}>
           <div class="saved-sv-head">
-            <div class="saved-sv-title">${esc(rec.title)}</div>
+            <div class="saved-sv-title">${esc(rec.title)}${isAct ? ' <span class="vm-active-badge" style="margin-left:5px;padding:1px 6px;font-size:9.5px">Active</span>' : ""}</div>
             <div class="saved-sv-cargo">${esc(cargoTxt)}</div>
           </div>
           <div class="saved-sv-meta">
@@ -9927,7 +9999,8 @@
             Stages: ${esc(stTxt)} • Saved ${esc(savedDate)}
           </div>
           <div class="saved-sv-actions">
-            <button type="button" class="vm-btn primary" data-load-saved-sv="${esc(rec.id)}">Load Survey</button>
+            <button type="button" class="vm-btn primary" data-load-saved-sv="${esc(rec.id)}">Load</button>
+            <button type="button" class="vm-btn amber" data-overwrite-saved-sv="${esc(rec.id)}">Overwrite</button>
             <button type="button" class="vm-btn danger" data-del-saved-sv="${esc(rec.id)}">Delete</button>
           </div>
         </div>
@@ -9958,6 +10031,7 @@
         ab: Object.assign({}, base.surveys[i].ab, (snap.surveys[i] && snap.surveys[i].ab) || {})
       }));
     }
+    state.activeSavedSurveyId = rec.id;
     state.editVesselOpen = false;
     state.vesselMgrOpen = false;
     if (state.activeTab !== "survey" && state.activeTab !== "report") state.activeTab = "survey";
@@ -9969,6 +10043,10 @@
 
   function deleteSavedSurveyById(id) {
     const list = loadSavedSurveys().filter((r) => r.id !== id);
+    if (state.activeSavedSurveyId === id) {
+      state.activeSavedSurveyId = null;
+      saveState();
+    }
     persistSavedSurveys(list);
     renderSavedSurveysList();
     showToast("Deleted saved draft survey");
@@ -10613,11 +10691,28 @@
 
     $("btnDrawerDemoSurvey").addEventListener("click", loadDemoSurvey);
     if ($("btnDrawerSavedSurveys")) $("btnDrawerSavedSurveys").addEventListener("click", openSavedSurveysModal);
-    if ($("btnSaveSurveyTop")) $("btnSaveSurveyTop").addEventListener("click", openSaveSurveyModal);
-    if ($("btnSaveSurveyRep")) $("btnSaveSurveyRep").addEventListener("click", openSaveSurveyModal);
+    if ($("btnSaveSurveyTop")) $("btnSaveSurveyTop").addEventListener("click", () => openSaveSurveyModal());
+    if ($("btnSaveSurveyRep")) $("btnSaveSurveyRep").addEventListener("click", () => openSaveSurveyModal());
     if ($("btnOpenSavedSurveysTop")) $("btnOpenSavedSurveysTop").addEventListener("click", openSavedSurveysModal);
     if ($("btnOpenSavedSurveysRep")) $("btnOpenSavedSurveysRep").addEventListener("click", openSavedSurveysModal);
-    if ($("btnSaveFromArchive")) $("btnSaveFromArchive").addEventListener("click", openSaveSurveyModal);
+    if ($("btnSaveFromArchive")) $("btnSaveFromArchive").addEventListener("click", () => openSaveSurveyModal("new"));
+    if ($("saveSurveyModeSeg")) {
+      $("saveSurveyModeSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        saveSurveyMode = b.dataset.val === "overwrite" ? "overwrite" : "new";
+        if (saveSurveyMode === "new") {
+          const vName = (state.v_name || "Vessel").trim();
+          const port = (state.v_pol || state.v_pod || "").trim();
+          const stDate = (state.surveys[2] && state.surveys[2].date) || (state.surveys[1] && state.surveys[1].date) || (state.surveys[0] && state.surveys[0].date) || new Date().toISOString().slice(0, 10);
+          $("saveSurveyNameInput").value = [vName, port, stDate].filter(Boolean).join(" • ");
+        }
+        syncSaveSurveyModalUi();
+      });
+    }
+    if ($("saveSurveyTargetSelect")) {
+      $("saveSurveyTargetSelect").addEventListener("change", () => syncSaveSurveyModalUi());
+    }
     if ($("btnCancelSaveSurvey")) $("btnCancelSaveSurvey").addEventListener("click", () => $("saveSurveyModal").classList.remove("open"));
     if ($("btnConfirmSaveSurvey")) $("btnConfirmSaveSurvey").addEventListener("click", confirmSaveSurvey);
     if ($("saveSurveyNameInput")) {
@@ -10634,6 +10729,8 @@
       $("savedSurveysList").addEventListener("click", (e) => {
         const loadBtn = e.target.closest("[data-load-saved-sv]");
         if (loadBtn) { loadSavedSurveyById(loadBtn.dataset.loadSavedSv); return; }
+        const ovBtn = e.target.closest("[data-overwrite-saved-sv]");
+        if (ovBtn) { openSaveSurveyModal("overwrite", ovBtn.dataset.overwriteSavedSv); return; }
         const delBtn = e.target.closest("[data-del-saved-sv]");
         if (delBtn) { deleteSavedSurveyById(delBtn.dataset.delSavedSv); return; }
       });

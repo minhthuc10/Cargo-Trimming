@@ -1,4 +1,4 @@
-const CACHE_NAME = "draft-trim-pwa-v2.5-contrast-archive";
+const CACHE_NAME = "draft-trim-pwa-v2.6-save-overwrite";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
