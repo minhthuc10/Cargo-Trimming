@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.CargoTrimming" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#F7F5EE</item>
-        <item name="android:navigationBarColor">#F7F5EE</item>
-        <item name="android:windowBackground">#F7F5EE</item>
+        <item name="android:statusBarColor">#EEF3F8</item>
+        <item name="android:navigationBarColor">#EEF3F8</item>
+        <item name="android:windowBackground">#EEF3F8</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

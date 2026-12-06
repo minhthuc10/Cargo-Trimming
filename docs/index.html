@@ -60,6 +60,10 @@
     --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     --nav-h: 62px;
     --hdr-h: 54px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   [data-theme="dark"] {
@@ -105,6 +109,10 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+  html {
+    scroll-padding-top: calc(var(--hdr-h) + var(--safe-top) + 12px);
+  }
+
   html, body {
     margin: 0;
     padding: 0;
@@ -115,15 +123,29 @@
     line-height: 1.4;
     min-height: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Android APK handles system bar/cutout padding natively in MainActivity */
+  body.is-android-app {
+    --safe-top: 0px;
+    --safe-bottom: 0px;
+    --safe-left: 0px;
+    --safe-right: 0px;
   }
 
   /* ==================== TOP APP BAR ==================== */
   .app-header {
-    position: sticky;
+    position: fixed;
     top: 0;
-    z-index: 60;
-    height: var(--hdr-h);
+    left: 0;
+    right: 0;
+    z-index: 70;
+    height: calc(var(--hdr-h) + var(--safe-top));
+    padding-top: var(--safe-top);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     background: var(--bg);
     border-bottom: 1px solid transparent;
     transition: border-color 0.15s;
@@ -244,7 +266,7 @@
     transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     flex-direction: column;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(--safe-bottom);
     box-shadow: 6px 0 28px rgba(0, 0, 0, 0.18);
   }
   .drawer-panel.open { transform: translateX(0); }
@@ -354,11 +376,11 @@
   .container {
     max-width: 720px;
     margin: 0 auto;
-    padding: 4px 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px));
+    padding: calc(var(--hdr-h) + var(--safe-top) + 4px) 0 calc(var(--nav-h) + 24px + var(--safe-bottom));
   }
   body.edit-vessel-open .container,
   body.vessel-mgr-open .container {
-    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(32px + var(--safe-bottom));
   }
 
   .tab-panel { display: none; flex-direction: column; }
@@ -1061,7 +1083,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--nav-h) + var(--safe-bottom));
     z-index: 50;
     background: var(--surface-band);
     border-top: 1.2px solid var(--text);
@@ -1742,7 +1764,7 @@
     z-index: 70;
     background: var(--bg);
     border-top: 1px solid var(--border);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(--safe-bottom);
   }
   body.edit-vessel-open .bottom-nav,
   body.vessel-mgr-open .bottom-nav { display: none; }
@@ -2374,7 +2396,7 @@
   .toast {
     position: fixed;
     left: 50%;
-    bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--nav-h) + 16px + var(--safe-bottom));
     transform: translateX(-50%) translateY(18px);
     background: #1B252E;
     color: #F7F5EE;
@@ -2401,20 +2423,20 @@
     touch-action: manipulation;
   }
   .app-header {
-    height: calc(var(--hdr-h) + env(safe-area-inset-top, 0px));
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+    height: calc(var(--hdr-h) + var(--safe-top));
+    padding-top: var(--safe-top);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
   }
   .drawer-panel {
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
+    padding-top: var(--safe-top);
+    padding-left: var(--safe-left);
   }
   .bottom-nav,
   .container,
   .deduct-sticky-total {
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
   }
   .drawer-body, .table-wrap, .modal-box, .ld-rob-wrap {
     -webkit-overflow-scrolling: touch;
@@ -2506,8 +2528,8 @@
       max-width: 540px;
     }
     .container {
-      padding-left: max(12px, env(safe-area-inset-left, 0px));
-      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      padding-left: max(12px, var(--safe-left));
+      padding-right: max(12px, var(--safe-right));
     }
     .bnav-btn {
       gap: 3px;
@@ -2616,11 +2638,11 @@
 
   /* Extra bottom breathing room above floating Liquid Glass dock */
   .container {
-    padding-bottom: calc(var(--nav-h) + 42px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--nav-h) + 42px + var(--safe-bottom));
   }
   body.edit-vessel-open .container,
   body.vessel-mgr-open .container {
-    padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(36px + var(--safe-bottom));
   }
 
   /* Floating iOS 26 Liquid Glass Bottom Dock */
@@ -2628,7 +2650,7 @@
     background: transparent;
     border-top: none;
     pointer-events: none;
-    padding: 0 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 0 14px calc(10px + var(--safe-bottom));
   }
   .bottom-nav-inner {
     pointer-events: auto;
@@ -2666,7 +2688,7 @@
   .deduct-sticky-total {
     left: 14px;
     right: 14px;
-    bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--nav-h) + 20px + var(--safe-bottom));
     background: transparent;
     border-top: none;
     pointer-events: none;
@@ -2684,7 +2706,7 @@
 
   /* Liquid Glass Toast positioned cleanly above Floating Dock */
   .toast {
-    bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--nav-h) + 26px + var(--safe-bottom));
     background: rgba(16, 26, 38, 0.84);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
@@ -3197,7 +3219,7 @@
   <div class="drawer-body">
     <div class="drawer-kicker">Modules</div>
 
-    <!-- Module 1: Survey (Survey, Deductibles, Report) -->
+    <!-- Module 1: Survey (Survey, Deductibles, Report, Saved Draft Surveys) -->
     <button type="button" class="drawer-item" id="btnDrawerModSurvey">
       <span class="drawer-item-left">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3208,12 +3230,16 @@
         </svg>
         <span>Survey</span>
       </span>
-      <span id="drawerChevSurvey" style="color:var(--text-muted);font-size:15px">⌄</span>
+      <span id="drawerChevSurvey" style="color:var(--text-muted);font-size:15px">›</span>
     </button>
-    <div class="drawer-sub-list" id="drawerSubSurvey">
+    <div class="drawer-sub-list collapsed" id="drawerSubSurvey">
       <button type="button" class="drawer-sub-item" data-navtab="survey"><span>Draft Survey</span></button>
       <button type="button" class="drawer-sub-item" data-navtab="deductibles"><span>Deductibles</span></button>
       <button type="button" class="drawer-sub-item" data-navtab="report"><span>Report &amp; PDF</span></button>
+      <button type="button" class="drawer-sub-item" id="btnDrawerSavedSurveys">
+        <span>Saved Draft Surveys</span>
+        <span id="drawerSavedSvCount" style="font-size:11px;color:var(--navy);font-weight:700">0 saved</span>
+      </button>
     </div>
 
     <!-- Module 2: Trimming (Trimming, Table) -->
@@ -3227,9 +3253,9 @@
         </svg>
         <span>Trimming</span>
       </span>
-      <span id="drawerChevTrim" style="color:var(--text-muted);font-size:15px">⌄</span>
+      <span id="drawerChevTrim" style="color:var(--text-muted);font-size:15px">›</span>
     </button>
-    <div class="drawer-sub-list" id="drawerSubTrim">
+    <div class="drawer-sub-list collapsed" id="drawerSubTrim">
       <button type="button" class="drawer-sub-item" data-navtab="trim"><span>Cargo Trimming</span></button>
       <button type="button" class="drawer-sub-item" data-navtab="table"><span>Trimming Table</span></button>
     </div>
@@ -3245,9 +3271,9 @@
         </svg>
         <span>Loadable</span>
       </span>
-      <span id="drawerChevLoadable" style="color:var(--text-muted);font-size:15px">⌄</span>
+      <span id="drawerChevLoadable" style="color:var(--text-muted);font-size:15px">›</span>
     </button>
-    <div class="drawer-sub-list" id="drawerSubLoadable">
+    <div class="drawer-sub-list collapsed" id="drawerSubLoadable">
       <button type="button" class="drawer-sub-item" data-navtab="loadable"><span>Voyage Loadable</span></button>
       <button type="button" class="drawer-sub-item" data-navtab="loadable_rob"><span>ROB Summary</span></button>
     </div>
@@ -3293,18 +3319,6 @@
         <span>Load Demo Survey</span>
       </span>
       <span style="font-size:11px;color:var(--amber-dark);font-weight:700">MV Meridian</span>
-    </button>
-
-    <button type="button" class="drawer-item" id="btnDrawerSavedSurveys">
-      <span class="drawer-item-left">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-          <polyline points="17 21 17 13 7 13 7 21"/>
-          <polyline points="7 3 7 8 15 8"/>
-        </svg>
-        <span>Saved Draft Surveys</span>
-      </span>
-      <span id="drawerSavedSvCount" style="font-size:11px;color:var(--navy);font-weight:700">0 saved</span>
     </button>
 
     <div class="drawer-divider"></div>
@@ -5519,6 +5533,7 @@
   ]);
 
   function initPlatformSupport() {
+    if (IS_ANDROID_APP) document.body.classList.add("is-android-app");
     if (IS_IOS) document.body.classList.add("is-ios");
     if (IS_IOS_APP) document.body.classList.add("is-ios-app");
     if (IS_STANDALONE) document.body.classList.add("is-standalone");

@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         rootView = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#F7F5EE"))
+            setBackgroundColor(Color.parseColor("#EEF3F8"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -50,7 +50,7 @@ class MainActivity : Activity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(Color.parseColor("#F7F5EE"))
+            setBackgroundColor(Color.parseColor("#EEF3F8"))
             overScrollMode = View.OVER_SCROLL_NEVER
 
             settings.apply {
@@ -132,9 +132,12 @@ class MainActivity : Activity() {
         root.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val sysBars = insets.getInsets(
-                    WindowInsets.Type.systemBars() or WindowInsets.Type.ime()
+                    WindowInsets.Type.systemBars() or
+                        WindowInsets.Type.displayCutout() or
+                        WindowInsets.Type.ime()
                 )
                 view.setPadding(sysBars.left, sysBars.top, sysBars.right, sysBars.bottom)
+                WindowInsets.CONSUMED
             } else {
                 @Suppress("DEPRECATION")
                 view.setPadding(
@@ -143,9 +146,11 @@ class MainActivity : Activity() {
                     insets.systemWindowInsetRight,
                     insets.systemWindowInsetBottom
                 )
+                @Suppress("DEPRECATION")
+                insets.consumeSystemWindowInsets()
             }
-            insets
         }
+        root.requestApplyInsets()
 
         if (savedInstanceState == null) {
             webView.loadUrl("file:///android_asset/index.html")
@@ -232,7 +237,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setSystemTheme(isDark: Boolean) {
             runOnUiThread {
-                val bg = Color.parseColor(if (isDark) "#12161C" else "#F7F5EE")
+                val bg = Color.parseColor(if (isDark) "#0B121B" else "#EEF3F8")
                 if (::rootView.isInitialized) rootView.setBackgroundColor(bg)
                 if (::webView.isInitialized) webView.setBackgroundColor(bg)
                 @Suppress("DEPRECATION")
