@@ -3,7 +3,7 @@
 Synchronizes the single source of truth (app/src/main/assets/index.html) into:
   1. docs/index.html (iOS / iPadOS / Browser installable Offline PWA for GitHub Pages)
   2. ios/DraftTrim/Web/index.html (Native iOS / iPadOS Swift WKWebView .ipa bundle)
-  3. cargo-trimming.html & draft-survey-cargo-trimming.html (standalone offline HTML files)
+  3. draft-survey-cargo-trimming.html (standalone offline HTML file)
 """
 from pathlib import Path
 
@@ -12,7 +12,6 @@ SRC = ROOT / "app" / "src" / "main" / "assets" / "index.html"
 DOCS_HTML = ROOT / "docs" / "index.html"
 IOS_HTML = ROOT / "ios" / "DraftTrim" / "Web" / "index.html"
 STANDALONE_TARGETS = [
-    ROOT / "cargo-trimming.html",
     ROOT / "draft-survey-cargo-trimming.html",
     IOS_HTML,
 ]

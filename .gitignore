@@ -12,8 +12,10 @@
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+*.apk
+*.ipa
 ios/DraftTrim.xcodeproj
 ios/build
 ios/Payload
-ios/*.ipa
+__pycache__/
+*.pyc

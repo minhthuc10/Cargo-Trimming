@@ -25,11 +25,11 @@
 
 ---
 
-## 3. Cách 2: Tải & cài đặt file `.ipa` (Build tự động bằng GitHub Actions)
+## 3. Cách 2: Tải & cài đặt file `.ipa` (Build bằng GitHub Actions)
 
-### Tự động build file `DraftTrim-iOS-unsigned.ipa`
-Mỗi khi push thay đổi lên nhánh `main` (hoặc bấm **Run workflow** thủ công):
-1. Vào tab **Actions** trên GitHub → chọn workflow **Build iOS IPA (Unsigned)**.
+### Build file `DraftTrim-iOS-unsigned.ipa` bằng GitHub Actions
+Mỗi khi cần bản `.ipa` mới:
+1. Vào tab **Actions** trên GitHub → chọn workflow **Build iOS IPA (Unsigned)** → bấm **Run workflow**.
 2. Mở lần chạy mới nhất (màu xanh ✓) → kéo xuống mục **Artifacts** → tải **`DraftTrim-iOS-unsigned-ipa`** (giải nén sẽ được file `DraftTrim-iOS-unsigned.ipa`).
 
 ### Tính năng Native có trong bản `.ipa` (`ios/DraftTrim/WebViewController.swift`)
@@ -43,7 +43,7 @@ Mỗi khi push thay đổi lên nhánh `main` (hoặc bấm **Run workflow** th�
 ### Cách cài file `.ipa` unsigned lên iPhone / iPad
 Vì iOS yêu cầu chữ ký ứng dụng trước khi cài `.ipa`, bạn có thể dùng một trong các công cụ sau:
 - **Sideloadly** (Windows / macOS) hoặc **AltStore / SideStore**: ký bằng Apple ID miễn phí (cần làm mới mỗi 7 ngày).
-- **TrollStore** (nếu máy hỗ trợ) hoặc chứng chỉ doanh nghiệp / chứng chỉ cá nhân (**ESign / Feather / Apple Developer \$99/năm**): cài vĩnh viễn không cần làm mới 7 ngày.
+- **TrollStore** (nếu máy hỗ trợ) hoặc chứng chỉ doanh nghiệp / chứng chỉ cá nhân (**ESign / Feather / Apple Developer $99/năm**): cài vĩnh viễn không cần làm mới 7 ngày.
 
 ---
 
@@ -58,4 +58,4 @@ python3 scripts/build_web_pwa.py
 Lệnh này tự động cập nhật đồng thời:
 - `docs/index.html` (Web PWA)
 - `ios/DraftTrim/Web/index.html` (Native iOS `.ipa`)
-- `cargo-trimming.html` & `draft-survey-cargo-trimming.html` (HTML độc lập)
+- `draft-survey-cargo-trimming.html` (HTML độc lập)

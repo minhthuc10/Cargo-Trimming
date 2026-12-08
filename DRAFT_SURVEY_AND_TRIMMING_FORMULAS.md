@@ -1,6 +1,6 @@
 # Quy trình & Công thức tính Draft Survey và Cargo Trimming
 
-Tài liệu này tổng hợp toàn bộ quy trình, quy ước dấu, hệ tọa độ và công thức tính toán hiện đang được triển khai trong ứng dụng (`cargo-trimming.html` / `app/src/main/assets/index.html`) để đối chiếu và kiểm tra.
+Tài liệu này tổng hợp toàn bộ quy trình, quy ước dấu, hệ tọa độ và công thức tính toán hiện đang được triển khai trong ứng dụng (`app/src/main/assets/index.html` / `draft-survey-cargo-trimming.html`) để đối chiếu và kiểm tra.
 
 ---
 
@@ -277,9 +277,8 @@ $$F(\mathbf{x}) = \begin{bmatrix} D_{m,\text{final}}(\mathbf{x}) - D_{m,\max} \\
 ---
 
 ## 6. Ghi chú đối chiếu mã nguồn
-- Toàn bộ công thức trên phản ánh trực tiếp bản đang chạy trong [cargo-trimming.html](file:///d:/1.%20Antigravity/1.%20Project/Cargo-Trimming/cargo-trimming.html) (đồng bộ 100% với [app/src/main/assets/index.html](file:///d:/1.%20Antigravity/1.%20Project/Cargo-Trimming/app/src/main/assets/index.html) trong APK):
-  - Quy đổi tọa độ & Trimming Table: dòng `3841–4022`
-  - Draft Survey Engine: dòng `4024–4221`
-  - Pouring Sequence Simulator: dòng `4523–4566`
-  - Cargo Trimming (2-Hold, 3-Hold, Max Draft Solver): dòng `5504–6151`
-- Ngoài ra trong repo có lớp Kotlin [CargoTrimmingCalculator.kt](file:///d:/1.%20Antigravity/1.%20Project/Cargo-Trimming/app/src/main/kotlin/com/maritime/cargotrimming/data/CargoTrimmingCalculator.kt) (không được WebView UI gọi); tài liệu này mô tả bản WebView thực tế đang chạy trên ứng dụng.
+- Toàn bộ công thức trên phản ánh trực tiếp bản đang chạy trong [`app/src/main/assets/index.html`](app/src/main/assets/index.html) (được đồng bộ sang [`draft-survey-cargo-trimming.html`](draft-survey-cargo-trimming.html), [`docs/index.html`](docs/index.html) và [`ios/DraftTrim/Web/index.html`](ios/DraftTrim/Web/index.html) qua [`scripts/build_web_pwa.py`](scripts/build_web_pwa.py)):
+  - Quy đổi tọa độ & Trimming Table
+  - Draft Survey Engine
+  - Pouring Sequence Simulator
+  - Cargo Trimming (2-Hold, 3-Hold, Max Draft Solver)
