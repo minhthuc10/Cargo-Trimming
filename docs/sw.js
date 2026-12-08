@@ -1,4 +1,4 @@
-const CACHE_NAME = "draft-trim-pwa-v2.6-fixed-header";
+const CACHE_NAME = "draft-trim-pwa-v2.7-mark-lock";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

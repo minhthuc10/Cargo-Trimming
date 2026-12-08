@@ -424,6 +424,11 @@
     color: #192127;
     font-weight: 700;
   }
+  .pill-seg-btn:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
   .pill-seg-btn .chk { display: none; width: 14px; height: 14px; flex-shrink: 0; }
   .pill-seg-btn.active .chk { display: inline-block; }
 
@@ -647,6 +652,13 @@
     color: var(--text-muted);
     white-space: nowrap;
   }
+  .offset-pill-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: -2px;
+    line-height: 1.35;
+  }
 
   /* Top-Down Ship Hull Draught Diagram (Exact Screenshot 5 layout, mathematically locked to SVG dots) */
   .hull-diagram-wrap {
@@ -823,6 +835,11 @@
   .hull-st-inset button.active {
     background: var(--navy);
     color: #fff;
+  }
+  .hull-st-inset button:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+    text-decoration: line-through;
   }
 
   /* Drafts at Perpendiculars Slate Card */
@@ -3424,14 +3441,15 @@
         <div class="pill-seg compact inline" id="sv_ab_all">
           <button type="button" class="pill-seg-btn active" data-val="A">
             <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Set A</span>
+            <span id="sv_ab_all_lblA">Set A</span>
           </button>
           <button type="button" class="pill-seg-btn" data-val="B">
             <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Set B</span>
+            <span id="sv_ab_all_lblB">Set B</span>
           </button>
         </div>
       </div>
+      <div class="offset-pill-sub" id="sv_offsetSub" style="display:none"></div>
     </div>
 
     <!-- Top-Down Interactive Ship Hull Diagram -->
@@ -6257,6 +6275,45 @@
   }
 
   // ==================== DRAFT SURVEY ENGINE (100% FAITHFUL) ====================
+  const MARK_STATIONS = [
+    { id: "fwd", label: "FWD", keyA: "fA", keyB: "fB" },
+    { id: "mid", label: "MID", keyA: "mA", keyB: "mB" },
+    { id: "aft", label: "AFT", keyA: "aA", keyB: "aB" }
+  ];
+
+  function markKeyFor(station, set) {
+    const st = MARK_STATIONS.find((s) => s.id === station);
+    if (!st) return "";
+    return set === "B" ? st.keyB : st.keyA;
+  }
+
+  function hasMarkOffset(station, set) {
+    const key = markKeyFor(station, set);
+    if (!key || !state.marks) return false;
+    return Number.isFinite(num(state.marks[key]));
+  }
+
+  function sanitizeSurveyMarkSets() {
+    if (!Array.isArray(state.surveys)) return false;
+    let changed = false;
+    state.surveys.forEach((sv) => {
+      if (!sv || !sv.ab) return;
+      MARK_STATIONS.forEach((st) => {
+        const cur = sv.ab[st.id] === "B" ? "B" : "A";
+        const hasA = hasMarkOffset(st.id, "A");
+        const hasB = hasMarkOffset(st.id, "B");
+        let next = cur;
+        if (cur === "B" && !hasB && hasA) next = "A";
+        else if (cur === "A" && !hasA && hasB) next = "B";
+        if (sv.ab[st.id] !== next) {
+          sv.ab[st.id] = next;
+          changed = true;
+        }
+      });
+    });
+    return changed;
+  }
+
   function computeSurveyStage(stageIdx) {
     const sv = state.surveys[stageIdx];
     const lbp = num(state.s_lbp);
@@ -6264,16 +6321,18 @@
 
     const getOffset = (station) => {
       const useB = sv.ab[station] === "B";
-      const key = station === "aft" ? (useB ? "aB" : "aA")
-        : (station === "mid" ? (useB ? "mB" : "mA") : (useB ? "fB" : "fA"));
-      return optNum(state.marks[key]);
+      const key = markKeyFor(station, useB ? "B" : "A");
+      return num(state.marks[key]);
     };
 
     const aftOffset = getOffset("aft");
     const midOffset = getOffset("mid");
     const fwdOffset = getOffset("fwd");
-    if (!Number.isFinite(aftOffset) || !Number.isFinite(midOffset) || !Number.isFinite(fwdOffset)) {
-      return { valid: false, error: "Invalid draught mark offsets in Edit Vessel." };
+    const missingStations = MARK_STATIONS
+      .filter((st) => !Number.isFinite(getOffset(st.id)))
+      .map((st) => `${st.label} (${sv.ab[st.id] === "B" ? "B" : "A"})`);
+    if (missingStations.length) {
+      return { valid: false, error: `Enter valid mark offset for ${missingStations.join(", ")} in Edit Vessel.` };
     }
 
     const midMarkPos = lbp / 2.0 + midOffset;
@@ -6407,6 +6466,7 @@
   }
 
   function recomputeAllSurveys() {
+    sanitizeSurveyMarkSets();
     const s0 = computeSurveyStage(0); // Initial
     const s1 = computeSurveyStage(1); // Intermediate
     const s2 = computeSurveyStage(2); // Final
@@ -7087,17 +7147,67 @@
     $("sv_mean_mid").textContent = Number.isFinite(midM) ? `${midM.toFixed(3)} m` : "—";
     $("sv_mean_aft").textContent = Number.isFinite(aftM) ? `${aftM.toFixed(3)} m` : "—";
 
-    ["aft", "mid", "fwd"].forEach((st) => {
-      $("sv_ab_" + st).querySelectorAll("button").forEach((b) => {
-        b.classList.toggle("active", b.dataset.val === sv.ab[st]);
+    MARK_STATIONS.forEach((st) => {
+      const wrap = $("sv_ab_" + st.id);
+      if (!wrap) return;
+      wrap.querySelectorAll("button").forEach((b) => {
+        const set = b.dataset.val;
+        const ok = hasMarkOffset(st.id, set);
+        b.disabled = !ok;
+        b.setAttribute("aria-disabled", ok ? "false" : "true");
+        b.title = ok
+          ? `Use ${st.label} Mark ${set}`
+          : `Enter ${st.label} Mark ${set} offset in Vessel Info to enable`;
+        b.classList.toggle("active", ok && sv.ab[st.id] === set);
       });
     });
-    const allA = sv.ab.fwd === "A" && sv.ab.mid === "A" && sv.ab.aft === "A";
-    const allB = sv.ab.fwd === "B" && sv.ab.mid === "B" && sv.ab.aft === "B";
+
+    const availA = MARK_STATIONS.filter((st) => hasMarkOffset(st.id, "A"));
+    const availB = MARK_STATIONS.filter((st) => hasMarkOffset(st.id, "B"));
+    const hasAnyA = availA.length > 0;
+    const hasAnyB = availB.length > 0;
+    const lblAllA = $("sv_ab_all_lblA");
+    const lblAllB = $("sv_ab_all_lblB");
+    if (lblAllA) lblAllA.textContent = (availA.length === 0 || availA.length === 3) ? "Set A" : `Set A (${availA.map((s) => s.label).join("/")})`;
+    if (lblAllB) lblAllB.textContent = (availB.length === 0 || availB.length === 3) ? "Set B" : `Set B (${availB.map((s) => s.label).join("/")})`;
+
+    const selTuple = MARK_STATIONS.map((st) => (hasMarkOffset(st.id, sv.ab[st.id]) ? sv.ab[st.id] : "—"));
+    const allA = hasAnyA
+      && availA.every((st) => sv.ab[st.id] === "A")
+      && MARK_STATIONS.every((st) => !hasMarkOffset(st.id, "B") || sv.ab[st.id] === "A");
+    const allB = hasAnyB
+      && availB.every((st) => sv.ab[st.id] === "B")
+      && MARK_STATIONS.every((st) => (hasMarkOffset(st.id, "B") ? sv.ab[st.id] === "B" : (!hasMarkOffset(st.id, "A") || sv.ab[st.id] === "A")));
+
     $("sv_ab_all").querySelectorAll("button").forEach((b) => {
-      b.classList.toggle("active", (b.dataset.val === "A" && allA) || (b.dataset.val === "B" && allB));
+      const set = b.dataset.val;
+      const ok = set === "A" ? hasAnyA : hasAnyB;
+      b.disabled = !ok;
+      b.setAttribute("aria-disabled", ok ? "false" : "true");
+      b.title = ok
+        ? (set === "B" && availB.length < 3
+            ? `Apply Set B to configured stations (${availB.map((s) => s.label).join(", ")})`
+            : `Select Set ${set}`)
+        : `Enter Mark ${set} offset in Vessel Info to enable`;
+      b.classList.toggle("active", ok && ((set === "A" && allA) || (set === "B" && allB)));
     });
-    $("sv_offsetHint").textContent = allA ? "Mark offset:" : (allB ? "Mark offset:" : `Mixed (${sv.ab.fwd}/${sv.ab.mid}/${sv.ab.aft}):`);
+
+    const allSameEff = selTuple.every((v) => v === selTuple[0] && v !== "—");
+    $("sv_offsetHint").textContent = allSameEff ? "Mark offset:" : `Mixed (${selTuple.join("/")}):`;
+
+    const offsetSub = $("sv_offsetSub");
+    if (offsetSub) {
+      if (!hasAnyB) {
+        offsetSub.textContent = "Set B locked — enter Set B offsets in Vessel Info to enable.";
+        offsetSub.style.display = "block";
+      } else if (availB.length < 3) {
+        const missingB = MARK_STATIONS.filter((st) => !hasMarkOffset(st.id, "B")).map((s) => s.label).join(", ");
+        offsetSub.textContent = `Set B enabled for ${availB.map((s) => s.label).join(", ")} only (${missingB} not entered in Vessel Info).`;
+        offsetSub.style.display = "block";
+      } else {
+        offsetSub.style.display = "none";
+      }
+    }
 
     setSegActive("svHydroModeToggle", sv.hydroMode);
     $("svManualHydroBox").style.display = sv.hydroMode === "manual" ? "flex" : "none";
@@ -11014,6 +11124,10 @@
     ["aA", "mA", "fA", "aB", "mB", "fB", "lbmA", "lbmB"].forEach((k) => {
       $("m_" + k).addEventListener("input", (e) => {
         state.marks[k] = e.target.value;
+        sanitizeSurveyMarkSets();
+        if ($("marksSummarySub")) {
+          $("marksSummarySub").textContent = `Set B (${state.marks.fB || "—"}/${state.marks.mB || "—"}/${state.marks.aB || "—"}m) • LBM A/B`;
+        }
         saveState(); renderSurveyAndDeductibles(); renderReportTab();
       });
     });
@@ -11040,18 +11154,26 @@
 
     $("sv_ab_all").addEventListener("click", (e) => {
       const b = e.target.closest("button");
-      if (!b) return;
+      if (!b || b.disabled) return;
+      const targetSet = b.dataset.val;
       const idx = activeSurveyIdx();
-      state.surveys[idx].ab.fwd = b.dataset.val;
-      state.surveys[idx].ab.mid = b.dataset.val;
-      state.surveys[idx].ab.aft = b.dataset.val;
+      MARK_STATIONS.forEach((st) => {
+        if (hasMarkOffset(st.id, targetSet)) {
+          state.surveys[idx].ab[st.id] = targetSet;
+        } else if (targetSet === "B" && hasMarkOffset(st.id, "A")) {
+          state.surveys[idx].ab[st.id] = "A";
+        } else if (targetSet === "A" && hasMarkOffset(st.id, "B")) {
+          state.surveys[idx].ab[st.id] = "B";
+        }
+      });
       saveState(); renderSurveyAndDeductibles(); renderReportTab();
     });
 
     ["sv_ab_aft", "sv_ab_mid", "sv_ab_fwd"].forEach((id) => {
       $(id).addEventListener("click", (e) => {
         const b = e.target.closest("button");
-        if (!b) return;
+        if (!b || b.disabled) return;
+        if (!hasMarkOffset(b.dataset.st, b.dataset.val)) return;
         const idx = activeSurveyIdx();
         state.surveys[idx].ab[b.dataset.st] = b.dataset.val;
         saveState(); renderSurveyAndDeductibles(); renderReportTab();
