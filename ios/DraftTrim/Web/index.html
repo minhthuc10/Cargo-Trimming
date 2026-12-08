@@ -4614,7 +4614,7 @@
         <div class="card-head" style="margin-bottom:8px;padding-bottom:8px">
           <div>
             <h2 class="card-title" style="color:var(--navy)">Saved Vessels Fleet</h2>
-            <p class="card-sub" id="vmFleetSummary">Store multiple vessels, switch active ship, or import / export .json</p>
+            <p class="card-sub" id="vmFleetSummary">Store multiple vessels, switch active ship, or backup / restore .json (Export All includes Saved Draft Surveys)</p>
           </div>
           <span class="loaded-hold-badge" id="vmCountBadge">1 vessel</span>
         </div>
@@ -10527,14 +10527,17 @@
   function exportAllVesselsJson() {
     if (!fleet) return;
     syncActiveVesselToFleet();
+    const savedSurveys = loadSavedSurveys();
     const payload = {
       format: "cargo-trimming-fleet",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       activeId: fleet.activeId,
-      vessels: fleet.vessels
+      vessels: fleet.vessels,
+      savedSurveys
     };
-    downloadJsonString(JSON.stringify(payload, null, 2), `vessel-fleet-${fleet.vessels.length}.json`);
+    const svTag = savedSurveys.length ? `-surveys-${savedSurveys.length}` : "";
+    downloadJsonString(JSON.stringify(payload, null, 2), `vessel-fleet-${fleet.vessels.length}${svTag}.json`);
   }
 
   function selectVesselById(id, openEdit = false, keepMgrOpen = false) {
@@ -10657,6 +10660,60 @@
     showToast(`Deleted: ${removedName}`);
   }
 
+  function normalizeSavedSurveyRecord(raw) {
+    if (!raw || typeof raw !== "object" || !raw.snapshot || typeof raw.snapshot !== "object") return null;
+    if (!Array.isArray(raw.snapshot.surveys) || raw.snapshot.surveys.length !== 3) return null;
+    const id = String(raw.id || "").trim() || ("sv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6));
+    const title = String(raw.title || "").trim() || `${raw.vesselName || "Draft Survey"} • ${String(raw.surveyDate || "").slice(0, 10) || "Imported"}`;
+    const cargoNum = raw.cargoLoaded === null || raw.cargoLoaded === undefined || raw.cargoLoaded === "" ? null : Number(raw.cargoLoaded);
+    return {
+      id,
+      title,
+      savedAt: String(raw.savedAt || new Date().toISOString()),
+      vesselName: String(raw.vesselName || ""),
+      imo: String(raw.imo || ""),
+      pol: String(raw.pol || ""),
+      pod: String(raw.pod || ""),
+      cargoDesc: String(raw.cargoDesc || ""),
+      surveyDate: String(raw.surveyDate || ""),
+      cargoLoaded: Number.isFinite(cargoNum) ? cargoNum : null,
+      stagesDone: Array.isArray(raw.stagesDone) ? raw.stagesDone.map(String) : [],
+      snapshot: JSON.parse(JSON.stringify(raw.snapshot))
+    };
+  }
+
+  function mergeImportedSavedSurveys(rawList) {
+    if (!Array.isArray(rawList) || !rawList.length) return { added: 0, updated: 0 };
+    const existing = loadSavedSurveys();
+    const byId = new Map(existing.map((r, i) => [r.id, i]));
+    const newItems = [];
+    let added = 0;
+    let updated = 0;
+    rawList.forEach((raw) => {
+      const rec = normalizeSavedSurveyRecord(raw);
+      if (!rec) return;
+      const idx = byId.get(rec.id);
+      if (idx !== undefined) {
+        if (idx >= 0) {
+          existing[idx] = rec;
+          updated++;
+        }
+      } else {
+        byId.set(rec.id, -1);
+        newItems.push(rec);
+        added++;
+      }
+    });
+    if (added || updated) {
+      const merged = newItems.concat(existing);
+      persistSavedSurveys(merged);
+      if ($("savedSurveysModal") && $("savedSurveysModal").classList.contains("open")) {
+        renderSavedSurveysList();
+      }
+    }
+    return { added, updated };
+  }
+
   function importVesselJsonText(rawText) {
     let parsed;
     try {
@@ -10672,11 +10729,13 @@
 
     syncActiveVesselToFleet();
 
-    // Case 1: Multi-vessel fleet JSON
+    // Case 1: Multi-vessel fleet JSON (v1 vessels only, v2 vessels + savedSurveys)
     if (parsed.format === "cargo-trimming-fleet" && Array.isArray(parsed.vessels) && parsed.vessels.length) {
       let added = 0;
       let firstNewId = null;
       let firstHydrated = null;
+      let matchedActiveId = null;
+      let matchedActiveHydrated = null;
       parsed.vessels.forEach((entry) => {
         const payload = entry && entry.data ? entry.data : entry;
         const h = hydrateStateFromPayload(payload, { theme: state.theme, activeTab: state.activeTab, editVesselOpen: false, vesselMgrOpen: true });
@@ -10684,17 +10743,24 @@
           const id = genVesselId();
           fleet.vessels.unshift({ id, updatedAt: new Date().toISOString(), data: buildVesselJsonPayload(h) });
           if (!firstNewId) { firstNewId = id; firstHydrated = h; }
+          if (parsed.activeId && entry && entry.id === parsed.activeId) {
+            matchedActiveId = id;
+            matchedActiveHydrated = h;
+          }
           added++;
         }
       });
       if (!added) { showToast("No valid vessels found in fleet JSON"); return; }
-      fleet.activeId = firstNewId;
-      state = firstHydrated;
+      const svRes = mergeImportedSavedSurveys(parsed.savedSurveys);
+      const svTotal = svRes.added + svRes.updated;
+      fleet.activeId = matchedActiveId || firstNewId;
+      state = matchedActiveHydrated || firstHydrated;
       hydroFilterQuery = "";
       editingHydroIdx = -1;
       saveState();
       renderAll();
-      showToast(`Imported ${added} vessel${added > 1 ? "s" : ""} into Vessel Management`);
+      const svMsg = svTotal ? ` & ${svTotal} saved draft survey${svTotal > 1 ? "s" : ""}` : "";
+      showToast(`Imported ${added} vessel${added > 1 ? "s" : ""}${svMsg}`);
       return;
     }
 
