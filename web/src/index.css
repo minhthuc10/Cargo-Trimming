@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f3f1ea;
+  --panel: #faf8f3;
+  --panel-2: #ede9de;
+  --border: #dcd6c7;
+  --text: #18232d;
+  --text-muted: #66635b;
+  --navy: #0e5a82;
+  --navy-deep: #0b4160;
+  --amber: #d99710;
+  --amber-dark: #a66f00;
+  --green: #1f7a49;
+  --danger: #c63b3b;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  color-scheme: light;
+}
+
+.dark,
+[data-theme="dark"] {
+  --bg: #0c1219;
+  --panel: #131c26;
+  --panel-2: #1a2533;
+  --border: #263547;
+  --text: #eff2f5;
+  --text-muted: #8ea0b5;
+  --navy: #58b8eb;
+  --navy-deep: #8dd3f7;
+  --amber: #ebb027;
+  --amber-dark: #f7c74d;
+  --green: #4ec77f;
+  --danger: #f06e76;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+body.is-android-app {
+  --safe-top: 0px;
+  --safe-bottom: 0px;
+  --safe-left: 0px;
+  --safe-right: 0px;
+}
+
+.font-mono-num {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rich maritime backdrops for clear Liquid Glass to refract */
+.maritime-hero-bg {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(14, 165, 233, 0.42), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.34), transparent 44%),
+    radial-gradient(circle at 52% 95%, rgba(16, 185, 129, 0.25), transparent 52%),
+    linear-gradient(135deg, #0b2d48 0%, #11496e 48%, #0e3450 100%);
+}
+
+.dark .maritime-hero-bg,
+[data-theme="dark"] .maritime-hero-bg {
+  background:
+    radial-gradient(circle at 14% 22%, rgba(56, 189, 248, 0.36), transparent 48%),
+    radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.28), transparent 45%),
+    radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.22), transparent 52%),
+    linear-gradient(135deg, #071929 0%, #0d2c46 50%, #091d30 100%);
+}
+
+.maritime-topbar-bg {
+  background:
+    radial-gradient(circle at 18% 50%, rgba(14, 165, 233, 0.22), transparent 42%),
+    radial-gradient(circle at 82% 50%, rgba(245, 158, 11, 0.18), transparent 40%),
+    linear-gradient(90deg, rgba(14, 90, 130, 0.14) 0%, rgba(217, 151, 16, 0.08) 50%, rgba(14, 90, 130, 0.14) 100%);
+}
+
+.dark .maritime-topbar-bg,
+[data-theme="dark"] .maritime-topbar-bg {
+  background:
+    radial-gradient(circle at 18% 50%, rgba(56, 189, 248, 0.22), transparent 45%),
+    radial-gradient(circle at 82% 50%, rgba(251, 191, 36, 0.16), transparent 42%),
+    linear-gradient(90deg, rgba(14, 58, 92, 0.55) 0%, rgba(24, 42, 64, 0.6) 50%, rgba(14, 58, 92, 0.55) 100%);
+}
+
+.maritime-hull-bg {
+  background:
+    linear-gradient(180deg, rgba(186, 230, 253, 0.45) 0%, rgba(224, 242, 254, 0.25) 56%, rgba(14, 116, 144, 0.22) 56%, rgba(12, 74, 110, 0.34) 100%);
+}
+
+.dark .maritime-hull-bg,
+[data-theme="dark"] .maritime-hull-bg {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.6) 56%, rgba(8, 51, 68, 0.72) 56%, rgba(7, 32, 52, 0.9) 100%);
+}
+
+/* Printable A4 Survey Report */
+#printArea {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printArea,
+  #printArea * {
+    visibility: visible;
+  }
+  #printArea {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    background: #fff !important;
+    color: #111 !important;
+    padding: 12mm;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}

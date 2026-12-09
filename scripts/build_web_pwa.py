@@ -8,6 +8,7 @@ Synchronizes the single source of truth (app/src/main/assets/index.html) into:
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+WEB_DIST = ROOT / "web" / "dist" / "index.html"
 SRC = ROOT / "app" / "src" / "main" / "assets" / "index.html"
 DOCS_HTML = ROOT / "docs" / "index.html"
 IOS_HTML = ROOT / "ios" / "DraftTrim" / "Web" / "index.html"
@@ -24,8 +25,8 @@ PWA_MANIFEST_TAGS = (
 PWA_SW_SCRIPT = """if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").then((reg) => {
-        const badge = $("pwaOfflineBadge");
-        if (badge) badge.innerHTML = '<span class="pwa-status-pill">● Offline Ready (PWA)</span>';
+        const badge = document.getElementById("pwaOfflineBadge");
+        if (badge) badge.textContent = "● Offline Ready (PWA)";
         reg.update().catch(() => {});
       }).catch(() => {});
     });
@@ -33,7 +34,13 @@ PWA_SW_SCRIPT = """if ("serviceWorker" in navigator && (location.protocol === "h
 
 
 def main() -> None:
-    html = SRC.read_text(encoding="utf-8")
+    if WEB_DIST.exists():
+        html = WEB_DIST.read_text(encoding="utf-8")
+        SRC.parent.mkdir(parents=True, exist_ok=True)
+        SRC.write_text(html, encoding="utf-8")
+        print(f"Synced {SRC.relative_to(ROOT)} from {WEB_DIST.relative_to(ROOT)} ({len(html):,} chars)")
+    else:
+        html = SRC.read_text(encoding="utf-8")
     assert "<!-- PWA_MANIFEST_SLOT -->" in html, "Missing PWA_MANIFEST_SLOT in source HTML"
     assert "/* PWA_SW_SLOT */" in html, "Missing PWA_SW_SLOT in source HTML"
 
