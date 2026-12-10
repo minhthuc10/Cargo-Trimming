@@ -1,0 +1,918 @@
+@layer properties, theme, base, legacy, components, lg-theme, utilities;
+@import 'tailwindcss';
+
+/* Follow <html data-theme="dark"> identically to bilalgursen/liquid-glass */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ==========================================================================
+   LIQUID GLASS MARITIME THEME LAYER (@layer lg-theme)
+   - Declared strictly AFTER legacy and components, BEFORE Tailwind utilities
+   - Glass on the controls (real WebGL2 GlassLayer, GlassLens, Switch, Checkbox, GlassToaster)
+   - Plain, crisp panels for data-entry forms, cards, tables & drawer (per SKILL.md)
+   - Real DOM atmospheric backdrop (#glassBackdropCanvas) so dom-snapshot.ts refracts it
+   - Uniform row heights (32px / 40px / 48px) and >= 8px gaps between separate glass buttons
+   ========================================================================== */
+
+@layer lg-theme {
+  :root {
+    --bg: #edf2f7;
+    --surface: #ffffff;
+    --surface-2: #f2f5f9;
+    --surface-3: #e4ebf2;
+    --surface-band: #e8eef5;
+    --surface-perp: #e5eff8;
+    --perp-border: #bfd2e3;
+    --surface-blue: #dcebf8;
+    --blue-text: #12486e;
+    --text: #14212e;
+    --text-muted: #506173;
+    --text-soft: #6c7d8f;
+    --navy: #145b82;
+    --navy-deep: #0e4361;
+    --navy-soft: #dcebf8;
+    --amber: #e2a416;
+    --amber-dark: #a66f00;
+    --amber-border: #d29614;
+    --amber-bg: #fdf6e4;
+    --amber-val: #5c3e00;
+    --amber-soft: #f9edd0;
+    --green: #1f7a49;
+    --green-bg: #e8f5ee;
+    --green-border: #68b085;
+    --warn-bg: #fdf2d6;
+    --warn-border: #dfa016;
+    --warn-text: #6a4700;
+    --err-bg: #fcebeb;
+    --err-border: #d45158;
+    --err-text: #8c1b22;
+    --border: rgba(15, 42, 65, 0.11);
+    --border-strong: rgba(15, 42, 65, 0.22);
+    --hull-fill: #e7eef4;
+    --hull-dash: #9bb0c2;
+    --hull-inset: #dce5ee;
+    --hull-inset-border: #b0c2d2;
+    --shadow-float: 0 10px 26px -12px rgba(15, 42, 65, 0.16), 0 2px 6px rgba(15, 42, 65, 0.05);
+    --shadow-sm: 0 2px 8px -2px rgba(15, 42, 65, 0.07), 0 1px 2px rgba(15, 42, 65, 0.04);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --hdr-h: 58px;
+    --nav-h: 64px;
+
+    /* Real Liquid Glass control palette tokens */
+    --lg-track-bg: rgba(15, 42, 65, 0.075);
+    --lg-track-border: rgba(15, 42, 65, 0.10);
+    --lg-hl-bg: #ffffff;
+    --lg-hl-text: #12486e;
+    --lg-btn-neutral-bg: #ffffff;
+    --lg-btn-neutral-text: #14212e;
+    --lg-btn-soft-bg: #fdf3d7;
+    --lg-btn-soft-text: #5c3e00;
+    --lg-btn-navy-bg: #145b82;
+    --lg-btn-amber-bg: #e2a416;
+    --lg-btn-danger-bg: #d45158;
+  }
+
+  [data-theme='dark'] {
+    --bg: #0b121b;
+    --surface: #141d29;
+    --surface-2: #1b2635;
+    --surface-3: #233144;
+    --surface-band: #182230;
+    --surface-perp: #162433;
+    --perp-border: #2c435a;
+    --surface-blue: #12304a;
+    --blue-text: #7ecbf6;
+    --text: #eff3f8;
+    --text-muted: #98a9bc;
+    --text-soft: #75869a;
+    --navy: #5ab8e8;
+    --navy-deep: #8ad2f6;
+    --navy-soft: #153149;
+    --amber: #e6ab20;
+    --amber-dark: #f5c349;
+    --amber-border: #c5911b;
+    --amber-bg: #261f12;
+    --amber-val: #ffd978;
+    --amber-soft: #312714;
+    --green: #57c785;
+    --green-bg: #152b20;
+    --green-border: #377853;
+    --warn-bg: #2f2511;
+    --warn-border: #c48e19;
+    --warn-text: #ffd87a;
+    --err-bg: #36171c;
+    --err-border: #c9525b;
+    --err-text: #ffb4bb;
+    --border: rgba(190, 218, 244, 0.12);
+    --border-strong: rgba(190, 218, 244, 0.24);
+    --hull-fill: #182433;
+    --hull-dash: #3c5369;
+    --hull-inset: #1f2e3f;
+    --hull-inset-border: #395066;
+    --shadow-float: 0 12px 30px -12px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.36);
+
+    --lg-track-bg: rgba(255, 255, 255, 0.085);
+    --lg-track-border: rgba(190, 218, 244, 0.14);
+    --lg-hl-bg: #27374b;
+    --lg-hl-text: #ffffff;
+    --lg-btn-neutral-bg: #202d3e;
+    --lg-btn-neutral-text: #eff3f8;
+    --lg-btn-soft-bg: #362c16;
+    --lg-btn-soft-text: #ffd978;
+    --lg-btn-navy-bg: #1b6d99;
+    --lg-btn-amber-bg: #d99c14;
+    --lg-btn-danger-bg: #c94650;
+  }
+
+  /* Real DOM backdrop canvas — visible to dom-snapshot.ts so WebGL2 clear glass refracts real colour */
+  html {
+    background-color: var(--bg);
+  }
+  body {
+    position: relative;
+    background: transparent;
+    color: var(--text);
+  }
+  .lg-backdrop-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(105% 70% at 8% -4%, rgba(144, 202, 242, 0.56) 0%, rgba(144, 202, 242, 0) 56%),
+      radial-gradient(92% 66% at 94% 4%, rgba(244, 214, 152, 0.50) 0%, rgba(244, 214, 152, 0) 54%),
+      radial-gradient(95% 78% at 50% 104%, rgba(164, 212, 232, 0.48) 0%, rgba(164, 212, 232, 0) 58%),
+      linear-gradient(180deg, #e9f0f7 0%, #f3f5f8 48%, #e6edf5 100%);
+  }
+  [data-theme='dark'] .lg-backdrop-canvas {
+    background:
+      radial-gradient(110% 72% at 10% -6%, rgba(24, 92, 146, 0.52) 0%, rgba(24, 92, 146, 0) 58%),
+      radial-gradient(86% 62% at 92% 6%, rgba(146, 102, 24, 0.24) 0%, rgba(146, 102, 24, 0) 54%),
+      radial-gradient(96% 74% at 50% 105%, rgba(20, 68, 104, 0.44) 0%, rgba(20, 68, 104, 0) 60%),
+      linear-gradient(180deg, #091019 0%, #0e1622 50%, #0a121c 100%);
+  }
+
+  /* Protect main.container from Tailwind's responsive .container utility */
+  main.container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px !important;
+    margin: 0 auto;
+    padding-top: calc(var(--hdr-h) + var(--safe-top) + 8px);
+    padding-bottom: calc(var(--nav-h) + 46px + var(--safe-bottom));
+  }
+  @media (min-width: 820px) {
+    main.container {
+      max-width: 960px !important;
+    }
+  }
+  body.edit-vessel-open main.container,
+  body.vessel-mgr-open main.container {
+    padding-bottom: calc(38px + var(--safe-bottom));
+  }
+
+  /* ==================== TOP APP HEADER (40px uniform glass control row) ==================== */
+  .app-header {
+    background: rgba(237, 242, 247, 0.90);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+  [data-theme='dark'] .app-header {
+    background: rgba(11, 18, 27, 0.90);
+  }
+  .app-header.scrolled {
+    border-bottom-color: var(--border);
+  }
+  .header-inner {
+    gap: 10px;
+  }
+  .hdr-left {
+    gap: 10px;
+  }
+  .hdr-actions {
+    gap: 8px;
+  }
+
+  /* 40px md glass icon buttons in the top bar */
+  .hdr-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 42, 65, 0.10);
+    background-color: #ffffff;
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
+    padding: 0;
+  }
+  [data-theme='dark'] .hdr-icon-btn {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #1f2d3e;
+    color: var(--text);
+  }
+  .hdr-icon-btn.amber-check {
+    background-color: var(--lg-btn-amber-bg);
+    border-color: transparent;
+    color: #192127;
+  }
+  .hdr-icon-btn[data-glass-tone='dark'] {
+    color: #ffffff;
+  }
+  .hdr-icon-btn[data-glass-tone='light'] {
+    color: #14212e;
+  }
+  .hdr-icon-btn.amber-check[data-glass-tone] {
+    color: #192127;
+  }
+
+  /* Match header 40px height on sign pill & + New Vessel button (One height per row!) */
+  .sign-pill-btn {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: none;
+    background-color: var(--lg-btn-amber-bg);
+    color: #192127;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  #btnHeaderNewVessel {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  /* ==================== PLAIN NAVIGATION DRAWER PANEL (Glass Switch inside) ==================== */
+  .drawer-backdrop,
+  .modal-backdrop {
+    background: rgba(9, 15, 24, 0.48);
+  }
+  .drawer-panel {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    box-shadow: 10px 0 34px rgba(10, 22, 36, 0.22);
+  }
+  [data-theme='dark'] .drawer-panel {
+    box-shadow: 10px 0 38px rgba(0, 0, 0, 0.56);
+  }
+  .drawer-head {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .drawer-item,
+  .drawer-sub-item {
+    border-radius: 12px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .drawer-item:hover {
+    background: var(--surface-2);
+  }
+  .drawer-item.active-mod {
+    background: var(--surface-blue);
+    color: var(--navy);
+  }
+  .drawer-sub-item.active {
+    background: var(--amber-bg);
+    color: var(--amber-val);
+  }
+
+  /* Container where real Liquid Glass <Switch /> mounts inside Night Bridge Mode row */
+  .m-switch.lg-switch-mounted {
+    width: auto;
+    height: auto;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+  .m-switch.lg-switch-mounted::after {
+    display: none;
+  }
+
+  /* ==================== FLOATING LIQUID GLASS BOTTOM NAVIGATION DOCK ==================== */
+  .bottom-nav {
+    background: transparent;
+    border-top: none;
+    pointer-events: none;
+    padding: 0 14px calc(12px + var(--safe-bottom));
+  }
+  .bottom-nav-shell {
+    pointer-events: auto;
+    max-width: 720px;
+    margin: 0 auto;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    box-shadow: 0 14px 34px -10px rgba(14, 38, 60, 0.22), 0 2px 8px rgba(14, 38, 60, 0.08);
+    overflow: visible;
+  }
+  [data-theme='dark'] .bottom-nav-shell {
+    background: rgba(24, 34, 48, 0.80);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
+  }
+  @media (min-width: 820px) {
+    .bottom-nav-shell {
+      max-width: 540px;
+    }
+  }
+  .bottom-nav-inner {
+    position: relative;
+    isolation: isolate;
+    max-width: none;
+    height: var(--nav-h);
+    padding: 5px;
+    gap: 4px;
+    border-radius: 9999px;
+    background: transparent;
+    overflow: visible !important;
+  }
+  .bnav-btn {
+    position: relative;
+    border-radius: 9999px;
+    color: var(--text-muted);
+    transition: color 0.18s ease;
+    background: transparent;
+    user-select: none;
+  }
+  .bnav-btn > svg,
+  .bnav-btn > span:not([data-glass-highlight]) {
+    position: relative;
+    z-index: 20;
+  }
+  .bnav-btn.active {
+    color: var(--navy);
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-glass-traveling] .bnav-btn.active {
+    color: var(--text-muted);
+  }
+  [data-glass-moving] .bnav-btn {
+    transition: none;
+  }
+
+  /* ==================== REAL GlassLens SEGMENTED PILL CONTROLS ==================== */
+  .pill-seg,
+  .mini-mode-toggle,
+  .stage-bar {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 9999px;
+    border: 1px solid var(--lg-track-border);
+    background: var(--lg-track-bg);
+    overflow: visible !important;
+  }
+  .pill-seg.inline {
+    display: flex !important;
+    width: auto;
+    flex: 1;
+  }
+  .mini-mode-toggle {
+    display: inline-flex;
+    padding: 3px;
+  }
+  .stage-bar {
+    padding: 4px;
+  }
+
+  .pill-seg-btn,
+  .mini-mode-toggle button,
+  .stage-btn {
+    position: relative;
+    border: none !important;
+    border-right: none !important;
+    border-radius: 9999px;
+    background: transparent !important;
+    color: var(--text-muted);
+    font-weight: 600;
+    transition: color 0.18s ease;
+    user-select: none;
+    min-height: 32px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .pill-seg-btn {
+    flex: 1 1 0%;
+  }
+  .pill-seg.compact .pill-seg-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .grid-2 .pill-seg.compact .pill-seg-btn {
+    padding: 0 6px;
+    font-size: 11.5px;
+    min-width: 0;
+  }
+  .stage-bar .stage-btn.active {
+    background-color: var(--lg-hl-bg) !important;
+    color: var(--lg-hl-text);
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.14) !important;
+  }
+  [data-theme='dark'] .stage-bar .stage-btn.active {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36) !important;
+  }
+  .pill-seg.quad .pill-seg-btn {
+    min-height: 32px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .mini-mode-toggle button {
+    min-height: 28px;
+    padding: 0 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .stage-btn {
+    flex: 1 1 0%;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+  .pill-seg-btn > *:not([data-glass-highlight]),
+  .mini-mode-toggle button > *:not([data-glass-highlight]),
+  .stage-btn > *:not([data-glass-highlight]) {
+    position: relative;
+    z-index: 20;
+  }
+  .lg-lens-lbl {
+    position: relative;
+    z-index: 20;
+  }
+  .pill-seg-btn.active,
+  .mini-mode-toggle button.active,
+  .stage-btn.active {
+    color: var(--lg-hl-text);
+    font-weight: 700;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .pill-seg-btn:hover:not(.active):not(:disabled),
+  .mini-mode-toggle button:hover:not(.active):not(:disabled),
+  .stage-btn:hover:not(.active):not(:disabled) {
+    color: var(--text);
+  }
+  [data-glass-traveling] .pill-seg-btn.active,
+  [data-glass-traveling] .mini-mode-toggle button.active,
+  [data-glass-traveling] .stage-btn.active {
+    color: var(--text-muted);
+  }
+  [data-glass-moving] .pill-seg-btn,
+  [data-glass-moving] .mini-mode-toggle button,
+  [data-glass-moving] .stage-btn {
+    transition: none;
+  }
+
+  /* Resting highlight pill that GlassLens morphs into clear travelling glass */
+  [data-glass-highlight] {
+    position: absolute !important;
+    inset: 0;
+    z-index: 0 !important;
+    border-radius: 9999px;
+    pointer-events: none;
+    background-color: var(--lg-hl-bg);
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.14);
+  }
+  [data-theme='dark'] [data-glass-highlight] {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
+  }
+  .bottom-nav-inner [data-glass-highlight] {
+    background-color: #ffffff;
+  }
+  [data-theme='dark'] .bottom-nav-inner [data-glass-highlight] {
+    background-color: #293c52;
+  }
+  [data-glass-moving] [data-glass-highlight] {
+    opacity: 0 !important;
+  }
+
+  /* ==================== GLASS BUTTONS (Real WebGL2 GlassLayer + uniform row heights) ==================== */
+  /* Ensure >= 8px gap between all separate glass buttons so they never melt together */
+  .btn-row {
+    gap: 8px !important;
+  }
+  .sv-archive-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .dual-cta-row {
+    gap: 12px;
+  }
+  .modal-actions {
+    gap: 10px;
+  }
+  .vm-actions-bar {
+    gap: 10px;
+  }
+  .vm-card-actions,
+  .saved-sv-actions {
+    gap: 8px;
+  }
+
+  /* Compact 32px row: sm-btn, vm-btn */
+  .sm-btn,
+  .vm-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
+  }
+  .sm-btn.primary,
+  .vm-btn.primary {
+    border-color: transparent;
+    background-color: var(--lg-btn-navy-bg);
+    color: #ffffff;
+  }
+  .sm-btn.amber,
+  .vm-btn.amber {
+    border-color: transparent;
+    background-color: var(--lg-btn-amber-bg);
+    color: #192127;
+  }
+  .sm-btn.soft {
+    border-color: rgba(210, 150, 20, 0.28);
+    background-color: var(--lg-btn-soft-bg);
+    color: var(--lg-btn-soft-text);
+  }
+  .sm-btn.danger,
+  .vm-btn.danger {
+    border-color: transparent;
+    background-color: var(--lg-btn-danger-bg);
+    color: #ffffff;
+    padding: 0 12px;
+  }
+
+  /* Standard 40px row: archive bar buttons, modal buttons, header buttons */
+  .sv-archive-btn {
+    height: 40px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+    font-weight: 600;
+  }
+  .modal-btn {
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+  }
+  .modal-btn.confirm-danger {
+    border-color: transparent;
+    background-color: var(--lg-btn-danger-bg);
+    color: #ffffff;
+  }
+  .modal-actions .sm-btn {
+    height: 40px !important;
+    padding: 0 18px !important;
+    font-size: 13.5px !important;
+  }
+
+  /* 48px primary action CTAs */
+  .pill-btn-navy,
+  .pill-btn-solid,
+  .pill-btn-outline {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 9999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+  }
+  .pill-btn-navy {
+    background-color: var(--lg-btn-navy-bg);
+    color: #ffffff;
+  }
+  .pill-btn-solid {
+    background-color: var(--lg-btn-amber-bg);
+    color: #192127;
+  }
+  .pill-btn-outline {
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--navy);
+    border: 1px solid rgba(15, 42, 65, 0.14);
+  }
+  [data-theme='dark'] .pill-btn-outline {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  #btnPrintSurvey {
+    height: 44px !important;
+  }
+
+  /* ==================== PLAIN HIGH-LEGIBILITY PANELS & INPUTS ==================== */
+  .card,
+  .vm-card,
+  .ld-port-card,
+  .perp-card,
+  .hydro-status-card,
+  .seq-step-card,
+  .step-item,
+  .radio-card,
+  .ship-box,
+  .draft-summary,
+  .seq-draft-row,
+  .saved-sv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    border-radius: 16px;
+  }
+  .perp-card,
+  .draft-summary {
+    background: var(--surface-perp);
+    border-color: var(--perp-border);
+  }
+  .vm-card.active {
+    background: var(--surface-perp);
+    border: 1.5px solid var(--navy);
+  }
+  .radio-card {
+    background: var(--surface-2);
+  }
+  .radio-card.active {
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber-border);
+  }
+  .hydro-status-card {
+    background: var(--green-bg);
+    border: 1.25px solid var(--green-border);
+  }
+  .expand-link-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table-scroll,
+  .hydro-scroll {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .ledger-band {
+    background: var(--surface-band);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .ledger-row,
+  .deduct-row {
+    background: var(--surface);
+    border-bottom-color: var(--border);
+  }
+  .ledger-row.highlight-blue {
+    background: var(--surface-blue);
+  }
+  .ledger-row.highlight-amber {
+    background: var(--amber-soft);
+  }
+
+  /* Crisp recessed inputs */
+  .sand-field,
+  .sand-input,
+  .deduct-input-box,
+  .sig-mini-field,
+  .paste-box,
+  .hydro-mini-bar {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  }
+  .draft-pill-box {
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(180, 130, 16, 0.10);
+  }
+  .sand-field:focus-within,
+  .sand-input:focus,
+  .draft-pill-box:focus-within,
+  .deduct-input-box:focus-within,
+  .sig-mini-field:focus-within {
+    border-color: var(--navy);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(20, 91, 130, 0.16);
+  }
+  [data-theme='dark'] .sand-field:focus-within,
+  [data-theme='dark'] .sand-input:focus,
+  [data-theme='dark'] .draft-pill-box:focus-within,
+  [data-theme='dark'] .deduct-input-box:focus-within,
+  [data-theme='dark'] .sig-mini-field:focus-within {
+    box-shadow: 0 0 0 3px rgba(90, 184, 232, 0.22);
+  }
+
+  /* Hold chips with >= 6px gap */
+  .hold-picker-grid {
+    gap: 6px;
+  }
+  .hold-chip {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1.25px solid var(--border);
+    border-radius: 10px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .hold-chip.selected {
+    background: var(--amber);
+    border-color: var(--amber-dark);
+    color: #192127;
+  }
+  .hold-chip.locked {
+    opacity: 0.4;
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  /* ==================== FOCAL FLOATING LIQUID GLASS SURFACES (Real WebGL2 GlassLayer) ==================== */
+  /* 1. Dock water density focal card over maritime gradient canvas */
+  .density-float-card {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    box-shadow: var(--shadow-float);
+  }
+  [data-theme='dark'] .density-float-card {
+    background: rgba(24, 34, 48, 0.72);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  /* 2. Floating Total Deductibles sticky bar above Bottom Dock */
+  .deduct-sticky-total {
+    left: 14px;
+    right: 14px;
+    bottom: calc(var(--nav-h) + 22px + var(--safe-bottom));
+    background: transparent;
+    border-top: none;
+    pointer-events: none;
+  }
+  .deduct-sticky-inner {
+    pointer-events: auto;
+    border-radius: 24px;
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(15, 42, 65, 0.14);
+    box-shadow: var(--shadow-float);
+  }
+  [data-theme='dark'] .deduct-sticky-inner {
+    background: rgba(24, 34, 48, 0.78);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  /* 3. Loadable Hero tinted maritime glass card */
+  .ld-hero {
+    border-radius: 22px;
+    background: #134e6e;
+    background-color: #134e6e;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    box-shadow: 0 16px 34px -12px rgba(13, 57, 82, 0.42);
+  }
+  [data-theme='dark'] .ld-hero {
+    background: #0f3d58;
+    background-color: #0f3d58;
+    border-color: rgba(140, 210, 245, 0.24);
+  }
+  .ld-hero-metrics > div {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+
+  /* 4. Frosted Liquid Glass Modal Panes (pane never scrolls; inner container scrolls) */
+  .modal-box {
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    box-shadow: 0 24px 56px -14px rgba(10, 22, 36, 0.30);
+    padding: 20px;
+    overflow: visible !important;
+    max-height: none !important;
+    display: flex;
+    flex-direction: column;
+  }
+  [data-theme='dark'] .modal-box {
+    background: rgba(22, 30, 42, 0.88);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .modal-scroll-inner {
+    min-height: 0;
+    max-height: calc(86vh - 40px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Real Liquid Glass Checkbox mount wrapper */
+  .lg-checkbox-mount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  input.lg-chk-native-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  /* Hide legacy plain toast element once GlassToaster takes over */
+  body.lg-toaster-ready #toast {
+    display: none !important;
+  }
+
+  /* Saved survey archive cards */
+  .saved-sv-list {
+    max-height: 52vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .saved-sv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .saved-sv-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .saved-sv-cargo {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .saved-sv-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .saved-sv-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+@media print {
+  .lg-backdrop-canvas,
+  #liquidGlassRoot,
+  [data-glass-host] > canvas {
+    display: none !important;
+  }
+}
