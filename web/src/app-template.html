@@ -2583,51 +2583,54 @@
 }
 
   @media print {
-    @page { size: A4 portrait; margin: 7.5mm 8.5mm; }
+    @page { size: A4 portrait; margin: 5.5mm 6.5mm; }
     body::before { display: none !important; }
     body { background: #fff !important; color: #1D2939 !important; font-family: Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .app-header, .container, .bottom-nav, .deduct-sticky-total, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast { display: none !important; }
-    #printArea { display: flex !important; flex-direction: column; min-height: 278mm; color: #1D2939; }
-    .p-main-title { text-align: center; font-size: 15pt; font-weight: 700; letter-spacing: 2.2pt; color: #102033; margin: 0 0 8pt; }
-    .p-top-rule { border: none; border-top: 1.4pt solid #16324A; margin: 0 0 9pt; }
-    .p-banner { display: grid; grid-template-columns: repeat(6, 1fr); background: #102033 !important; border-radius: 5pt; padding: 6pt 4pt; margin-bottom: 7pt; text-align: center; }
-    .p-banner-lbl { font-size: 6pt; font-weight: 700; color: #8EA7BE; letter-spacing: 0.4pt; text-transform: uppercase; }
-    .p-banner-val { font-size: 7.8pt; font-weight: 700; color: #ffffff; margin-top: 2pt; word-break: break-word; }
-    .p-info-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin-bottom: 8pt; }
+    #printArea { display: flex !important; flex-direction: column; min-height: 282mm; color: #1D2939; }
+    .p-main-title { text-align: center; font-size: 16.5pt; font-weight: 700; letter-spacing: 2.2pt; color: #102033; margin: 0 0 6pt; }
+    .p-top-rule { border: none; border-top: 1.4pt solid #16324A; margin: 0 0 7pt; }
+    .p-banner { display: grid; grid-template-columns: 1.12fr 0.78fr 0.72fr 1.24fr 1.32fr 0.82fr; background: #102033 !important; border-radius: 5pt; padding: 6pt 4pt; margin-bottom: 6pt; text-align: center; }
+    .p-banner-lbl { font-size: 6.8pt; font-weight: 700; color: #8EA7BE; letter-spacing: 0.4pt; text-transform: uppercase; }
+    .p-banner-val { font-size: 8.5pt; font-weight: 700; color: #ffffff; margin-top: 2pt; word-break: break-word; }
+    .p-info-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin-bottom: 7pt; }
     .p-info-box { border: 0.7pt solid #CFD8E1; border-radius: 4pt; padding: 4pt 7pt; background: #ffffff !important; }
-    .p-info-lbl { font-size: 6.5pt; color: #667587; }
-    .p-info-val { font-size: 8pt; font-weight: 700; color: #1D2939; margin-top: 1.5pt; }
-    .p-card { border: 0.75pt solid #CFD8E1; margin-bottom: 8pt; background: #ffffff !important; }
-    .p-sec-bar { background: #285882 !important; color: #ffffff !important; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.5pt; padding: 4.5pt 8pt; text-transform: uppercase; }
-    .p-obs-table { width: 100%; border-collapse: collapse; font-size: 7.6pt; }
-    .p-obs-table th { background: #F2F5F8 !important; color: #1D2939; font-weight: 700; padding: 3.5pt 4pt; border-bottom: 0.7pt solid #CFD8E1; border-right: 0.5pt solid #E3E9EF; text-align: center; }
+    .p-info-lbl { font-size: 7.2pt; color: #667587; }
+    .p-info-val { font-size: 8.8pt; font-weight: 700; color: #1D2939; margin-top: 1.5pt; }
+    .p-card { border: 0.75pt solid #CFD8E1; margin-bottom: 7pt; background: #ffffff !important; }
+    .p-sec-bar { background: #285882 !important; color: #ffffff !important; font-size: 8.4pt; font-weight: 700; letter-spacing: 0.5pt; padding: 4.5pt 8pt; text-transform: uppercase; }
+    .p-obs-table { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+    .p-obs-table th { background: #F2F5F8 !important; color: #1D2939; font-weight: 700; padding: 3.4pt 3pt; border-bottom: 0.7pt solid #CFD8E1; border-right: 0.5pt solid #E3E9EF; text-align: center; }
+    .p-obs-table tr.p-obs-grp th { background: #EBF1F6 !important; color: #3E6385; font-size: 7.3pt; letter-spacing: 0.4pt; padding: 2.6pt 3pt; border-bottom: 0.6pt solid #CFD8E1; }
+    .p-obs-table tr.p-obs-grp th[rowspan] { background: #F2F5F8 !important; color: #1D2939; font-size: 8pt; letter-spacing: 0; border-bottom: 0.7pt solid #CFD8E1; }
     .p-obs-table th:last-child, .p-obs-table td:last-child { border-right: none; }
     .p-obs-table th.p-grp-split, .p-obs-table td.p-grp-split { border-left: 0.9pt solid #CFD8E1; }
-    .p-obs-table td { padding: 3.2pt 6pt; border-bottom: 0.5pt solid #E3E9EF; border-right: 0.5pt solid #E3E9EF; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; color: #1D2939; }
-    .p-obs-table td.p-st { text-align: left; font-weight: 600; color: #667587; }
+    .p-obs-table th.p-cor, .p-obs-table td.p-cor { color: #1B4F82; font-weight: 700; }
+    .p-obs-table td { padding: 3.4pt 3.5pt; border-bottom: 0.5pt solid #E3E9EF; border-right: 0.5pt solid #E3E9EF; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; color: #1D2939; }
+    .p-obs-table td.p-st { text-align: left; font-weight: 600; color: #667587; padding-left: 6pt; }
     .p-obs-table tr:nth-child(even) td { background: #FAFBFD !important; }
-    .p-obs-note { font-size: 6.8pt; color: #667587; padding: 3pt 7pt; }
-    .p-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; align-items: start; margin-bottom: 8pt; }
+    .p-obs-note { font-size: 7.4pt; color: #667587; padding: 3pt 7pt; }
+    .p-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; align-items: start; margin-bottom: 7pt; }
     .p-two-col .p-card { margin-bottom: 0; }
-    .p-right-stack { display: flex; flex-direction: column; gap: 8pt; }
-    .p-ledger { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
-    .p-ledger th { background: #F2F5F8 !important; color: #3E6385; font-size: 6.8pt; font-weight: 700; padding: 3pt 7pt; border-bottom: 0.7pt solid #CFD8E1; text-align: left; }
+    .p-right-stack { display: flex; flex-direction: column; gap: 7pt; }
+    .p-ledger { width: 100%; border-collapse: collapse; font-size: 8.3pt; }
+    .p-ledger th { background: #F2F5F8 !important; color: #3E6385; font-size: 7.6pt; font-weight: 700; padding: 3pt 6pt; border-bottom: 0.7pt solid #CFD8E1; text-align: left; }
     .p-ledger th.r { text-align: right; }
-    .p-ledger tr.p-band td { background: #EBF1F6 !important; color: #3E6385; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.4pt; padding: 2.8pt 7pt; text-transform: uppercase; border-bottom: 0.5pt solid #E3E9EF; }
-    .p-ledger td { padding: 3.3pt 7pt; border-bottom: 0.5pt solid #E3E9EF; color: #667587; }
+    .p-ledger tr.p-band td { background: #EBF1F6 !important; color: #3E6385; font-size: 7.3pt; font-weight: 700; letter-spacing: 0.4pt; padding: 2.8pt 6pt; text-transform: uppercase; border-bottom: 0.5pt solid #E3E9EF; }
+    .p-ledger td { padding: 3pt 6pt; border-bottom: 0.5pt solid #E3E9EF; color: #667587; }
     .p-ledger td.r { text-align: right; font-weight: 700; color: #1D2939; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .p-ledger tr.p-subtle td { background: #EAF2FA !important; color: #1D2939; font-weight: 700; }
-    .p-ledger tr.p-strong td { background: #D9E8F6 !important; color: #1B4F82 !important; font-weight: 800; font-size: 8.3pt; padding: 5pt 7pt; }
-    .p-rem-box { border: 0.75pt solid #CFD8E1; border-radius: 4pt; padding: 6pt 8pt; min-height: 46pt; background: #ffffff !important; margin-bottom: 10pt; }
-    .p-rem-lbl { font-size: 7pt; color: #667587; margin-bottom: 3pt; }
-    .p-rem-val { font-size: 7.8pt; color: #1D2939; white-space: pre-wrap; line-height: 1.4; }
+    .p-ledger tr.p-strong td { background: #D9E8F6 !important; color: #1B4F82 !important; font-weight: 800; font-size: 9.1pt; padding: 4.5pt 6pt; }
+    .p-rem-box { border: 0.75pt solid #CFD8E1; border-radius: 4pt; padding: 5.5pt 8pt; min-height: 42pt; background: #ffffff !important; margin-bottom: 8pt; }
+    .p-rem-lbl { font-size: 7.6pt; color: #667587; margin-bottom: 2.5pt; }
+    .p-rem-val { font-size: 8.4pt; color: #1D2939; white-space: pre-wrap; line-height: 1.38; }
     .p-bottom-spacer { flex: 1; }
-    .p-sig-grid { display: grid; gap: 8pt; margin-bottom: 5pt; }
-    .p-sig-card { border: 0.75pt solid #CFD8E1; border-radius: 4pt; padding: 6pt 8pt; min-height: 68pt; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff !important; }
-    .p-sig-top-lbl { font-size: 7.4pt; color: #667587; }
-    .p-sig-top-name { font-size: 7.5pt; font-weight: 700; color: #1D2939; margin-top: 2pt; }
-    .p-sig-foot { border-top: 0.75pt solid #CFD8E1; padding-top: 4pt; display: flex; justify-content: space-between; font-size: 6.8pt; color: #667587; }
-    .p-page-foot { text-align: right; font-size: 7pt; color: #667587; }
+    .p-sig-grid { display: grid; gap: 8pt; margin-bottom: 4pt; }
+    .p-sig-card { border: 0.75pt solid #CFD8E1; border-radius: 4pt; padding: 6pt 8pt; min-height: 64pt; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff !important; }
+    .p-sig-top-lbl { font-size: 8pt; color: #667587; }
+    .p-sig-top-name { font-size: 8.2pt; font-weight: 700; color: #1D2939; margin-top: 2pt; }
+    .p-sig-foot { border-top: 0.75pt solid #CFD8E1; padding-top: 4pt; display: flex; justify-content: space-between; font-size: 7.4pt; color: #667587; }
+    .p-page-foot { text-align: right; font-size: 7.6pt; color: #667587; }
   }
 </style>
 </head>
@@ -5145,7 +5148,7 @@
   function renderSurveyPdfCanvas(report) {
     const PAGE_W = 595, PAGE_H = 842;
     const SCALE = 2.5;
-    const LEFT = 24, RIGHT = PAGE_W - LEFT, TOP = 22, BOTTOM = PAGE_H - 24;
+    const LEFT = 20, RIGHT = PAGE_W - LEFT, TOP = 16, BOTTOM = PAGE_H - 18;
     const CONTENT_W = RIGHT - LEFT;
 
     const DARK_NAVY = "#102033";
@@ -5246,68 +5249,90 @@
 
     function drawObserved(startY, dryRun) {
       let y = startY;
-      const barH = 19, thH = 17, rowH = 16;
+      const barH = 19, grpH = report.isCompare ? 14 : 0, thH = report.isCompare ? 16 : 18, rowH = 17.5;
       const rows = report.observedRows || [];
       const note = (report.observedNote || "").trim();
       const noteH = note ? 15 : 0;
-      const totalH = barH + thH + rows.length * rowH + noteH;
+      const totalH = barH + grpH + thH + rows.length * rowH + noteH;
       if (dryRun) return startY + totalH;
 
       ctx.fillStyle = STEEL_BLUE;
       ctx.fillRect(LEFT, y, CONTENT_W, barH);
-      drawCellText("OBSERVED DRAFT READINGS", LEFT + 8, RIGHT - 8, y, barH, 7.6, "#FFFFFF", true, "left");
+      drawCellText("OBSERVED DRAFT READINGS", LEFT + 8, RIGHT - 8, y, barH, 8.5, "#FFFFFF", true, "left");
       y += barH;
 
-      ctx.fillStyle = TH_BG;
-      ctx.fillRect(LEFT, y, CONTENT_W, thH);
-
       if (!report.isCompare) {
-        const c0 = LEFT, c1 = LEFT + 145, c2 = c1 + 134, c3 = c2 + 134, c4 = RIGHT;
-        drawCellText("Station", c0, c1, y, thH, 7.2, INK, true, "center");
-        drawCellText("Port", c1, c2, y, thH, 7.2, INK, true, "center");
-        drawCellText("Starboard", c2, c3, y, thH, 7.2, INK, true, "center");
-        drawCellText("Mean", c3, c4, y, thH, 7.2, INK, true, "center");
+        ctx.fillStyle = TH_BG;
+        ctx.fillRect(LEFT, y, CONTENT_W, thH);
+        const c0 = LEFT, c1 = LEFT + 107, c2 = c1 + 112, c3 = c2 + 112, c4 = c3 + 112, c5 = RIGHT;
+        drawCellText("Station", c0, c1, y, thH, 8.3, INK, true, "center");
+        drawCellText("Port", c1, c2, y, thH, 8.3, INK, true, "center");
+        drawCellText("Starboard", c2, c3, y, thH, 8.3, INK, true, "center");
+        drawCellText("Mean", c3, c4, y, thH, 8.3, INK, true, "center");
+        drawCellText("Correction", c4, c5, y, thH, 8.3, STRONG_BLUE_TEXT, true, "center");
         y += thH;
         drawLine(LEFT, y, RIGHT, y, BORDER, 0.7);
         rows.forEach((r, idx) => {
           if (idx % 2 === 1) { ctx.fillStyle = ZEBRA_BG; ctx.fillRect(LEFT, y, CONTENT_W, rowH); }
-          drawCellText(r.station, c0 + 6, c1 - 4, y, rowH, 7.5, MUTED, false, "left");
-          drawCellText(r.initPort || "-", c1, c2, y, rowH, 7.5, INK, true, "center");
-          drawCellText(r.initStbd || "-", c2, c3, y, rowH, 7.5, INK, true, "center");
-          drawCellText(r.initMean || "-", c3, c4, y, rowH, 7.6, INK, true, "center");
+          drawCellText(r.station, c0 + 6, c1 - 4, y, rowH, 8.5, MUTED, false, "left");
+          drawCellText(r.initPort || "-", c1, c2, y, rowH, 8.6, INK, true, "center");
+          drawCellText(r.initStbd || "-", c2, c3, y, rowH, 8.6, INK, true, "center");
+          drawCellText(r.initMean || "-", c3, c4, y, rowH, 8.7, INK, true, "center");
+          drawCellText(r.initCorr || "-", c4, c5, y, rowH, 8.7, STRONG_BLUE_TEXT, true, "center");
           y += rowH;
           drawLine(LEFT, y, RIGHT, y, RULE, 0.5);
         });
-        [c1, c2, c3].forEach((vx) => drawLine(vx, startY + barH, vx, y, RULE, 0.5));
+        [c1, c2, c3, c4].forEach((vx) => drawLine(vx, startY + barH, vx, y, RULE, 0.5));
       } else {
-        const stW = 58, numW = (CONTENT_W - stW) / 6;
+        const stW = 51, numW = (CONTENT_W - stW) / 8;
         const xs = [LEFT, LEFT + stW];
-        for (let i = 2; i <= 6; i++) xs.push(xs[i - 1] + numW);
+        for (let i = 2; i <= 8; i++) xs.push(xs[i - 1] + numW);
         xs.push(RIGHT);
         const endLbl = report.endColLabel || "Final";
-        const hdrs = ["Station", "Init Port", "Init Stbd", "Init Mean", `${endLbl} Port`, `${endLbl} Stbd`, `${endLbl} Mean`];
-        for (let i = 0; i < 7; i++) {
-          drawCellText(hdrs[i], xs[i] + 2, xs[i + 1] - 2, y, thH, i === 0 ? 7.2 : 6.7, i === 0 ? INK : SUB_BAND_TEXT, true, "center");
+
+        // Group header row + Station spanning both header rows
+        ctx.fillStyle = TH_BG;
+        ctx.fillRect(xs[0], y, stW, grpH + thH);
+        ctx.fillStyle = SUB_BAND_BG;
+        ctx.fillRect(xs[1], y, RIGHT - xs[1], grpH);
+        drawCellText("Station", xs[0] + 2, xs[1] - 2, y, grpH + thH, 8.0, INK, true, "center");
+        drawCellText("INITIAL", xs[1] + 2, xs[5] - 2, y, grpH, 7.4, SUB_BAND_TEXT, true, "center");
+        drawCellText(endLbl.toUpperCase(), xs[5] + 2, xs[9] - 2, y, grpH, 7.4, SUB_BAND_TEXT, true, "center");
+        y += grpH;
+        drawLine(xs[1], y, RIGHT, y, BORDER, 0.6);
+
+        // Sub-column header row
+        ctx.fillStyle = TH_BG;
+        ctx.fillRect(xs[1], y, RIGHT - xs[1], thH);
+        const subHdrs = ["Port", "Stbd", "Mean", "Correction", "Port", "Stbd", "Mean", "Correction"];
+        for (let i = 0; i < 8; i++) {
+          const isCor = (i === 3 || i === 7);
+          drawCellText(subHdrs[i], xs[i + 1] + 1, xs[i + 2] - 1, y, thH, 7.5, isCor ? STRONG_BLUE_TEXT : SUB_BAND_TEXT, true, "center");
         }
         y += thH;
         drawLine(LEFT, y, RIGHT, y, BORDER, 0.7);
+
         rows.forEach((r, idx) => {
           if (idx % 2 === 1) { ctx.fillStyle = ZEBRA_BG; ctx.fillRect(LEFT, y, CONTENT_W, rowH); }
-          const vals = [r.station, r.initPort, r.initStbd, r.initMean, r.endPort, r.endStbd, r.endMean];
-          drawCellText(vals[0] || "", xs[0] + 6, xs[1] - 2, y, rowH, 7.4, MUTED, false, "left");
-          for (let i = 1; i < 7; i++) {
-            drawCellText(vals[i] || "-", xs[i] + 1, xs[i + 1] - 1, y, rowH, (i === 3 || i === 6) ? 7.6 : 7.4, INK, true, "center");
+          const vals = [r.station, r.initPort, r.initStbd, r.initMean, r.initCorr, r.endPort, r.endStbd, r.endMean, r.endCorr];
+          drawCellText(vals[0] || "", xs[0] + 6, xs[1] - 2, y, rowH, 8.2, MUTED, false, "left");
+          for (let i = 1; i < 9; i++) {
+            const isCor = (i === 4 || i === 8);
+            const isMean = (i === 3 || i === 7);
+            drawCellText(vals[i] || "-", xs[i] + 1, xs[i + 1] - 1, y, rowH, (isMean || isCor) ? 8.3 : 8.2, isCor ? STRONG_BLUE_TEXT : INK, true, "center");
           }
           y += rowH;
           drawLine(LEFT, y, RIGHT, y, RULE, 0.5);
         });
-        for (let i = 1; i <= 6; i++) {
-          drawLine(xs[i], startY + barH, xs[i], y, i === 4 ? BORDER : RULE, i === 4 ? 0.9 : 0.5);
-        }
+        drawLine(xs[1], startY + barH, xs[1], y, BORDER, 0.8);
+        drawLine(xs[5], startY + barH, xs[5], y, BORDER, 0.9);
+        [2, 3, 4, 6, 7, 8].forEach((i) => {
+          drawLine(xs[i], startY + barH + grpH, xs[i], y, RULE, 0.5);
+        });
       }
 
       if (noteH > 0) {
-        drawCellText(note, LEFT + 6, RIGHT - 6, y, noteH, 6.7, MUTED, false, "left");
+        drawCellText(note, LEFT + 6, RIGHT - 6, y, noteH, 7.4, MUTED, false, "left");
         y += noteH;
       }
       ctx.strokeStyle = BORDER;
@@ -5318,7 +5343,7 @@
 
     function drawLedgerCard(x, startY, width, title, items, showSubHdr, dryRun) {
       let y = startY;
-      const barH = 19, subHdrH = showSubHdr ? 15 : 0, bandH = 14, rowH = 16.5, strongH = 21;
+      const barH = 19, subHdrH = showSubHdr ? 16 : 0, bandH = 14.5, rowH = 17, strongH = 21;
       const list = items || [];
       let totalH = barH + subHdrH;
       for (const it of list) {
@@ -5328,20 +5353,20 @@
 
       ctx.fillStyle = STEEL_BLUE;
       ctx.fillRect(x, y, width, barH);
-      drawCellText(title, x + 7, x + width - 7, y, barH, 7.6, "#FFFFFF", true, "left");
+      drawCellText(title, x + 7, x + width - 7, y, barH, 8.5, "#FFFFFF", true, "left");
       y += barH;
 
       const hasTwo = showSubHdr || list.some((it) => it.col2);
-      const valColW = hasTwo ? 68 : 96;
+      const valColW = hasTwo ? 76 : 104;
       const c2L = x + width - valColW;
       const c1L = hasTwo ? (c2L - valColW) : c2L;
 
       if (showSubHdr) {
         ctx.fillStyle = TH_BG;
         ctx.fillRect(x, y, width, subHdrH);
-        drawCellText("Item", x + 7, c1L - 2, y, subHdrH, 6.8, SUB_BAND_TEXT, true, "left");
-        drawCellText("Initial", c1L, c2L - 4, y, subHdrH, 6.8, SUB_BAND_TEXT, true, "right");
-        drawCellText(report.endColLabel || "Final", c2L, x + width - 6, y, subHdrH, 6.8, SUB_BAND_TEXT, true, "right");
+        drawCellText("Item", x + 7, c1L - 2, y, subHdrH, 7.6, SUB_BAND_TEXT, true, "left");
+        drawCellText("Initial", c1L, c2L - 4, y, subHdrH, 7.6, SUB_BAND_TEXT, true, "right");
+        drawCellText(report.endColLabel || "Final", c2L, x + width - 6, y, subHdrH, 7.6, SUB_BAND_TEXT, true, "right");
         y += subHdrH;
         drawLine(x, y, x + width, y, BORDER, 0.7);
       }
@@ -5350,7 +5375,7 @@
         if (it.type === "band") {
           ctx.fillStyle = SUB_BAND_BG;
           ctx.fillRect(x, y, width, bandH);
-          drawCellText(it.label, x + 7, x + width - 7, y, bandH, 6.5, SUB_BAND_TEXT, true, "left");
+          drawCellText(it.label, x + 7, x + width - 7, y, bandH, 7.3, SUB_BAND_TEXT, true, "left");
           y += bandH;
           drawLine(x, y, x + width, y, RULE, 0.5);
         } else {
@@ -5359,16 +5384,16 @@
           ctx.fillRect(x, y, width, h);
           const lColor = it.tone === "strong" ? STRONG_BLUE_TEXT : (it.tone === "subtle" ? INK : MUTED);
           const lBold = it.tone === "strong" || it.tone === "subtle";
-          const lSize = it.tone === "strong" ? 8.0 : 7.4;
+          const lSize = it.tone === "strong" ? 8.8 : 8.3;
           const vColor = it.tone === "strong" ? STRONG_BLUE_TEXT : INK;
-          const vSize = it.tone === "strong" ? 8.5 : 7.4;
+          const vSize = it.tone === "strong" ? 9.3 : 8.3;
 
           if (hasTwo && it.col2) {
             drawCellText(it.label, x + 7, c1L - 3, y, h, lSize, lColor, lBold, "left");
             drawCellText(it.col1, c1L, c2L - 4, y, h, vSize, vColor, true, "right");
             drawCellText(it.col2, c2L, x + width - 6, y, h, vSize, vColor, true, "right");
           } else if (hasTwo) {
-            const splitX = x + width - 115;
+            const splitX = x + width - 118;
             drawCellText(it.label, x + 7, splitX - 3, y, h, lSize, lColor, lBold, "left");
             drawCellText(it.col1, splitX, x + width - 6, y, h, vSize, vColor, true, "right");
           } else {
@@ -5390,33 +5415,37 @@
       let y = TOP;
       // 1. Title + Rule
       if (!dryRun) {
-        ctx.font = fontStr(15, true);
+        ctx.font = fontStr(16.5, true);
         ctx.fillStyle = DARK_NAVY;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillText(report.title || "DRAFT SURVEY REPORT", PAGE_W / 2, y);
       }
-      y += 22;
+      y += 21;
       if (!dryRun) drawLine(LEFT, y, RIGHT, y, HEADER_RULE, 1.4);
-      y += 10;
+      y += 7;
 
-      // 2. Dark Navy Banner
-      const bannerH = 34;
+      // 2. Dark Navy Banner (proportional column widths so Date/Port never clip)
+      const bannerH = 35;
       const banner = report.banner || [];
       if (!dryRun && banner.length) {
         drawBox(LEFT, y, CONTENT_W, bannerH, 5, DARK_NAVY, null, 0);
-        const colW = CONTENT_W / banner.length;
+        const weights = banner.length === 6 ? [1.12, 0.78, 0.72, 1.24, 1.32, 0.82] : banner.map(() => 1);
+        const sumW = weights.reduce((a, b) => a + b, 0);
+        let bx = LEFT;
         banner.forEach((b, idx) => {
-          const cx1 = LEFT + idx * colW + 3;
-          const cx2 = LEFT + (idx + 1) * colW - 3;
-          drawCellText(b.label || "", cx1, cx2, y + 4, 11, 6.1, BANNER_LBL, true, "center");
-          drawCellText((b.value || "-").trim() || "-", cx1, cx2, y + 15, 14, 7.6, "#FFFFFF", true, "center");
+          const cw = (CONTENT_W * weights[idx]) / sumW;
+          const cx1 = bx + 3;
+          const cx2 = bx + cw - 3;
+          drawCellText(b.label || "", cx1, cx2, y + 4, 11, 6.8, BANNER_LBL, true, "center");
+          drawCellText((b.value || "-").trim() || "-", cx1, cx2, y + 15, 15, 8.5, "#FFFFFF", true, "center");
+          bx += cw;
         });
       }
-      y += bannerH + 8;
+      y += bannerH + 6;
 
       // 3. Info Strip
-      const infoH = 29;
+      const infoH = 30;
       const infoStrip = report.infoStrip || [];
       if (!dryRun && infoStrip.length) {
         const gap = 6;
@@ -5424,45 +5453,45 @@
         infoStrip.forEach((it, idx) => {
           const x1 = LEFT + idx * (boxW + gap);
           drawBox(x1, y, boxW, infoH, 4, "#FFFFFF", BORDER, 0.7);
-          drawCellText(it.label || "", x1 + 6, x1 + boxW - 6, y + 3, 10, 6.5, MUTED, false, "left");
-          drawCellText((it.value || "-").trim() || "-", x1 + 6, x1 + boxW - 6, y + 13, 13, 7.9, INK, true, "left");
+          drawCellText(it.label || "", x1 + 6, x1 + boxW - 6, y + 3, 11, 7.2, MUTED, false, "left");
+          drawCellText((it.value || "-").trim() || "-", x1 + 6, x1 + boxW - 6, y + 14, 13, 8.8, INK, true, "left");
         });
       }
-      y += infoH + 9;
+      y += infoH + 7;
 
       // 4. Observed Drafts
-      y = drawObserved(y, dryRun) + 9;
+      y = drawObserved(y, dryRun) + 7;
 
       // 5. Two-Column Body
-      const colGap = 10;
+      const colGap = 9;
       const colW = (CONTENT_W - colGap) / 2;
       const leftEnd = drawLedgerCard(LEFT, y, colW, "CALCULATION", report.calcRows, !!report.isCompare, dryRun);
       let rightY = drawLedgerCard(LEFT + colW + colGap, y, colW, "DEADWEIGHT & DEDUCTIBLES", report.deductRows, !!report.isCompare, dryRun);
-      rightY += 8;
+      rightY += 7;
       const rightEnd = drawLedgerCard(LEFT + colW + colGap, rightY, colW, "SURVEY REPORT RESULTS", report.resultRows, false, dryRun);
-      y = Math.max(leftEnd, rightEnd) + 10;
+      y = Math.max(leftEnd, rightEnd) + 8;
 
       // 6. Remarks
       const remarkText = (report.remark || "").trim() || "-";
-      const remLines = wrapLines(remarkText, CONTENT_W - 16, 7.7, false).slice(0, 6);
-      const remBoxH = Math.max(48, 22 + remLines.length * 10.5 + 6);
+      const remLines = wrapLines(remarkText, CONTENT_W - 16, 8.4, false).slice(0, 5);
+      const remBoxH = Math.max(44, 21 + remLines.length * 11 + 5);
       if (!dryRun) {
         drawBox(LEFT, y, CONTENT_W, remBoxH, 4, "#FFFFFF", BORDER, 0.75);
-        drawCellText("Remarks", LEFT + 8, RIGHT - 8, y + 4, 11, 7.0, MUTED, false, "left");
-        ctx.font = fontStr(7.7, false);
+        drawCellText("Remarks", LEFT + 8, RIGHT - 8, y + 4, 11, 7.6, MUTED, false, "left");
+        ctx.font = fontStr(8.4, false);
         ctx.fillStyle = INK;
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        remLines.forEach((ln, i) => ctx.fillText(ln, LEFT + 8, y + 17 + i * 10.5));
+        remLines.forEach((ln, i) => ctx.fillText(ln, LEFT + 8, y + 17 + i * 11));
       }
       y += remBoxH;
       return y - TOP;
     }
 
     const sigs = report.signatures || [];
-    const sigBoxH = sigs.length ? 70 : 0;
-    const footerH = 14;
-    const sigTopLimit = BOTTOM - footerH - sigBoxH - (sigBoxH ? 8 : 0);
+    const sigBoxH = sigs.length ? 66 : 0;
+    const footerH = 13;
+    const sigTopLimit = BOTTOM - footerH - sigBoxH - (sigBoxH ? 7 : 0);
     const availH = sigTopLimit - TOP;
     const measured = renderMain(true);
     const fitScale = (measured > availH && measured > 0) ? (availH / measured) : 1;
@@ -5484,17 +5513,17 @@
       sigs.forEach((s, idx) => {
         const x1 = LEFT + idx * (boxW + gap);
         drawBox(x1, topY, boxW, sigBoxH, 4, "#FFFFFF", BORDER, 0.75);
-        drawCellText(s.label || "Signature", x1 + 7, x1 + boxW - 7, topY + 5, 11, 7.3, MUTED, false, "left");
-        if (s.name) drawCellText(s.name, x1 + 7, x1 + boxW - 7, topY + 16, 11, 7.4, INK, true, "left");
-        const lineY = topY + sigBoxH - 21;
+        drawCellText(s.label || "Signature", x1 + 7, x1 + boxW - 7, topY + 5, 11, 8.0, MUTED, false, "left");
+        if (s.name) drawCellText(s.name, x1 + 7, x1 + boxW - 7, topY + 17, 12, 8.2, INK, true, "left");
+        const lineY = topY + sigBoxH - 20;
         drawLine(x1 + 7, lineY, x1 + boxW - 7, lineY, BORDER, 0.75);
-        drawCellText("Signature", x1 + 7, x1 + boxW / 2, lineY + 4, 11, 6.7, MUTED, false, "left");
-        if (s.date) drawCellText(s.date, x1 + boxW / 2, x1 + boxW - 7, lineY + 4, 11, 6.7, MUTED, false, "right");
+        drawCellText("Signature", x1 + 7, x1 + boxW / 2, lineY + 4, 11, 7.4, MUTED, false, "left");
+        if (s.date) drawCellText(s.date, x1 + boxW / 2, x1 + boxW - 7, lineY + 4, 11, 7.4, MUTED, false, "right");
       });
     }
 
     // 8. Page Footer
-    drawCellText(report.pageFooter || "Page 1 of 1", LEFT, RIGHT, BOTTOM - 11, 11, 7.0, MUTED, false, "right");
+    drawCellText(report.pageFooter || "Page 1 of 1", LEFT, RIGHT, BOTTOM - 11, 11, 7.6, MUTED, false, "right");
     return canvas;
   }
 
@@ -6845,13 +6874,17 @@
       const endColHdr = pairEndIdx === 1 ? "INTERM." : "FINAL";
       const rows = [
         ["Survey Date", val(s0, (s) => s.date || "—"), val(endStage, (s) => s.date || "—")],
-        ["Draft at FP (m)", val(s0, (s) => fmt(s.geom.fwd, 3)), val(endStage, (s) => fmt(s.geom.fwd, 3))],
-        ["Draft at MP (m)", val(s0, (s) => fmt(s.geom.mid, 3)), val(endStage, (s) => fmt(s.geom.mid, 3))],
-        ["Draft at AP (m)", val(s0, (s) => fmt(s.geom.aft, 3)), val(endStage, (s) => fmt(s.geom.aft, 3))],
-        ["Quarter Mean (m)", val(s0, (s) => fmt(s.geom.quarterMean, 3)), val(endStage, (s) => fmt(s.geom.quarterMean, 3))],
-        ["Actual Trim (m)", val(s0, (s) => fmtSigned(s.geom.trueTrim, 3)), val(endStage, (s) => fmtSigned(s.geom.trueTrim, 3))],
-        ["LCF ⊗ +Aft (m)", val(s0, (s) => fmtSigned(s.hydro.lcfSurvey, 2)), val(endStage, (s) => fmtSigned(s.hydro.lcfSurvey, 2))],
+        ["Draft at FP (m)", val(s0, (s) => fmt(s.geom.fwd, 4)), val(endStage, (s) => fmt(s.geom.fwd, 4))],
+        ["Draft at MP (m)", val(s0, (s) => fmt(s.geom.mid, 4)), val(endStage, (s) => fmt(s.geom.mid, 4))],
+        ["Draft at AP (m)", val(s0, (s) => fmt(s.geom.aft, 4)), val(endStage, (s) => fmt(s.geom.aft, 4))],
+        ["Quarter Mean (m)", val(s0, (s) => fmt(s.geom.quarterMean, 4)), val(endStage, (s) => fmt(s.geom.quarterMean, 4))],
+        ["Actual Trim (m)", val(s0, (s) => fmtSigned(s.geom.trueTrim, 4)), val(endStage, (s) => fmtSigned(s.geom.trueTrim, 4))],
         ["Mean Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 1)), val(endStage, (s) => fmtComma(s.hydro.disp, 1))],
+        ["LCF ⊗ +Aft (m)", val(s0, (s) => fmtSigned(s.hydro.lcfSurvey, 2)), val(endStage, (s) => fmtSigned(s.hydro.lcfSurvey, 2))],
+        ["TPC (t/cm)", val(s0, (s) => fmt(s.hydro.tpc, 2)), val(endStage, (s) => fmt(s.hydro.tpc, 2))],
+        ["MTC +0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctP, 1)), val(endStage, (s) => fmtComma(s.hydro.mctP, 1))],
+        ["MTC -0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctM, 1)), val(endStage, (s) => fmtComma(s.hydro.mctM, 1))],
+        ["Diff of MTC (±0.5)", val(s0, (s) => fmt(s.hydro.dmz, 1)), val(endStage, (s) => fmt(s.hydro.dmz, 1))],
         ["1st Trim Corr (mt)", val(s0, (s) => fmtSigned(s.firstTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.firstTrimCorr, 1))],
         ["2nd Trim Corr (mt)", val(s0, (s) => fmtSigned(s.secondTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.secondTrimCorr, 1))],
         ["Trim-Corr Disp (mt)", val(s0, (s) => fmtComma(s.trimCorrDisp, 1)), val(endStage, (s) => fmtComma(s.trimCorrDisp, 1))],
@@ -6900,20 +6933,22 @@
         $("reportSummaryWrap").innerHTML = `<div class="pad-x"><div class="alert-err">${esc((s && s.error) || "Complete survey drafts first.")}</div></div>`;
       } else {
         const g = s.geom;
-        const hogLbl = Math.abs(g.hogSag) < 0.0005 ? "EVEN" : (g.hogSag > 0 ? "SAG" : "HOG");
+        const hogLbl = Math.abs(g.hogSag) < 0.00005 ? "EVEN" : (g.hogSag > 0 ? "SAG" : "HOG");
         const sRow = (l, v, cls = "") => `<div class="ledger-row ${cls}"><span class="ledger-lbl">${l}</span><span class="ledger-val">${v}</span></div>`;
         $("reportSummaryWrap").innerHTML = `
-          ${sRow("Draft at FP", `${fmt(g.fwd, 3)} m`)}
-          ${sRow("Draft at MP", `${fmt(g.mid, 3)} m`)}
-          ${sRow("Draft at AP", `${fmt(g.aft, 3)} m`)}
-          ${sRow(`Hull Deflection (${hogLbl})`, `${fmt(Math.abs(g.hogSag), 3)} m`)}
-          ${sRow("Mean of Means", `${fmt(g.meanOfMeans, 3)} m`)}
-          ${sRow("Quarter Mean (MMM)", `${fmt(g.quarterMean, 3)} m`)}
-          ${sRow("Actual Trim", `${fmtSigned(g.trueTrim, 3)} m`)}
-          ${sRow("LCF (⊗ +Aft / −Fwd)", `${fmtSigned(s.hydro.lcfSurvey, 2)} m`)}
+          ${sRow("Draft at FP", `${fmt(g.fwd, 4)} m`)}
+          ${sRow("Draft at MP", `${fmt(g.mid, 4)} m`)}
+          ${sRow("Draft at AP", `${fmt(g.aft, 4)} m`)}
+          ${sRow(`Hull Deflection (${hogLbl})`, `${fmt(Math.abs(g.hogSag), 4)} m`)}
+          ${sRow("Mean of Means", `${fmt(g.meanOfMeans, 4)} m`)}
+          ${sRow("Quarter Mean (MMM)", `${fmt(g.quarterMean, 4)} m`)}
+          ${sRow("Actual Trim", `${fmtSigned(g.trueTrim, 4)} m`)}
           ${sRow("Displacement at Mean Draft", `${fmtComma(s.hydro.disp, 1)} mt`)}
-          ${sRow("MTC at Mean Draft", `${fmtComma(s.hydro.mtcMean, 1)} t-m/cm`)}
-          ${sRow("Difference of MTC", `${fmt(s.hydro.dmz, 1)} t-m/cm`)}
+          ${sRow("LCF (⊗ +Aft / −Fwd)", `${fmtSigned(s.hydro.lcfSurvey, 2)} m`)}
+          ${sRow("TPC", `${fmt(s.hydro.tpc, 2)} t/cm`)}
+          ${sRow("MTC +0.5m", `${fmtComma(s.hydro.mctP, 1)} t·m/cm`)}
+          ${sRow("MTC -0.5m", `${fmtComma(s.hydro.mctM, 1)} t·m/cm`)}
+          ${sRow("Difference of MTC", `${fmt(s.hydro.dmz, 1)} t·m/cm`)}
           ${sRow("1st Trim Correction", `${fmtSigned(s.firstTrimCorr, 1)} mt`)}
           ${sRow("2nd Trim Correction", `${fmtSigned(s.secondTrimCorr, 1)} mt`)}
           ${sRow("Displacement Corrected for Trim", `${fmtComma(s.trimCorrDisp, 1)} mt`)}
@@ -6936,7 +6971,7 @@
           <span style="font-size:12px;font-weight:800;color:var(--amber-val)">${Number.isFinite(remainingCargo) ? fmtComma(remainingCargo, 1) + " mt rem." : "—"}</span>
         </div>
         <p class="helper-note" style="margin-bottom:10px">
-          ${esc(sourceLabel || "Complete survey")} • ${stageNames[srcStage]} drafts (${srcSurvey && srcSurvey.valid ? `A ${fmt(srcSurvey.geom.aft, 2)} / M ${fmt(srcSurvey.geom.mid, 2)} / F ${fmt(srcSurvey.geom.fwd, 2)} m` : "—"})
+          ${esc(sourceLabel || "Complete survey")} • ${stageNames[srcStage]} drafts (${srcSurvey && srcSurvey.valid ? `A ${fmt(srcSurvey.geom.aft, 4)} / M ${fmt(srcSurvey.geom.mid, 4)} / F ${fmt(srcSurvey.geom.fwd, 4)} m` : "—"})
         </p>
         <button type="button" class="pill-btn-navy" id="btnSendAllToTrim">Send Drafts &amp; Remaining Cargo to Trimming →</button>
       </div>
@@ -7014,29 +7049,37 @@
       { label: "LBP", value: lbpStr }
     ];
 
-    // Observed Draft Readings table
-    const obsFmt = (v) => { const n = num(v); return Number.isFinite(n) ? n.toFixed(3) : "-"; };
+    // Observed Draft Readings table (Correction = perpendicular draft − observed mean draft)
+    const obsFmt = (v) => { const n = num(v); return Number.isFinite(n) ? n.toFixed(4) : "-"; };
     const obsMean = (p, s) => {
       const a = num(p), b = num(s);
-      return (Number.isFinite(a) && Number.isFinite(b)) ? ((a + b) / 2.0).toFixed(3) : "-";
+      return (Number.isFinite(a) && Number.isFinite(b)) ? ((a + b) / 2.0).toFixed(4) : "-";
+    };
+    const obsCorr = (st, key) => {
+      const v = st && st.geom ? st.geom[key] : NaN;
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 0.00005) return "0.0000";
+      return (v > 0 ? "+" : "") + v.toFixed(4);
     };
     const svA = isCompare ? state.surveys[0] : state.surveys[stageIdx];
     const svB = state.surveys[pairEndIdx];
+    const stA = isCompare ? s0 : (calc.stages[stageIdx] || s0);
+    const stB = sEnd;
     const observedRows = [
       {
         station: "FWD",
-        initPort: obsFmt(svA.fp), initStbd: obsFmt(svA.fs), initMean: obsMean(svA.fp, svA.fs),
-        endPort: obsFmt(svB.fp), endStbd: obsFmt(svB.fs), endMean: obsMean(svB.fp, svB.fs)
+        initPort: obsFmt(svA.fp), initStbd: obsFmt(svA.fs), initMean: obsMean(svA.fp, svA.fs), initCorr: obsCorr(stA, "fwdCorr"),
+        endPort: obsFmt(svB.fp), endStbd: obsFmt(svB.fs), endMean: obsMean(svB.fp, svB.fs), endCorr: obsCorr(stB, "fwdCorr")
       },
       {
         station: "MID",
-        initPort: obsFmt(svA.mp), initStbd: obsFmt(svA.ms), initMean: obsMean(svA.mp, svA.ms),
-        endPort: obsFmt(svB.mp), endStbd: obsFmt(svB.ms), endMean: obsMean(svB.mp, svB.ms)
+        initPort: obsFmt(svA.mp), initStbd: obsFmt(svA.ms), initMean: obsMean(svA.mp, svA.ms), initCorr: obsCorr(stA, "midCorr"),
+        endPort: obsFmt(svB.mp), endStbd: obsFmt(svB.ms), endMean: obsMean(svB.mp, svB.ms), endCorr: obsCorr(stB, "midCorr")
       },
       {
         station: "AFT",
-        initPort: obsFmt(svA.ap), initStbd: obsFmt(svA.as), initMean: obsMean(svA.ap, svA.as),
-        endPort: obsFmt(svB.ap), endStbd: obsFmt(svB.as), endMean: obsMean(svB.ap, svB.as)
+        initPort: obsFmt(svA.ap), initStbd: obsFmt(svA.as), initMean: obsMean(svA.ap, svA.as), initCorr: obsCorr(stA, "aftCorr"),
+        endPort: obsFmt(svB.ap), endStbd: obsFmt(svB.as), endMean: obsMean(svB.ap, svB.as), endCorr: obsCorr(stB, "aftCorr")
       }
     ];
     const observedNote = isCompare
@@ -7046,8 +7089,8 @@
     const fmtDeflShort = (st) => {
       if (!st || !st.valid) return "-";
       const hs = st.geom.hogSag;
-      const tag = Math.abs(hs) < 0.0005 ? "EVEN" : (hs > 0 ? "SAG" : "HOG");
-      return `${fmt(Math.abs(hs), 3)} (${tag})`;
+      const tag = Math.abs(hs) < 0.00005 ? "EVEN" : (hs > 0 ? "SAG" : "HOG");
+      return `${fmt(Math.abs(hs), 4)} (${tag})`;
     };
 
     const lsNum = num(state.v_lightship);
@@ -7066,16 +7109,19 @@
       const cRow = (label, fn, tone = "none") => calcRows.push({ type: "row", label, col1: v0(fn), col2: v1(fn), tone });
 
       cBand("DRAFTS AT PERPENDICULARS");
-      cRow("Draft at FP (m)", (s) => fmt(s.geom.fwd, 3));
-      cRow("Draft at MP (m)", (s) => fmt(s.geom.mid, 3));
-      cRow("Draft at AP (m)", (s) => fmt(s.geom.aft, 3));
+      cRow("Draft at FP (m)", (s) => fmt(s.geom.fwd, 4));
+      cRow("Draft at MP (m)", (s) => fmt(s.geom.mid, 4));
+      cRow("Draft at AP (m)", (s) => fmt(s.geom.aft, 4));
       cRow("Hull Deflection", (s) => fmtDeflShort(s));
       cBand("TRIM CORRECTIONS");
       cRow("Mean of Means (m)", (s) => fmt(s.geom.meanOfMeans, 4));
       cRow("Quarter Mean (m)", (s) => fmt(s.geom.quarterMean, 4));
-      cRow("Actual Trim (m)", (s) => fmtSigned(s.geom.trueTrim, 3));
+      cRow("Actual Trim (m)", (s) => fmtSigned(s.geom.trueTrim, 4));
       cRow("Displacement (mt)", (s) => fmtComma(s.hydro.disp, 1));
-      cRow("MTC at Mean Draft", (s) => fmtComma(s.hydro.mtcMean, 1));
+      cRow("LCF (+Aft, m)", (s) => fmtSigned(s.hydro.lcfSurvey, 2));
+      cRow("TPC (t/cm)", (s) => fmt(s.hydro.tpc, 2));
+      cRow("MTC +0.5m (t·m/cm)", (s) => fmtComma(s.hydro.mctP, 1));
+      cRow("MTC -0.5m (t·m/cm)", (s) => fmtComma(s.hydro.mctM, 1));
       cRow("Diff of MTC (±0.5)", (s) => fmt(s.hydro.dmz, 1));
       cRow("1st Trim Corr (mt)", (s) => fmtSigned(s.firstTrimCorr, 1));
       cRow("2nd Trim Corr (mt)", (s) => fmtSigned(s.secondTrimCorr, 1));
@@ -7124,21 +7170,24 @@
     } else {
       const st = calc.stages[stageIdx] || s0;
       const vs = (fn) => (st && st.valid ? fn(st) : "-");
-      const hogTag = (st && st.valid) ? (Math.abs(st.geom.hogSag) < 0.0005 ? "EVEN" : (st.geom.hogSag > 0 ? "SAG" : "HOG")) : "-";
+      const hogTag = (st && st.valid) ? (Math.abs(st.geom.hogSag) < 0.00005 ? "EVEN" : (st.geom.hogSag > 0 ? "SAG" : "HOG")) : "-";
       const cBand = (label) => calcRows.push({ type: "band", label, col1: "", col2: "", tone: "none" });
       const cRow = (label, val, tone = "none") => calcRows.push({ type: "row", label, col1: val, col2: "", tone });
 
       cBand("DRAFTS AT PERPENDICULARS");
-      cRow("Draft at FP", vs((s) => `${fmt(s.geom.fwd, 3)} m`));
-      cRow("Draft at MP", vs((s) => `${fmt(s.geom.mid, 3)} m`));
-      cRow("Draft at AP", vs((s) => `${fmt(s.geom.aft, 3)} m`));
-      cRow(`Hull Deflection (${hogTag})`, vs((s) => `${fmt(Math.abs(s.geom.hogSag), 3)} m`));
+      cRow("Draft at FP", vs((s) => `${fmt(s.geom.fwd, 4)} m`));
+      cRow("Draft at MP", vs((s) => `${fmt(s.geom.mid, 4)} m`));
+      cRow("Draft at AP", vs((s) => `${fmt(s.geom.aft, 4)} m`));
+      cRow(`Hull Deflection (${hogTag})`, vs((s) => `${fmt(Math.abs(s.geom.hogSag), 4)} m`));
       cBand("TRIM CORRECTIONS");
       cRow("Mean of Means", vs((s) => `${fmt(s.geom.meanOfMeans, 4)} m`));
       cRow("Quarter Mean (MMM)", vs((s) => `${fmt(s.geom.quarterMean, 4)} m`));
-      cRow("Actual Trim", vs((s) => `${fmtSigned(s.geom.trueTrim, 3)} m`));
+      cRow("Actual Trim", vs((s) => `${fmtSigned(s.geom.trueTrim, 4)} m`));
       cRow("Displacement", vs((s) => `${fmtComma(s.hydro.disp, 1)} mt`));
-      cRow("MTC at Mean Draft", vs((s) => `${fmtComma(s.hydro.mtcMean, 1)} t·m/cm`));
+      cRow("LCF (+Aft)", vs((s) => `${fmtSigned(s.hydro.lcfSurvey, 2)} m`));
+      cRow("TPC", vs((s) => `${fmt(s.hydro.tpc, 2)} t/cm`));
+      cRow("MTC +0.5m", vs((s) => `${fmtComma(s.hydro.mctP, 1)} t·m/cm`));
+      cRow("MTC -0.5m", vs((s) => `${fmtComma(s.hydro.mctM, 1)} t·m/cm`));
       cRow("Diff of MTC (±0.5)", vs((s) => `${fmt(s.hydro.dmz, 1)} t·m/cm`));
       cRow("1st Trim Correction", vs((s) => `${fmtSigned(s.firstTrimCorr, 1)} mt`));
       cRow("2nd Trim Correction", vs((s) => `${fmtSigned(s.secondTrimCorr, 1)} mt`));
@@ -7194,26 +7243,30 @@
     const obsTableHtml = isCompare
       ? `<table class="p-obs-table">
           <thead>
+            <tr class="p-obs-grp">
+              <th rowspan="2">Station</th>
+              <th colspan="4" class="p-grp-split">INITIAL</th>
+              <th colspan="4" class="p-grp-split">${esc(endShortLabel.toUpperCase())}</th>
+            </tr>
             <tr>
-              <th>Station</th>
-              <th>Init Port</th><th>Init Stbd</th><th>Init Mean</th>
-              <th class="p-grp-split">${esc(endShortLabel)} Port</th><th>${esc(endShortLabel)} Stbd</th><th>${esc(endShortLabel)} Mean</th>
+              <th class="p-grp-split">Port</th><th>Stbd</th><th>Mean</th><th class="p-cor">Correction</th>
+              <th class="p-grp-split">Port</th><th>Stbd</th><th>Mean</th><th class="p-cor">Correction</th>
             </tr>
           </thead>
           <tbody>
             ${observedRows.map((r) => `<tr>
               <td class="p-st">${esc(r.station)}</td>
-              <td>${esc(r.initPort)}</td><td>${esc(r.initStbd)}</td><td><strong>${esc(r.initMean)}</strong></td>
-              <td class="p-grp-split">${esc(r.endPort)}</td><td>${esc(r.endStbd)}</td><td><strong>${esc(r.endMean)}</strong></td>
+              <td class="p-grp-split">${esc(r.initPort)}</td><td>${esc(r.initStbd)}</td><td><strong>${esc(r.initMean)}</strong></td><td class="p-cor">${esc(r.initCorr)}</td>
+              <td class="p-grp-split">${esc(r.endPort)}</td><td>${esc(r.endStbd)}</td><td><strong>${esc(r.endMean)}</strong></td><td class="p-cor">${esc(r.endCorr)}</td>
             </tr>`).join("")}
           </tbody>
         </table>`
       : `<table class="p-obs-table">
-          <thead><tr><th>Station</th><th>Port</th><th>Starboard</th><th>Mean</th></tr></thead>
+          <thead><tr><th>Station</th><th>Port</th><th>Starboard</th><th>Mean</th><th class="p-cor">Correction</th></tr></thead>
           <tbody>
             ${observedRows.map((r) => `<tr>
               <td class="p-st">${esc(r.station)}</td>
-              <td>${esc(r.initPort)}</td><td>${esc(r.initStbd)}</td><td><strong>${esc(r.initMean)}</strong></td>
+              <td>${esc(r.initPort)}</td><td>${esc(r.initStbd)}</td><td><strong>${esc(r.initMean)}</strong></td><td class="p-cor">${esc(r.initCorr)}</td>
             </tr>`).join("")}
           </tbody>
         </table>`;
@@ -7289,8 +7342,8 @@
       "",
       "=== OBSERVED DRAFT READINGS ===",
       ...(isCompare
-        ? observedRows.map((r) => `${r.station}: Init P ${r.initPort} / S ${r.initStbd} / M ${r.initMean} | ${endShortLabel} P ${r.endPort} / S ${r.endStbd} / M ${r.endMean}`)
-        : observedRows.map((r) => `${r.station}: Port ${r.initPort} | Stbd ${r.initStbd} | Mean ${r.initMean}`)),
+        ? observedRows.map((r) => `${r.station}: Init P ${r.initPort} / S ${r.initStbd} / M ${r.initMean} / Correction ${r.initCorr} | ${endShortLabel} P ${r.endPort} / S ${r.endStbd} / M ${r.endMean} / Correction ${r.endCorr}`)
+        : observedRows.map((r) => `${r.station}: Port ${r.initPort} | Stbd ${r.initStbd} | Mean ${r.initMean} | Correction ${r.initCorr}`)),
       "",
       "=== CALCULATION ===",
       ...calcRows.map((r) => r.type === "band" ? `[${r.label}]` : (isCompare ? `${r.label} | ${r.col1} | ${r.col2}` : `${r.label}: ${r.col1}`)),

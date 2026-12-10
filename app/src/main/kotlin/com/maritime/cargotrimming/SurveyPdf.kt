@@ -28,9 +28,11 @@ internal object SurveyPdf {
         val initPort: String,
         val initStbd: String,
         val initMean: String,
+        val initCorr: String,
         val endPort: String,
         val endStbd: String,
-        val endMean: String
+        val endMean: String,
+        val endCorr: String
     )
     data class LedgerItem(
         val type: String, // "band" | "row"
@@ -58,10 +60,10 @@ internal object SurveyPdf {
 
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842
-    private const val LEFT = 24
+    private const val LEFT = 20
     private const val RIGHT = PAGE_WIDTH - LEFT
-    private const val TOP = 22
-    private const val BOTTOM = PAGE_HEIGHT - 24
+    private const val TOP = 16
+    private const val BOTTOM = PAGE_HEIGHT - 18
     private const val CONTENT_WIDTH = RIGHT - LEFT
 
     // Crisp Maritime Steel-Navy Palette (matches reference image)
@@ -116,9 +118,11 @@ internal object SurveyPdf {
                         initPort = it.optString("initPort", "-"),
                         initStbd = it.optString("initStbd", "-"),
                         initMean = it.optString("initMean", "-"),
+                        initCorr = it.optString("initCorr", "-"),
                         endPort = it.optString("endPort", "-"),
                         endStbd = it.optString("endStbd", "-"),
-                        endMean = it.optString("endMean", "-")
+                        endMean = it.optString("endMean", "-"),
+                        endCorr = it.optString("endCorr", "-")
                     )
                 )
             }
@@ -194,33 +198,39 @@ internal object SurveyPdf {
         private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
-        private val mainTitlePaint = textPaint(15f, DARK_NAVY, true).apply { letterSpacing = 0.12f }
-        private val bannerLblPaint = textPaint(6.2f, BANNER_LBL, true)
-        private val bannerValPaint = textPaint(7.8f, Color.WHITE, true)
-        private val infoLblPaint = textPaint(6.6f, MUTED, false)
-        private val infoValPaint = textPaint(8.0f, INK, true)
-        private val secBarPaint = textPaint(7.6f, Color.WHITE, true).apply { letterSpacing = 0.04f }
-        private val thPaint = textPaint(7.2f, INK, true)
-        private val thSmallPaint = textPaint(6.8f, SUB_BAND_TEXT, true)
-        private val subBandPaint = textPaint(6.5f, SUB_BAND_TEXT, true)
-        private val cellLblPaint = textPaint(7.5f, MUTED, false)
-        private val cellValPaint = textPaint(7.5f, INK, true)
-        private val cellSubtleLblPaint = textPaint(7.5f, INK, true)
-        private val cellSubtleValPaint = textPaint(7.6f, INK, true)
-        private val cellStrongLblPaint = textPaint(8.0f, STRONG_BLUE_TEXT, true)
-        private val cellStrongValPaint = textPaint(8.6f, STRONG_BLUE_TEXT, true)
-        private val notePaint = textPaint(6.8f, MUTED, false)
-        private val remarkLblPaint = textPaint(7.0f, MUTED, false)
-        private val remarkValPaint = textPaint(7.8f, INK, false)
-        private val sigLblPaint = textPaint(7.4f, MUTED, false)
-        private val sigNamePaint = textPaint(7.4f, INK, true)
-        private val sigFootPaint = textPaint(6.8f, MUTED, false)
-        private val pageFootPaint = textPaint(7.0f, MUTED, false)
+        private val mainTitlePaint = textPaint(16.5f, DARK_NAVY, true).apply { letterSpacing = 0.12f }
+        private val bannerLblPaint = textPaint(6.8f, BANNER_LBL, true)
+        private val bannerValPaint = textPaint(8.5f, Color.WHITE, true)
+        private val infoLblPaint = textPaint(7.2f, MUTED, false)
+        private val infoValPaint = textPaint(8.8f, INK, true)
+        private val secBarPaint = textPaint(8.5f, Color.WHITE, true).apply { letterSpacing = 0.04f }
+        private val thPaint = textPaint(8.3f, INK, true)
+        private val thCorSinglePaint = textPaint(8.3f, STRONG_BLUE_TEXT, true)
+        private val thSmallPaint = textPaint(7.5f, SUB_BAND_TEXT, true)
+        private val thCorPaint = textPaint(7.5f, STRONG_BLUE_TEXT, true)
+        private val subBandPaint = textPaint(7.3f, SUB_BAND_TEXT, true)
+        private val cellLblPaint = textPaint(8.3f, MUTED, false)
+        private val cellValPaint = textPaint(8.3f, INK, true)
+        private val cellCorValPaint = textPaint(8.6f, STRONG_BLUE_TEXT, true)
+        private val cellObsSinglePaint = textPaint(8.6f, INK, true)
+        private val cellObsValPaint = textPaint(8.2f, INK, true)
+        private val cellObsCorPaint = textPaint(8.3f, STRONG_BLUE_TEXT, true)
+        private val cellSubtleLblPaint = textPaint(8.3f, INK, true)
+        private val cellSubtleValPaint = textPaint(8.4f, INK, true)
+        private val cellStrongLblPaint = textPaint(8.8f, STRONG_BLUE_TEXT, true)
+        private val cellStrongValPaint = textPaint(9.3f, STRONG_BLUE_TEXT, true)
+        private val notePaint = textPaint(7.4f, MUTED, false)
+        private val remarkLblPaint = textPaint(7.6f, MUTED, false)
+        private val remarkValPaint = textPaint(8.4f, INK, false)
+        private val sigLblPaint = textPaint(8.0f, MUTED, false)
+        private val sigNamePaint = textPaint(8.2f, INK, true)
+        private val sigFootPaint = textPaint(7.4f, MUTED, false)
+        private val pageFootPaint = textPaint(7.6f, MUTED, false)
 
         fun render() {
-            val sigBoxH = if (report.signatures.isNotEmpty()) 72 else 0
-            val footerH = 14
-            val sigTopLimit = BOTTOM - footerH - sigBoxH - (if (sigBoxH > 0) 8 else 0)
+            val sigBoxH = if (report.signatures.isNotEmpty()) 66 else 0
+            val footerH = 13
+            val sigTopLimit = BOTTOM - footerH - sigBoxH - (if (sigBoxH > 0) 7 else 0)
             val availableMainH = sigTopLimit - TOP
 
             // Measure main content height before drawing so we can gently scale if needed
@@ -253,35 +263,39 @@ internal object SurveyPdf {
             // 1. Centered Main Title + Dark Horizontal Rule
             val titleLayout = layout(report.title, mainTitlePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER)
             if (!dryRun) drawLayout(titleLayout, LEFT, y)
-            y += titleLayout.height + 10
+            y += titleLayout.height + 6
             if (!dryRun) {
                 strokePaint.color = HEADER_RULE
                 strokePaint.strokeWidth = 1.4f
                 canvas.drawLine(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), y.toFloat(), strokePaint)
             }
-            y += 10
+            y += 7
 
-            // 2. Dark Navy Banner Bar (6 fields)
-            val bannerH = 34
+            // 2. Dark Navy Banner Bar (6 fields with proportional widths so Date/Port never clip)
+            val bannerH = 35
             if (!dryRun && report.banner.isNotEmpty()) {
                 fillPaint.color = DARK_NAVY
                 canvas.drawRoundRect(RectF(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + bannerH).toFloat()), 5f, 5f, fillPaint)
                 val n = report.banner.size
-                val colW = CONTENT_WIDTH.toFloat() / n
+                val weights = if (n == 6) floatArrayOf(1.12f, 0.78f, 0.72f, 1.24f, 1.32f, 0.82f) else FloatArray(n) { 1f }
+                val sumW = weights.sum()
+                var bx = LEFT.toFloat()
                 report.banner.forEachIndexed { idx, item ->
-                    val cx = (LEFT + idx * colW).toInt()
+                    val colW = (CONTENT_WIDTH * weights[idx]) / sumW
+                    val cx = bx.toInt()
                     val cw = colW.toInt() - 6
                     val ll = layout(item.label, bannerLblPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER)
                     val vl = layout(item.value.ifBlank { "-" }, bannerValPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER)
                     val innerTop = y + (bannerH - (ll.height + vl.height + 2)) / 2
                     drawLayout(ll, cx + 3, innerTop)
                     drawLayout(vl, cx + 3, innerTop + ll.height + 2)
+                    bx += colW
                 }
             }
-            y += bannerH + 8
+            y += bannerH + 6
 
             // 3. Info Strip (3-4 rounded bordered white cards)
-            val infoH = 29
+            val infoH = 30
             if (!dryRun && report.infoStrip.isNotEmpty()) {
                 val n = report.infoStrip.size
                 val gap = 6
@@ -296,14 +310,14 @@ internal object SurveyPdf {
                     drawLayout(vl, (x1 + 6).toInt(), y + 5 + ll.height)
                 }
             }
-            y += infoH + 9
+            y += infoH + 7
 
             // 4. OBSERVED DRAFT READINGS (Full Width Table)
             y = drawObservedSection(y, dryRun)
-            y += 9
+            y += 7
 
             // 5. Two-Column Side-by-Side Body (CALCULATION | DEADWEIGHT & DEDUCTIBLES + SURVEY REPORT RESULTS)
-            val colGap = 10
+            val colGap = 9
             val colW = (CONTENT_WIDTH - colGap) / 2
             val leftEndY = drawLedgerCard(
                 x = LEFT,
@@ -324,7 +338,7 @@ internal object SurveyPdf {
                 showSubHeader = report.isCompare,
                 dryRun = dryRun
             )
-            rightY += 8
+            rightY += 7
             val rightEndY = drawLedgerCard(
                 x = LEFT + colW + colGap,
                 startY = rightY,
@@ -335,13 +349,13 @@ internal object SurveyPdf {
                 dryRun = dryRun
             )
 
-            y = max(leftEndY, rightEndY) + 10
+            y = max(leftEndY, rightEndY) + 8
 
             // 6. Remarks Box
             val remarkText = report.remark.trim().ifBlank { "-" }
             val remLbl = layout("Remarks", remarkLblPaint, CONTENT_WIDTH - 16, Layout.Alignment.ALIGN_NORMAL)
             val remVal = layout(remarkText, remarkValPaint, CONTENT_WIDTH - 16, Layout.Alignment.ALIGN_NORMAL)
-            val remBoxH = max(50, remLbl.height + remVal.height + 16)
+            val remBoxH = max(44, remLbl.height + remVal.height + 14)
             if (!dryRun) {
                 drawBox(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + remBoxH).toFloat(), 4f, Color.WHITE, BORDER, 0.75f)
                 drawLayout(remLbl, LEFT + 8, y + 6)
@@ -355,11 +369,12 @@ internal object SurveyPdf {
         private fun drawObservedSection(startY: Int, dryRun: Boolean): Int {
             var y = startY
             val barH = 19
-            val thH = 17
-            val rowH = 16
+            val grpH = if (report.isCompare) 14 else 0
+            val thH = if (report.isCompare) 16 else 18
+            val rowH = 18
             val noteH = if (report.observedNote.isNotBlank()) 15 else 0
 
-            val totalH = barH + thH + report.observedRows.size * rowH + noteH
+            val totalH = barH + grpH + thH + report.observedRows.size * rowH + noteH
             if (dryRun) return startY + totalH
 
             // Blue header bar
@@ -369,21 +384,22 @@ internal object SurveyPdf {
             drawLayout(barTitle, LEFT + 8, y + (barH - barTitle.height) / 2)
             y += barH
 
-            // Table Column Header
-            fillPaint.color = TH_BG
-            canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + thH).toFloat(), fillPaint)
-
             val endShort = report.endColLabel
             if (!report.isCompare) {
+                fillPaint.color = TH_BG
+                canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + thH).toFloat(), fillPaint)
+
                 val c0 = LEFT
-                val c1 = LEFT + 145
-                val c2 = c1 + 134
-                val c3 = c2 + 134
-                val c4 = RIGHT
+                val c1 = LEFT + 107
+                val c2 = c1 + 112
+                val c3 = c2 + 112
+                val c4 = c3 + 112
+                val c5 = RIGHT
                 drawCellText("Station", thPaint, c0, c1, y, thH, Layout.Alignment.ALIGN_CENTER)
                 drawCellText("Port", thPaint, c1, c2, y, thH, Layout.Alignment.ALIGN_CENTER)
                 drawCellText("Starboard", thPaint, c2, c3, y, thH, Layout.Alignment.ALIGN_CENTER)
                 drawCellText("Mean", thPaint, c3, c4, y, thH, Layout.Alignment.ALIGN_CENTER)
+                drawCellText("Correction", thCorSinglePaint, c4, c5, y, thH, Layout.Alignment.ALIGN_CENTER)
                 y += thH
                 drawHLine(LEFT, RIGHT, y, BORDER, 0.7f)
 
@@ -393,9 +409,10 @@ internal object SurveyPdf {
                         canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + rowH).toFloat(), fillPaint)
                     }
                     drawCellText(r.station, cellLblPaint, c0 + 6, c1, y, rowH, Layout.Alignment.ALIGN_NORMAL)
-                    drawCellText(r.initPort, cellValPaint, c1, c2, y, rowH, Layout.Alignment.ALIGN_CENTER)
-                    drawCellText(r.initStbd, cellValPaint, c2, c3, y, rowH, Layout.Alignment.ALIGN_CENTER)
-                    drawCellText(r.initMean, cellValPaint, c3, c4, y, rowH, Layout.Alignment.ALIGN_CENTER)
+                    drawCellText(r.initPort, cellObsSinglePaint, c1, c2, y, rowH, Layout.Alignment.ALIGN_CENTER)
+                    drawCellText(r.initStbd, cellObsSinglePaint, c2, c3, y, rowH, Layout.Alignment.ALIGN_CENTER)
+                    drawCellText(r.initMean, cellObsSinglePaint, c3, c4, y, rowH, Layout.Alignment.ALIGN_CENTER)
+                    drawCellText(r.initCorr, cellCorValPaint, c4, c5, y, rowH, Layout.Alignment.ALIGN_CENTER)
                     y += rowH
                     drawHLine(LEFT, RIGHT, y, RULE, 0.5f)
                 }
@@ -404,23 +421,35 @@ internal object SurveyPdf {
                 drawVLine(c1, startY + barH, y, RULE, 0.5f)
                 drawVLine(c2, startY + barH, y, RULE, 0.5f)
                 drawVLine(c3, startY + barH, y, RULE, 0.5f)
+                drawVLine(c4, startY + barH, y, RULE, 0.5f)
             } else {
-                // Compare mode: Station | Init Port | Init Stbd | Init Mean | End Port | End Stbd | End Mean
-                val stW = 55
-                val numW = (CONTENT_WIDTH - stW) / 6
-                val xs = IntArray(8)
+                // Compare mode: 2-row grouped header — Station | INITIAL (Port, Stbd, Mean, Correction) | END (Port, Stbd, Mean, Correction)
+                val stW = 51
+                val numW = (CONTENT_WIDTH - stW) / 8
+                val xs = IntArray(10)
                 xs[0] = LEFT
                 xs[1] = LEFT + stW
-                for (i in 2..6) xs[i] = xs[i - 1] + numW
-                xs[7] = RIGHT
+                for (i in 2..8) xs[i] = xs[i - 1] + numW
+                xs[9] = RIGHT
 
-                val headers = arrayOf(
-                    "Station",
-                    "Init Port", "Init Stbd", "Init Mean",
-                    "$endShort Port", "$endShort Stbd", "$endShort Mean"
-                )
-                for (i in 0..6) {
-                    drawCellText(headers[i], if (i == 0) thPaint else thSmallPaint, xs[i], xs[i + 1], y, thH, Layout.Alignment.ALIGN_CENTER)
+                // Group header row + Station spanning both header rows
+                fillPaint.color = TH_BG
+                canvas.drawRect(xs[0].toFloat(), y.toFloat(), xs[1].toFloat(), (y + grpH + thH).toFloat(), fillPaint)
+                fillPaint.color = SUB_BAND_BG
+                canvas.drawRect(xs[1].toFloat(), y.toFloat(), RIGHT.toFloat(), (y + grpH).toFloat(), fillPaint)
+                drawCellText("Station", thPaint, xs[0], xs[1], y, grpH + thH, Layout.Alignment.ALIGN_CENTER)
+                drawCellText("INITIAL", subBandPaint, xs[1], xs[5], y, grpH, Layout.Alignment.ALIGN_CENTER)
+                drawCellText(endShort.uppercase(), subBandPaint, xs[5], xs[9], y, grpH, Layout.Alignment.ALIGN_CENTER)
+                y += grpH
+                drawHLine(xs[1], RIGHT, y, BORDER, 0.6f)
+
+                // Sub-column header row
+                fillPaint.color = TH_BG
+                canvas.drawRect(xs[1].toFloat(), y.toFloat(), RIGHT.toFloat(), (y + thH).toFloat(), fillPaint)
+                val subHeaders = arrayOf("Port", "Stbd", "Mean", "Correction", "Port", "Stbd", "Mean", "Correction")
+                for (i in 0..7) {
+                    val isCor = (i == 3 || i == 7)
+                    drawCellText(subHeaders[i], if (isCor) thCorPaint else thSmallPaint, xs[i + 1], xs[i + 2], y, thH, Layout.Alignment.ALIGN_CENTER)
                 }
                 y += thH
                 drawHLine(LEFT, RIGHT, y, BORDER, 0.7f)
@@ -430,19 +459,26 @@ internal object SurveyPdf {
                         fillPaint.color = ZEBRA_BG
                         canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + rowH).toFloat(), fillPaint)
                     }
-                    val vals = arrayOf(r.station, r.initPort, r.initStbd, r.initMean, r.endPort, r.endStbd, r.endMean)
+                    val vals = arrayOf(r.station, r.initPort, r.initStbd, r.initMean, r.initCorr, r.endPort, r.endStbd, r.endMean, r.endCorr)
                     drawCellText(vals[0], cellLblPaint, xs[0] + 6, xs[1], y, rowH, Layout.Alignment.ALIGN_NORMAL)
-                    for (i in 1..6) {
-                        val isMean = (i == 3 || i == 6)
-                        drawCellText(vals[i], if (isMean) cellSubtleValPaint else cellValPaint, xs[i], xs[i + 1], y, rowH, Layout.Alignment.ALIGN_CENTER)
+                    for (i in 1..8) {
+                        val isCor = (i == 4 || i == 8)
+                        val isMean = (i == 3 || i == 7)
+                        val p = when {
+                            isCor -> cellObsCorPaint
+                            isMean -> cellValPaint
+                            else -> cellObsValPaint
+                        }
+                        drawCellText(vals[i], p, xs[i], xs[i + 1], y, rowH, Layout.Alignment.ALIGN_CENTER)
                     }
                     y += rowH
                     drawHLine(LEFT, RIGHT, y, RULE, 0.5f)
                 }
 
-                for (i in 1..6) {
-                    val isGroupSplit = (i == 4)
-                    drawVLine(xs[i], startY + barH, y, if (isGroupSplit) BORDER else RULE, if (isGroupSplit) 0.9f else 0.5f)
+                drawVLine(xs[1], startY + barH, y, BORDER, 0.8f)
+                drawVLine(xs[5], startY + barH, y, BORDER, 0.9f)
+                for (i in intArrayOf(2, 3, 4, 6, 7, 8)) {
+                    drawVLine(xs[i], startY + barH + grpH, y, RULE, 0.5f)
                 }
             }
 
@@ -470,9 +506,9 @@ internal object SurveyPdf {
         ): Int {
             var y = startY
             val barH = 19
-            val subHdrH = if (showSubHeader) 15 else 0
-            val bandH = 14
-            val rowH = 16.5f
+            val subHdrH = if (showSubHeader) 16 else 0
+            val bandH = 15
+            val rowH = 17f
             val strongRowH = 21f
 
             // Measure height
@@ -494,7 +530,7 @@ internal object SurveyPdf {
             y += barH
 
             val hasTwoValCols = showSubHeader || items.any { it.col2.isNotEmpty() }
-            val valColW = if (hasTwoValCols) 68 else 96
+            val valColW = if (hasTwoValCols) 76 else 104
             val cVal2Left = x + width - valColW
             val cVal1Left = if (hasTwoValCols) cVal2Left - valColW else cVal2Left
 
@@ -542,7 +578,7 @@ internal object SurveyPdf {
                         drawCellText(item.col2, vp, cVal2Left, x + width - 6, y, h, Layout.Alignment.ALIGN_OPPOSITE)
                     } else if (hasTwoValCols && item.col2.isEmpty()) {
                         // Single spanning value aligned right (e.g. Cargo Loaded in results card)
-                        val splitX = x + width - 115
+                        val splitX = x + width - 118
                         drawCellText(item.label, lp, x + 7, splitX - 2, y, h, Layout.Alignment.ALIGN_NORMAL)
                         drawCellText(item.col1, vp, splitX, x + width - 6, y, h, Layout.Alignment.ALIGN_OPPOSITE)
                     } else {

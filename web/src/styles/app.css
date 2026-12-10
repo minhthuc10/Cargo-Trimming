@@ -59,6 +59,8 @@
     --nav-h: 64px;
 
     /* Real Liquid Glass control palette tokens */
+    --lg-hdr-bg: #eef3f8;
+    --lg-dock-surface: #f7fafd;
     --lg-track-bg: rgba(15, 42, 65, 0.075);
     --lg-track-border: rgba(15, 42, 65, 0.10);
     --lg-hl-bg: #ffffff;
@@ -112,6 +114,8 @@
     --shadow-float: 0 12px 30px -12px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28);
     --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.36);
 
+    --lg-hdr-bg: #0c141f;
+    --lg-dock-surface: #182332;
     --lg-track-bg: rgba(255, 255, 255, 0.085);
     --lg-track-border: rgba(190, 218, 244, 0.14);
     --lg-hl-bg: #27374b;
@@ -139,6 +143,8 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    transform: translateZ(0);
+    will-change: transform;
     background:
       radial-gradient(105% 70% at 8% -4%, rgba(144, 202, 242, 0.56) 0%, rgba(144, 202, 242, 0) 56%),
       radial-gradient(92% 66% at 94% 4%, rgba(244, 214, 152, 0.50) 0%, rgba(244, 214, 152, 0) 54%),
@@ -173,17 +179,21 @@
     padding-bottom: calc(38px + var(--safe-bottom));
   }
 
-  /* ==================== TOP APP HEADER (40px uniform glass control row) ==================== */
+  /* ==================== TOP APP HEADER (40px uniform glass control row, GPU-isolated) ==================== */
   .app-header {
-    background: rgba(237, 242, 247, 0.90);
+    background: var(--lg-hdr-bg);
     border-bottom: 1px solid transparent;
-    transition: border-color 0.16s ease, background-color 0.16s ease;
-  }
-  [data-theme='dark'] .app-header {
-    background: rgba(11, 18, 27, 0.90);
+    transform: translateZ(0);
+    will-change: transform;
+    isolation: isolate;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
   }
   .app-header.scrolled {
     border-bottom-color: var(--border);
+    box-shadow: 0 4px 16px -8px rgba(15, 42, 65, 0.16);
+  }
+  [data-theme='dark'] .app-header.scrolled {
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.52);
   }
   .header-inner {
     gap: 10px;
@@ -195,7 +205,7 @@
     gap: 8px;
   }
 
-  /* 40px md glass icon buttons in the top bar */
+  /* 40px md glass icon buttons in the top bar (swell=false prevents scroll-melting; smooth GPU press) */
   .hdr-icon-btn {
     width: 40px;
     height: 40px;
@@ -205,6 +215,12 @@
     color: var(--text);
     box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
     padding: 0;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hdr-icon-btn:active,
+  .sign-pill-btn:active,
+  #btnHeaderNewVessel:active {
+    transform: scale(0.92);
   }
   [data-theme='dark'] .hdr-icon-btn {
     border-color: rgba(255, 255, 255, 0.14);
@@ -303,19 +319,21 @@
     border-top: none;
     pointer-events: none;
     padding: 0 14px calc(12px + var(--safe-bottom));
+    transform: translateZ(0);
+    will-change: transform;
   }
   .bottom-nav-shell {
     pointer-events: auto;
     max-width: 720px;
     margin: 0 auto;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.84);
+    background-color: var(--lg-dock-surface);
     border: 1px solid rgba(15, 42, 65, 0.12);
     box-shadow: 0 14px 34px -10px rgba(14, 38, 60, 0.22), 0 2px 8px rgba(14, 38, 60, 0.08);
     overflow: visible;
   }
   [data-theme='dark'] .bottom-nav-shell {
-    background: rgba(24, 34, 48, 0.80);
+    background-color: var(--lg-dock-surface);
     border-color: rgba(255, 255, 255, 0.18);
     box-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
   }
@@ -420,12 +438,14 @@
     font-size: 11.5px;
     min-width: 0;
   }
-  .stage-bar .stage-btn.active {
+  .stage-bar .stage-btn.active,
+  #ld_portsList .pill-seg-btn.active {
     background-color: var(--lg-hl-bg) !important;
     color: var(--lg-hl-text);
     box-shadow: 0 1px 3px rgba(15, 42, 65, 0.14) !important;
   }
-  [data-theme='dark'] .stage-bar .stage-btn.active {
+  [data-theme='dark'] .stage-bar .stage-btn.active,
+  [data-theme='dark'] #ld_portsList .pill-seg-btn.active {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36) !important;
   }
   .pill-seg.quad .pill-seg-btn {
@@ -638,6 +658,10 @@
   }
 
   /* ==================== PLAIN HIGH-LEGIBILITY PANELS & INPUTS ==================== */
+  /* Layout containment on cards and panels for snappy mobile paint/scroll */
+  .tab-panel {
+    contain: style;
+  }
   .card,
   .vm-card,
   .ld-port-card,
@@ -654,6 +678,7 @@
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm);
     border-radius: 16px;
+    contain: layout style;
   }
   .perp-card,
   .draft-summary {
@@ -776,7 +801,7 @@
     border-color: rgba(255, 255, 255, 0.18);
   }
 
-  /* 2. Floating Total Deductibles sticky bar above Bottom Dock */
+  /* 2. Floating Total Deductibles sticky bar above Bottom Dock (tinted WebGL2 glass = zero scroll lag) */
   .deduct-sticky-total {
     left: 14px;
     right: 14px;
@@ -784,17 +809,19 @@
     background: transparent;
     border-top: none;
     pointer-events: none;
+    transform: translateZ(0);
+    will-change: transform;
   }
   .deduct-sticky-inner {
     pointer-events: auto;
     border-radius: 24px;
     padding: 12px 18px;
-    background: rgba(255, 255, 255, 0.86);
+    background-color: var(--lg-dock-surface);
     border: 1px solid rgba(15, 42, 65, 0.14);
     box-shadow: var(--shadow-float);
   }
   [data-theme='dark'] .deduct-sticky-inner {
-    background: rgba(24, 34, 48, 0.78);
+    background-color: var(--lg-dock-surface);
     border-color: rgba(255, 255, 255, 0.18);
   }
 

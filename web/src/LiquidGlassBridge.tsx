@@ -1,7 +1,7 @@
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-import { GlassLayer, GlassLens, GlassStyles, type GlassMaterial, type GlassOptics } from '@/components/liquid-glass'
+import { GlassLayer, GlassLens, GlassStyles, setGlassTempo, type GlassMaterial, type GlassOptics } from '@/components/liquid-glass'
 import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
@@ -72,7 +72,7 @@ function getHostId(el: Element): number {
   return id
 }
 
-// Optics presets using GlassLayer's documented props (identical constants to GlassCard & GlassDialog)
+// Optics presets using GlassLayer's documented props (mirror: 0 avoids costly drawAround passes on phones)
 const CARD_OPTICS: GlassOptics = {
   bendMode: 'radial',
   borderColor: '#000000',
@@ -90,28 +90,10 @@ const CARD_OPTICS: GlassOptics = {
   dispersion: 0,
   magnify: 0,
   light: 0,
+  mirror: 0,
   cursorLight: false,
   shadow: 0,
   dark: { tintColor: '#282828', tint: 0.62, borderColor: '#ffffff', borderAlpha: 0.45, outlineColor: '#000000', outlineAlpha: 0.17 },
-}
-
-const DOCK_OPTICS: GlassOptics = {
-  bendMode: 'radial',
-  borderColor: '#000000',
-  borderAlpha: 0.08,
-  borderWidth: 0.5,
-  frostMix: 0.88,
-  frostEdge: 1.15,
-  saturation: 1.5,
-  refraction: 1,
-  bendDepth: 0.7,
-  bendCurve: 12,
-  dispersion: 0,
-  magnify: 0,
-  light: 0,
-  cursorLight: false,
-  shadow: 0,
-  dark: { tintColor: '#1a2433', tint: 0.64, borderColor: '#ffffff', borderAlpha: 0.42 },
 }
 
 const DIALOG_OPTICS: GlassOptics = {
@@ -128,9 +110,21 @@ const DIALOG_OPTICS: GlassOptics = {
   dispersion: 0,
   magnify: 0,
   light: 0,
+  mirror: 0,
   cursorLight: false,
   shadow: 0,
   dark: { tintColor: '#000000', tint: 0.6, borderColor: '#ffffff', borderAlpha: 0.79 },
+}
+
+const HEADER_BTN_OPTICS: GlassOptics = {
+  cursorLight: false,
+  shadow: 0.65,
+}
+
+const DOCK_SURFACE_OPTICS: GlassOptics = {
+  light: 0.55,
+  cursorLight: false,
+  shadow: 0.85,
 }
 
 type LayerHostEntry = {
@@ -141,6 +135,7 @@ type LayerHostEntry = {
   pull: boolean
   blur?: number
   tint?: number
+  except?: string
   optics?: GlassOptics
 }
 
@@ -184,39 +179,96 @@ const LENS_SELECTOR = [
   '.mini-mode-toggle',
 ].join(', ')
 
-// Only the app's own native checkboxes (NEVER match hidden inputs inside @ui-sdk Switch/Checkbox!)
-const APP_CHECKBOX_SELECTOR = '#ld_cubicEnabled, #csvHasHeader, input.ld-chk'
+// Only top-level native checkboxes (table row checkboxes inside #ld_holdTableBody stay native for 60fps scroll)
+const APP_CHECKBOX_SELECTOR = '#ld_cubicEnabled, #csvHasHeader'
+
+// Dynamic calculation output containers that never contain new glass hosts -> skip in MutationObserver
+const IGNORED_MUTATION_SUBTREES = [
+  '#liquidGlassRoot',
+  '.lg-switch-mounted',
+  '.lg-checkbox-mount',
+  '#appHeader',
+  '#svLedgerTop',
+  '#svLedgerBottom',
+  '#svPerpCardWrap',
+  '#ld_robSummaryTable',
+  '#ld_robFlowsTable',
+  '#ld_constraintsList',
+  '#ld_holdTableBody',
+  '#ld_holdTableFoot',
+  '#genTrimTable',
+  '#lu_holdsTable',
+  '#hydroTableBody',
+  '#holdLcgBody',
+  '#printArea',
+  '#shipSvgTrim',
+  '#shipSvgVessel',
+  '#trimResultCard',
+  '#trimSeqCard',
+].join(', ')
 
 function isElementDisplayed(el: HTMLElement): boolean {
   if (!el.isConnected) return false
+  // Fast non-allocating visibility check (avoids getBoundingClientRect reflow loops)
+  if (el.offsetWidth === 0 && el.offsetHeight === 0) return false
   if (el.offsetParent === null) {
     const st = getComputedStyle(el)
-    if (st.display === 'none') return false
-    if (st.position !== 'fixed') return false
+    if (st.display === 'none' || st.position !== 'fixed') return false
   }
-  const rect = el.getBoundingClientRect()
-  return rect.width > 1 && rect.height > 1
+  return true
 }
 
-function classifyButton(el: HTMLElement): { material: GlassMaterial; pull: boolean; blur?: number; tint?: number } {
-  // Neutral header icon buttons sit on the top app bar -> tinted white/slate glass (crisp, zero text ghosting)
-  if (el.classList.contains('hdr-icon-btn') && !el.classList.contains('amber-check')) {
-    return { material: 'tinted', pull: true }
+function classifyButton(el: HTMLElement): {
+  material: GlassMaterial
+  swell: boolean
+  pull: boolean
+  optics?: GlassOptics
+} {
+  // CRITICAL FIX (#1): Fixed header buttons MUST use swell={false} (sets view.button=false in engine.ts)
+  // so scrolling colored buttons beneath the fixed header NEVER melt into or bleed tint onto Menu/Edit!
+  if (el.closest('#appHeader')) {
+    return { material: 'tinted', swell: false, pull: false, optics: HEADER_BTN_OPTICS }
   }
-  return { material: 'tinted', pull: true }
+  // Compact toolbar & list buttons: disable drag-pull & cursorLight tracking for snappy 60fps touch scroll
+  if (el.classList.contains('sm-btn') && !el.classList.contains('sv-archive-btn')) {
+    return { material: 'tinted', swell: true, pull: false, optics: { cursorLight: false } }
+  }
+  if (el.classList.contains('vm-btn')) {
+    return { material: 'tinted', swell: true, pull: false, optics: { cursorLight: false } }
+  }
+  // Main CTAs & modal buttons keep full Liquid Glass swell + tactile gel feedback
+  return { material: 'tinted', swell: true, pull: false, optics: { cursorLight: false } }
 }
 
 function classifySurface(el: HTMLElement): Omit<LayerHostEntry, 'id' | 'el'> {
+  // Fixed scroll-over bars use tinted WebGL2 glass: zero drawDom() per scroll frame -> locked 60fps scroll!
+  if (el.classList.contains('bottom-nav-shell') || el.classList.contains('deduct-sticky-inner')) {
+    return { material: 'tinted', swell: false, pull: false, optics: DOCK_SURFACE_OPTICS }
+  }
   if (el.classList.contains('ld-hero')) {
-    return { material: 'tinted', swell: false, pull: false }
+    return { material: 'tinted', swell: false, pull: false, optics: DOCK_SURFACE_OPTICS }
   }
   if (el.classList.contains('modal-box')) {
-    return { material: 'clear', swell: false, pull: false, blur: 10.25, tint: 0.6, optics: DIALOG_OPTICS }
+    return {
+      material: 'clear',
+      swell: false,
+      pull: false,
+      blur: 10.25,
+      tint: 0.6,
+      except: '.app-header, .bottom-nav',
+      optics: DIALOG_OPTICS,
+    }
   }
-  if (el.classList.contains('bottom-nav-shell') || el.classList.contains('deduct-sticky-inner')) {
-    return { material: 'clear', swell: false, pull: false, blur: 6, tint: 0.72, optics: DOCK_OPTICS }
+  // .density-float-card rides WITH the page (carried=true on scroll -> zero drawDom during scroll!)
+  return {
+    material: 'clear',
+    swell: false,
+    pull: false,
+    blur: 3,
+    tint: 0.84,
+    except: '.app-header, .bottom-nav, .deduct-sticky-total',
+    optics: CARD_OPTICS,
   }
-  return { material: 'clear', swell: false, pull: false, blur: 3, tint: 0.84, optics: CARD_OPTICS }
 }
 
 /**
@@ -238,8 +290,8 @@ function wrapBareTextNodes(btn: HTMLButtonElement) {
 /**
  * Prepares a segmented bar / bottom nav container for GlassLens:
  * - Sets data-glass-host and role="tablist"/"radiogroup"
- * - Marks only visible buttons with role="tab"/"radio" (hiding display:none tabs from GlassLens bounds)
- * - Wraps bare text labels in <span class="lg-lens-lbl"> so they stay visible over [data-glass-highlight]
+ * - Marks only visible buttons with role="tab"/"radio"
+ * - Wraps bare text labels in <span class="lg-lens-lbl"> above [data-glass-highlight]
  * - Places [data-glass-highlight] inside the active button only
  */
 function syncLensHostDom(root: HTMLElement): string | null {
@@ -257,10 +309,15 @@ function syncLensHostDom(root: HTMLElement): string | null {
   )
 
   let activeValue: string | null = null
-  const visibleCount = buttons.filter((b) => getComputedStyle(b).display !== 'none').length
+  let visibleCount = 0
+  const visFlags = buttons.map((b) => {
+    const v = b.offsetWidth > 0 || b.offsetHeight > 0 || getComputedStyle(b).display !== 'none'
+    if (v) visibleCount++
+    return v
+  })
 
   buttons.forEach((btn, idx) => {
-    const visible = getComputedStyle(btn).display !== 'none'
+    const visible = visFlags[idx]
     const desiredRole = visible ? itemRole : 'presentation'
     if (btn.getAttribute('role') !== desiredRole) {
       btn.setAttribute('role', desiredRole)
@@ -343,8 +400,9 @@ export function LiquidGlassBridge() {
     () => document.documentElement.getAttribute('data-theme') === 'dark',
   )
 
-  // Hook app's showToast() into the real GlassToaster
+  // Set snappy kit tempo (quick = Emil Kowalski's crisp timings) & hook showToast()
   useEffect(() => {
+    setGlassTempo('quick')
     document.body.classList.add('lg-toaster-ready')
     window.__LG_TOAST__ = (msg: string) => {
       const lower = String(msg || '').toLowerCase()
@@ -421,8 +479,9 @@ export function LiquidGlassBridge() {
     document.querySelectorAll<HTMLElement>(BUTTON_SELECTOR).forEach((el) => {
       if (seen.has(el) || !isElementDisplayed(el)) return
       if (el.closest(LENS_SELECTOR)) return
-      if (el.closest('#liquidGlassRoot')) return
-      if (el.closest('.lg-switch-mounted, .lg-checkbox-mount')) return
+      if (el.closest('#liquidGlassRoot, .lg-switch-mounted, .lg-checkbox-mount')) return
+      // Keep tiny densely-repeating per-port & hydro-row buttons pure CSS for 60fps scroll on mobile
+      if (el.closest('#ld_portsList, #hydroTableBody')) return
       seen.add(el)
       if (!el.hasAttribute('data-glass-host')) el.setAttribute('data-glass-host', '')
       protectButtonTextContent(el)
@@ -431,10 +490,9 @@ export function LiquidGlassBridge() {
         id: getHostId(el),
         el,
         material: cfg.material,
-        swell: true,
+        swell: cfg.swell,
         pull: cfg.pull,
-        blur: cfg.blur,
-        tint: cfg.tint,
+        optics: cfg.optics,
       })
     })
 
@@ -443,11 +501,13 @@ export function LiquidGlassBridge() {
     document.querySelectorAll<HTMLElement>(LENS_SELECTOR).forEach((el) => {
       if (!isElementDisplayed(el)) return
       if (el.closest('#liquidGlassRoot')) return
+      // Repeating per-port mini pills inside #ld_portsList stay lightweight CSS pills for smooth scrolling
+      if (el.closest('#ld_portsList')) return
       const activeValue = syncLensHostDom(el)
       nextLenses.push({ id: getHostId(el), el, activeValue })
     })
 
-    // 4. Collect ONLY the app's explicit native checkboxes (never hidden inputs inside @ui-sdk controls!)
+    // 4. Collect visible top-level native checkboxes
     const nextChecks: CheckboxHostEntry[] = []
     document.querySelectorAll<HTMLInputElement>(APP_CHECKBOX_SELECTOR).forEach((inp) => {
       if (inp.closest('#liquidGlassRoot, .lg-switch-mounted, .lg-checkbox-mount')) return
@@ -470,21 +530,37 @@ export function LiquidGlassBridge() {
     setCheckboxHosts((prev) => (sameChecks(prev, nextChecks) ? prev : nextChecks))
   }, [])
 
-  // Observe DOM mutations, theme changes, resize, clicks, and input changes cleanly with rAF coalescing
+  // Observe ONLY structural UI transitions (tabs, modals, segmented pills, theme) — zero scroll/typing churn!
   useEffect(() => {
     let rafId = 0
-    const scheduleScan = () => {
-      if (rafId) return
-      rafId = requestAnimationFrame(() => {
-        rafId = 0
-        scanDom()
-      })
+    let timerId = 0
+    const scheduleScan = (immediate = false) => {
+      if (immediate) {
+        if (timerId) {
+          clearTimeout(timerId)
+          timerId = 0
+        }
+        if (rafId) return
+        rafId = requestAnimationFrame(() => {
+          rafId = 0
+          scanDom()
+        })
+        return
+      }
+      if (timerId || rafId) return
+      timerId = window.setTimeout(() => {
+        timerId = 0
+        rafId = requestAnimationFrame(() => {
+          rafId = 0
+          scanDom()
+        })
+      }, 48)
     }
 
     scanDom()
 
     const themeObserver = new MutationObserver(() => {
-      scheduleScan()
+      scheduleScan(true)
       requestAnimationFrame(() => {
         document.querySelectorAll('[data-glass-host]').forEach((el) => {
           el.dispatchEvent(new Event('glass-measure'))
@@ -497,22 +573,44 @@ export function LiquidGlassBridge() {
     })
 
     const bodyObserver = new MutationObserver((records) => {
+      let needsImmediate = false
+      let needsScan = false
       for (const r of records) {
         const target = r.target
         if (!(target instanceof Element)) continue
-        if (target.closest('#liquidGlassRoot, .lg-switch-mounted, .lg-checkbox-mount')) continue
         if (target.tagName === 'CANVAS' || target.tagName === 'STYLE') continue
+        // Ignore pure scroll-shadow / calculation output subtrees so scrolling & typing cause ZERO scans!
+        if (target.closest(IGNORED_MUTATION_SUBTREES)) {
+          // Exception: header bar visibility swap (mainHeaderBar / editVesselHeaderBar / vesselMgrHeaderBar)
+          if (target.classList.contains('header-inner') && r.attributeName === 'style') {
+            needsImmediate = true
+            needsScan = true
+          }
+          continue
+        }
         if (r.type === 'attributes') {
           const attr = r.attributeName || ''
           if (attr.startsWith('data-glass-')) continue
           if (attr === 'style' && target.hasAttribute('data-glass-host')) continue
-          if (attr === 'class' && target.classList.contains('modal-backdrop') && target.classList.contains('open')) {
+          if (target.classList.contains('modal-backdrop') && target.classList.contains('open')) {
+            needsImmediate = true
             requestAnimationFrame(() => {
               target.querySelectorAll('[data-glass-host]').forEach((el) => {
                 el.dispatchEvent(new Event('glass-measure'))
               })
             })
           }
+          if (
+            target === document.body ||
+            target.classList.contains('tab-panel') ||
+            target.classList.contains('pill-seg-btn') ||
+            target.classList.contains('bnav-btn') ||
+            target.closest('.mini-mode-toggle')
+          ) {
+            needsImmediate = true
+          }
+          needsScan = true
+          continue
         }
         if (r.type === 'childList') {
           const onlyGlassNodes = [...r.addedNodes, ...r.removedNodes].every(
@@ -522,13 +620,14 @@ export function LiquidGlassBridge() {
                 n.tagName === 'STYLE' ||
                 n.hasAttribute('data-glass-highlight') ||
                 n.classList.contains('lg-lens-lbl') ||
+                n.classList.contains('lg-btn-text') ||
                 n.classList.contains('lg-checkbox-mount')),
           )
           if (onlyGlassNodes) continue
+          needsScan = true
         }
-        scheduleScan()
-        return
       }
+      if (needsScan) scheduleScan(needsImmediate)
     })
     bodyObserver.observe(document.body, {
       childList: true,
@@ -537,18 +636,34 @@ export function LiquidGlassBridge() {
       attributeFilter: ['class', 'style', 'disabled'],
     })
 
-    const onInteract = () => scheduleScan()
-    document.addEventListener('click', onInteract, true)
-    document.addEventListener('change', onInteract, true)
-    window.addEventListener('resize', onInteract)
+    // Only react to clicks on interactive controls (never input focus taps)
+    const onClick = (e: MouseEvent) => {
+      const target = e.target
+      if (!(target instanceof Element)) return
+      if (target.closest('button, [role="button"], [role="tab"], [role="radio"], label')) {
+        scheduleScan(true)
+      }
+    }
+    const onChange = (e: Event) => {
+      const target = e.target
+      if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+        scheduleScan(true)
+      }
+    }
+    const onResize = () => scheduleScan(false)
+
+    document.addEventListener('click', onClick, true)
+    document.addEventListener('change', onChange, true)
+    window.addEventListener('resize', onResize, { passive: true })
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
+      if (timerId) clearTimeout(timerId)
       themeObserver.disconnect()
       bodyObserver.disconnect()
-      document.removeEventListener('click', onInteract, true)
-      document.removeEventListener('change', onInteract, true)
-      window.removeEventListener('resize', onInteract)
+      document.removeEventListener('click', onClick, true)
+      document.removeEventListener('change', onChange, true)
+      window.removeEventListener('resize', onResize)
     }
   }, [scanDom])
 
@@ -584,6 +699,7 @@ export function LiquidGlassBridge() {
                 pull={h.pull}
                 blur={h.blur}
                 tint={h.tint}
+                except={h.except}
                 optics={h.optics}
               />,
               h.el,
@@ -592,7 +708,7 @@ export function LiquidGlassBridge() {
         ) : null,
       )}
 
-      {/* Real WebGL2 GlassLens portals for Bottom Dock & all segmented pill controls */}
+      {/* Real WebGL2 GlassLens portals for Bottom Dock & top-level segmented pill controls */}
       {lensHosts.map((h) =>
         h.el.isConnected ? (
           <PortalBoundary key={h.id}>
@@ -623,7 +739,7 @@ export function LiquidGlassBridge() {
         </PortalBoundary>
       ) : null}
 
-      {/* Real WebGL2 Checkbox portals for app checkboxes */}
+      {/* Real WebGL2 Checkbox portals for top-level app checkboxes */}
       {checkboxHosts.map((c) =>
         c.mount.isConnected ? (
           <PortalBoundary key={c.id}>
