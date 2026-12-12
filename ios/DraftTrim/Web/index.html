@@ -3429,14 +3429,14 @@
     <div id="svManualHydroBox" class="mh-wrap">
       <!-- Target Draft & Manual Bracket Step Strip -->
       <div class="mh-step-bar">
-        <span class="mh-step-lbl">Mớn tra bảng D: <strong id="sv_mhTargetDraft">—</strong></span>
+        <span class="mh-step-lbl">Lookup Draft D: <strong id="sv_mhTargetDraft">—</strong></span>
         <div class="mh-step-ctrl">
-          <label for="sv_mStep" style="font-size:11px;font-weight:700;color:var(--text-muted)">Bước cận:</label>
+          <label for="sv_mStep" style="font-size:11px;font-weight:700;color:var(--text-muted)">Bracket Step:</label>
           <div class="mh-step-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mStep" placeholder="0.5" aria-label="Bước cận bảng thủy tĩnh (m)" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mStep" placeholder="0.5" aria-label="Hydrostatic table bracket step (m)" />
             <span class="mh-step-unit">m</span>
           </div>
-          <button type="button" class="mh-step-apply" id="btnApplyMhStep">Điền cận</button>
+          <button type="button" class="mh-step-apply" id="btnApplyMhStep">Auto-Fill</button>
         </div>
       </div>
 
@@ -3446,8 +3446,8 @@
       <div class="mh-card">
         <div class="mh-card-head">
           <div>
-            <div class="mh-card-title">1. Disp • TPC • LCF (Cận dưới / Cận trên)</div>
-            <div class="mh-card-sub">Nội suy tại D = <strong id="sv_mhTargetD1">—</strong> <span id="sv_mhFactorD1"></span></div>
+            <div class="mh-card-title">1. Disp • TPC • LCF (Lower / Upper Bounds)</div>
+            <div class="mh-card-sub">Interpolate at D = <strong id="sv_mhTargetD1">—</strong> <span id="sv_mhFactorD1"></span></div>
           </div>
           <div class="mini-mode-toggle" id="svManualLcfTypeToggle">
             <button type="button" data-val="lcf" class="active">LCF (⊗)</button>
@@ -3458,21 +3458,21 @@
           <div id="sv_mhWarn1" class="mh-warn"></div>
 
           <div class="mh-grid-head">
-            <span>Cận</span>
+            <span>Bound</span>
             <span>Draft (m)</span>
             <span>Disp (mt)</span>
             <span>TPC</span>
             <span id="sv_mhLcfColHdr">LCF (m)</span>
           </div>
           <div class="mh-grid-row">
-            <span class="mh-row-tag">Dưới d₁</span>
+            <span class="mh-row-tag">Low d₁</span>
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDraftLo" placeholder="d₁" aria-label="Lower Draft" />
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDispLo" placeholder="Disp₁" aria-label="Lower Displacement" />
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mTpcLo" placeholder="TPC₁" aria-label="Lower TPC" />
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mLcfLo" placeholder="LCF₁" aria-label="Lower LCF or LCA" />
           </div>
           <div class="mh-grid-row">
-            <span class="mh-row-tag">Trên d₂</span>
+            <span class="mh-row-tag">High d₂</span>
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDraftHi" placeholder="d₂" aria-label="Upper Draft" />
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDispHi" placeholder="Disp₂" aria-label="Upper Displacement" />
             <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mTpcHi" placeholder="TPC₂" aria-label="Upper TPC" />
@@ -3481,19 +3481,19 @@
 
           <!-- Inline LCA -> LCF Confirmation Box -->
           <div id="sv_mhLcaConfirmBox" class="mh-lca-confirm">
-            <div class="mh-lca-confirm-title" id="sv_mhLcaConfirmTitle">Xác nhận chuyển đổi LCA → LCF</div>
+            <div class="mh-lca-confirm-title" id="sv_mhLcaConfirmTitle">Confirm LCA → LCF Conversion</div>
             <div class="mh-lca-confirm-desc" id="sv_mhLcaConfirmDesc"></div>
             <div class="mh-lca-preview" id="sv_mhLcaPreview"></div>
             <div class="mh-lca-actions">
-              <button type="button" class="mh-lca-btn-ok" id="btnConfirmManualLca">✓ Xác nhận chuyển sang LCF</button>
-              <button type="button" class="mh-lca-btn-keep" id="btnKeepManualLcf">Giữ nguyên LCF</button>
+              <button type="button" class="mh-lca-btn-ok" id="btnConfirmManualLca">✓ Confirm Convert to LCF</button>
+              <button type="button" class="mh-lca-btn-keep" id="btnKeepManualLcf">Keep as LCF</button>
             </div>
           </div>
 
           <!-- Confirmed LCA -> LCF Active Badge -->
           <div id="sv_mhLcaDoneBadge" class="mh-lca-done">
             <span id="sv_mhLcaDoneText"></span>
-            <button type="button" class="mh-lca-reset" id="btnResetManualLca">Đổi lại</button>
+            <button type="button" class="mh-lca-reset" id="btnResetManualLca">Change</button>
           </div>
 
           <!-- Live Interpolated Summary Strip (Block 1) -->
@@ -3518,8 +3518,8 @@
       <div class="mh-card">
         <div class="mh-card-head">
           <div>
-            <div class="mh-card-title">2. Nội suy MTC ±0.50 m</div>
-            <div class="mh-card-sub">Nhập riêng cận dưới &amp; cận trên cho D+0.50m và D−0.50m</div>
+            <div class="mh-card-title">2. MTC ±0.50 m Interpolation</div>
+            <div class="mh-card-sub">Separate lower &amp; upper bounds for D+0.50m and D−0.50m</div>
           </div>
           <span class="mh-mtc-val" id="sv_mhHdrDmz">dM/dZ: —</span>
         </div>
@@ -3533,14 +3533,14 @@
             <div id="sv_mhWarnP" class="mh-warn"></div>
             <div class="mh-mtc-pair-grid">
               <div>
-                <div class="mh-mtc-side-lbl">Cận dưới (d₁ • MTC₁)</div>
+                <div class="mh-mtc-side-lbl">Lower (d₁ • MTC₁)</div>
                 <div class="mh-mtc-side-inputs">
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_dLo" placeholder="d₁" aria-label="MTC +0.5m Lower Draft" />
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_vLo" placeholder="MTC₁" aria-label="MTC +0.5m Lower Value" />
                 </div>
               </div>
               <div>
-                <div class="mh-mtc-side-lbl">Cận trên (d₂ • MTC₂)</div>
+                <div class="mh-mtc-side-lbl">Upper (d₂ • MTC₂)</div>
                 <div class="mh-mtc-side-inputs">
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_dHi" placeholder="d₂" aria-label="MTC +0.5m Upper Draft" />
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_vHi" placeholder="MTC₂" aria-label="MTC +0.5m Upper Value" />
@@ -3558,14 +3558,14 @@
             <div id="sv_mhWarnM" class="mh-warn"></div>
             <div class="mh-mtc-pair-grid">
               <div>
-                <div class="mh-mtc-side-lbl">Cận dưới (d₁ • MTC₁)</div>
+                <div class="mh-mtc-side-lbl">Lower (d₁ • MTC₁)</div>
                 <div class="mh-mtc-side-inputs">
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_dLo" placeholder="d₁" aria-label="MTC -0.5m Lower Draft" />
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_vLo" placeholder="MTC₁" aria-label="MTC -0.5m Lower Value" />
                 </div>
               </div>
               <div>
-                <div class="mh-mtc-side-lbl">Cận trên (d₂ • MTC₂)</div>
+                <div class="mh-mtc-side-lbl">Upper (d₂ • MTC₂)</div>
                 <div class="mh-mtc-side-inputs">
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_dHi" placeholder="d₂" aria-label="MTC -0.5m Upper Draft" />
                   <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_vHi" placeholder="MTC₂" aria-label="MTC -0.5m Upper Value" />
@@ -4870,7 +4870,7 @@
 <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
   <div class="modal-box">
     <h3 class="modal-title" id="resetModalTitle">Confirm Reset</h3>
-    <p class="modal-text">Reset all vessel particulars, mark offsets, hold LCGs, hydrostatics, draft surveys, and trimming inputs to defaults?</p>
+    <p class="modal-text">Clear all Survey, Deductibles, Report, Trimming, and Loadable inputs to blank? Your Vessel Data (particulars, draft mark offsets, hold LCGs/capacities, and hydrostatic table) will be kept.</p>
     <div class="modal-actions">
       <button type="button" class="modal-btn" id="btnCancelReset">Cancel</button>
       <button type="button" class="modal-btn confirm-danger" id="btnConfirmReset">Confirm Reset</button>
@@ -6448,15 +6448,15 @@
 
     let error = "";
     if (b1OrderErr) {
-      error = "Cận trên d₂ phải lớn hơn cận dưới d₁ ở mục Disp / TPC / LCF.";
+      error = "Upper draft d₂ must be greater than lower draft d₁ (Disp / TPC / LCF).";
     } else if (needsLcaConfirm && Number.isFinite(lcf1Raw) && Number.isFinite(lcf2Raw)) {
-      error = "Vui lòng xác nhận chuyển đổi LCA → LCF (hoặc Giữ nguyên LCF) ở mục Manual Hydrostatics.";
+      error = "Please confirm LCA → LCF conversion (or Keep as LCF) in Manual Hydrostatics.";
     } else if (!(disp > 0) || !(tpc > 0) || !Number.isFinite(lcfSurvey)) {
-      error = "Nhập đầy đủ cận dưới & cận trên (Draft, Disp, TPC, LCF/LCA) để nội suy.";
+      error = "Enter both lower & upper bounds (Draft, Disp, TPC, LCF/LCA) to interpolate.";
     } else if (mctPOrderErr || mctMOrderErr) {
-      error = "Cận trên d₂ phải lớn hơn cận dưới d₁ ở mục nội suy MTC ±0.50m.";
+      error = "Upper draft d₂ must be greater than lower draft d₁ (MTC ±0.50m).";
     } else if (!(mctP > 0) || !(mctM > 0)) {
-      error = "Nhập đầy đủ cận dưới & cận trên cho cả MTC +0.50m và MTC −0.50m.";
+      error = "Enter both lower & upper bounds for MTC +0.50m and MTC −0.50m.";
     }
 
     const valid = !error;
@@ -7415,10 +7415,10 @@
 
       const w1 = $("sv_mhWarn1");
       if (mi && mi.b1OrderErr) {
-        w1.textContent = "Cận trên d₂ phải lớn hơn cận dưới d₁.";
+        w1.textContent = "Upper draft d₂ must be greater than lower draft d₁.";
         w1.style.display = "block";
       } else if (mi && mi.extrap1) {
-        w1.textContent = `Cảnh báo: D (${fmt(mi.lookupDraft, 4)} m) nằm ngoài khoảng [${fmt(mi.d1, 2)}, ${fmt(mi.d2, 2)}] — đang ngoại suy.`;
+        w1.textContent = `Warning: D (${fmt(mi.lookupDraft, 4)} m) is outside [${fmt(mi.d1, 2)}, ${fmt(mi.d2, 2)}] — extrapolating.`;
         w1.style.display = "block";
       } else {
         w1.style.display = "none";
@@ -7427,7 +7427,7 @@
       // Legacy backup notice
       const legNote = $("sv_mhLegacyNote");
       if (mi && (mi.usedLegacyB1 || mi.usedLegacyB2)) {
-        legNote.textContent = "Đang dùng số liệu nhập trực tiếp từ bản lưu cũ. Bạn có thể nhập cận dưới / cận trên bên dưới để chuyển sang nội suy.";
+        legNote.textContent = "Using legacy direct values from an older save. Enter lower & upper bounds below to switch to interpolation.";
         legNote.style.display = "block";
       } else {
         legNote.style.display = "none";
@@ -7444,15 +7444,15 @@
       }
       if (mi && mi.needsLcaConfirm && hasBothLcf) {
         $("sv_mhLcaConfirmTitle").textContent = lcfMode === "lca"
-          ? "Xác nhận chuyển đổi LCA (từ AP) → LCF (⊗ +Aft)"
-          : "Phát hiện giá trị lớn — có phải LCA (đo từ AP)?";
-        $("sv_mhLcaConfirmDesc").textContent = `Với LBP = ${fmt(mi.lbp, 2)} m (LBP/2 = ${fmt(mi.lbp / 2.0, 2)} m), công thức chuyển sang LCF (⊗ +Aft / −Fwd): LCF = LBP/2 − LCA.`;
+          ? "Confirm LCA (from AP) → LCF (⊗ +Aft)"
+          : "Large value detected — is this LCA (from AP)?";
+        $("sv_mhLcaConfirmDesc").textContent = `With LBP = ${fmt(mi.lbp, 2)} m (LBP/2 = ${fmt(mi.lbp / 2.0, 2)} m), convert to Midship LCF (+Aft / −Fwd) using LCF = LBP/2 − LCA.`;
         $("sv_mhLcaPreview").textContent = `d₁: ${fmt(mi.lcf1Raw, 2)} → ${fmtSigned(mi.lcf1Conv, 2)} m  |  d₂: ${fmt(mi.lcf2Raw, 2)} → ${fmtSigned(mi.lcf2Conv, 2)} m`;
         confirmBox.style.display = "flex";
       } else if (mi && mi.needsLcaConfirm && lcfMode === "lca") {
-        $("sv_mhLcaConfirmTitle").textContent = "Chế độ LCA (đo từ AP)";
-        $("sv_mhLcaConfirmDesc").textContent = `Nhập đủ cả LCA₁ và LCA₂ để xem trước và xác nhận chuyển đổi sang LCF = LBP/2 − LCA.`;
-        $("sv_mhLcaPreview").textContent = Number.isFinite(mi.lbp) ? `LBP = ${fmt(mi.lbp, 2)} m • LBP/2 = ${fmt(mi.lbp / 2.0, 2)} m` : "Nhập LBP trong Edit Vessel.";
+        $("sv_mhLcaConfirmTitle").textContent = "LCA Mode (measured from AP)";
+        $("sv_mhLcaConfirmDesc").textContent = "Enter both LCA₁ and LCA₂ to preview and confirm conversion via LCF = LBP/2 − LCA.";
+        $("sv_mhLcaPreview").textContent = Number.isFinite(mi.lbp) ? `LBP = ${fmt(mi.lbp, 2)} m • LBP/2 = ${fmt(mi.lbp / 2.0, 2)} m` : "Enter LBP in Edit Vessel.";
         confirmBox.style.display = "flex";
       } else {
         confirmBox.style.display = "none";
@@ -7473,10 +7473,10 @@
       // Block 2 (MTC ±0.50m) warnings & live values
       const wP = $("sv_mhWarnP");
       if (mi && mi.mctPOrderErr) {
-        wP.textContent = "Cận trên d₂ phải lớn hơn cận dưới d₁ (MTC +0.50m).";
+        wP.textContent = "Upper draft d₂ must be greater than lower draft d₁ (MTC +0.50m).";
         wP.style.display = "block";
       } else if (mi && mi.mctPExtrap) {
-        wP.textContent = `Cảnh báo: D+0.50m (${fmt(mi.targetP, 4)} m) nằm ngoài [${fmt(mi.pLoD, 2)}, ${fmt(mi.pHiD, 2)}] — đang ngoại suy.`;
+        wP.textContent = `Warning: D+0.50m (${fmt(mi.targetP, 4)} m) is outside [${fmt(mi.pLoD, 2)}, ${fmt(mi.pHiD, 2)}] — extrapolating.`;
         wP.style.display = "block";
       } else {
         wP.style.display = "none";
@@ -7484,10 +7484,10 @@
 
       const wM = $("sv_mhWarnM");
       if (mi && mi.mctMOrderErr) {
-        wM.textContent = "Cận trên d₂ phải lớn hơn cận dưới d₁ (MTC −0.50m).";
+        wM.textContent = "Upper draft d₂ must be greater than lower draft d₁ (MTC −0.50m).";
         wM.style.display = "block";
       } else if (mi && mi.mctMExtrap) {
-        wM.textContent = `Cảnh báo: D−0.50m (${fmt(mi.targetM, 4)} m) nằm ngoài [${fmt(mi.mLoD, 2)}, ${fmt(mi.mHiD, 2)}] — đang ngoại suy.`;
+        wM.textContent = `Warning: D−0.50m (${fmt(mi.targetM, 4)} m) is outside [${fmt(mi.mLoD, 2)}, ${fmt(mi.mHiD, 2)}] — extrapolating.`;
         wM.style.display = "block";
       } else {
         wM.style.display = "none";
@@ -11308,9 +11308,81 @@
     $("resetModal").addEventListener("click", (e) => { if (e.target === $("resetModal")) $("resetModal").classList.remove("open"); });
     $("btnConfirmReset").addEventListener("click", () => {
       $("resetModal").classList.remove("open");
-      const keepTheme = state.theme, keepTab = state.activeTab, keepCount = state.holdCount;
-      state = Object.assign(makeDefaultState(keepCount), { theme: keepTheme, activeTab: keepTab });
-      saveState(); renderAll(); showToast("Reset to default vessel data");
+      const hc = state.holdCount === 7 ? 7 : 9;
+      const p = VESSEL_PRESETS[hc];
+      const blankSurveyStage = () => Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
+        date: "",
+        ap: "", as: "", mp: "", ms: "", fp: "", fs: "",
+        ab: { aft: "A", mid: "A", fwd: "A" },
+        hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+        dens: "", bw: "", fw: "", hsfo: "", vlsfo: "", lsmgo: "", lo: "", other: ""
+      });
+      const blankLoadable = {
+        reserveDays: "",
+        robHsfo: "",
+        robVlsfo: "",
+        robMgo: "",
+        robFw: "",
+        robBw: "",
+        robLo: "",
+        robOther: "",
+        ports: makeDefaultLoadablePorts(),
+        cubicEnabled: true,
+        sfMode: "common",
+        sfUnit: "m3mt",
+        commonSf: "",
+        brokenStowPct: "",
+        holdEnabled: state.holds.map(() => true),
+        holdSf: state.holds.map(() => ""),
+        marginMode: "mt",
+        marginVal: ""
+      };
+      // Preserve all vessel particulars, mark offsets, hold LCGs/capacities, and hydrostatic table;
+      // clear all Survey, Deductibles, Report, Trimming, and Loadable user inputs to blank.
+      Object.assign(state, {
+        surveySub: "0",
+        reportView: "compare",
+        comparePair: "0-2",
+        v_pol: "",
+        v_pod: "",
+        v_cargoDesc: "",
+        v_constant: "",
+        v_targetCargo: "",
+        surveys: [blankSurveyStage(), blankSurveyStage(), blankSurveyStage()],
+        signatures: [
+          { pos: "Left", enabled: true, label: "Chief Officer", name: "" },
+          { pos: "Centre", enabled: true, label: "Master", name: "" },
+          { pos: "Right", enabled: true, label: "Draft Surveyor", name: "" }
+        ],
+        sv_remark: "",
+        lu_draft: "",
+        trimMode: 2,
+        cargoSource: "auto",
+        tr_manualW: "",
+        tr_maxDm: "",
+        tr_maxCap: "maxdraft",
+        tr_da: "",
+        tr_dm: "",
+        tr_df: "",
+        tr_reqTrim: "",
+        tr_reqDir: "STERN",
+        sel2: p.defaultSel2.slice(),
+        seq2: p.defaultSel2.slice(),
+        stage2: 2,
+        sel3: p.defaultSel3.slice(),
+        seq3: p.defaultSel3.slice(),
+        stage3: 3,
+        h3_constraint: "FIXED",
+        h3_fixedSlot: 1,
+        h3_fixedW: "",
+        h3_ratioPair: "0-1",
+        h3_ratioA: "",
+        h3_ratioB: "",
+        loadable: blankLoadable
+      });
+      sanitizeSurveyMarkSets();
+      saveState(); renderAll();
+      showToast("Cleared Survey, Trimming & Loadable inputs (Vessel data kept)");
     });
 
     // Bottom Navigation Tabs & Slide-Out Drawer Module Navigation
@@ -11549,6 +11621,36 @@
       });
     });
 
+    // Custom Tab / Shift+Tab navigation order in Survey tab:
+    // 1: Dock water density -> 2: FWD Port -> 3: FWD Stbd -> 4: MID Port -> 5: MID Stbd -> 6: AFT Port -> 7: AFT Stbd
+    const SURVEY_TAB_ORDER = ["sv_dens", "sv_fp", "sv_fs", "sv_mp", "sv_ms", "sv_ap", "sv_as"];
+    SURVEY_TAB_ORDER.forEach((id, pos) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+        const nextPos = e.shiftKey ? pos - 1 : pos + 1;
+        if (nextPos >= 0 && nextPos < SURVEY_TAB_ORDER.length) {
+          e.preventDefault();
+          const target = $(SURVEY_TAB_ORDER[nextPos]);
+          if (target) {
+            target.focus();
+            if (typeof target.select === "function") target.select();
+          }
+        } else if (!e.shiftKey && pos === SURVEY_TAB_ORDER.length - 1) {
+          const sv = state.surveys[activeSurveyIdx()];
+          const nextEl = (sv && sv.hydroMode === "manual")
+            ? $("sv_mStep")
+            : ($("svConstantRow") && $("svConstantRow").style.display !== "none" ? $("sv_constant") : null);
+          if (nextEl) {
+            e.preventDefault();
+            nextEl.focus();
+            if (typeof nextEl.select === "function") nextEl.select();
+          }
+        }
+      });
+    });
+
     // Manual Hydrostatics bracket step auto-fill from user-entered step
     const applyManualBracketStep = () => {
       const idx = activeSurveyIdx();
@@ -11556,13 +11658,13 @@
       const rawStep = String($("sv_mStep").value || sv.mStep || "").trim();
       const step = num(rawStep);
       if (!(step > 0)) {
-        showToast("Nhập bước cận > 0 m (ví dụ: 0.1, 0.2, 0.5, 1.0)");
+        showToast("Enter bracket step > 0 m (e.g. 0.1, 0.2, 0.5, 1.0)");
         return;
       }
       const stageCalc = computeSurveyStage(idx);
       const d = stageCalc && stageCalc.geom ? stageCalc.geom.lookupDraft : NaN;
       if (!Number.isFinite(d) || d <= 0) {
-        showToast("Nhập đủ 6 mớn nước trước để tự điền mốc cận");
+        showToast("Enter all 6 observed drafts first to auto-fill bounds");
         return;
       }
       const normStr = rawStep.replace(",", ".");
@@ -11582,13 +11684,20 @@
       sv.mMctP_dLo = pLo; sv.mMctP_dHi = pHi;
       sv.mMctM_dLo = mLo; sv.mMctM_dHi = mHi;
       saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
-      showToast(`Đã điền mốc cận theo bước ${rawStep} m`);
+      showToast(`Filled draft bounds with ${rawStep} m step`);
     };
     $("btnApplyMhStep").addEventListener("click", applyManualBracketStep);
     $("sv_mStep").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         applyManualBracketStep();
+      } else if (e.key === "Tab" && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault();
+        const aftStbd = $("sv_as");
+        if (aftStbd) {
+          aftStbd.focus();
+          if (typeof aftStbd.select === "function") aftStbd.select();
+        }
       }
     });
 
@@ -11610,7 +11719,7 @@
       sv.mLcaConfirmed = "1";
       sv.mLcaDismissed = "";
       saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
-      showToast("Đã xác nhận chuyển đổi LCA → LCF (⊗ +Aft)");
+      showToast("Confirmed LCA → LCF (⊗ +Aft) conversion");
     });
     $("btnKeepManualLcf").addEventListener("click", () => {
       const idx = activeSurveyIdx();
