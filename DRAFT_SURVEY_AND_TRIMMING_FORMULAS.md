@@ -80,8 +80,13 @@ $$D_{\text{lookup}} = QM - t_{\text{keel}} \quad (> 0)$$
   - Tại $D_{\text{lookup}}$: lấy $\Delta_{\text{mean}}$ (`disp`), $TPC$, $\text{LCF}_{\text{raw}}$, $MTC_{\text{mean}}$.
   - Tại $D_{\text{lookup}} - 0.5\text{ m}$: lấy $MTC_{-0.5}$ (`mctM`).
   - Tại $D_{\text{lookup}} + 0.5\text{ m}$: lấy $MTC_{+0.5}$ (`mctP`).
-- **Chế độ Manual (`hydroMode = "manual"`):** người dùng nhập trực tiếp $\Delta_{\text{mean}}$, $TPC$, $\text{LCF}_{\text{raw}}$, $MTC_{-0.5}$, $MTC_{+0.5}$; $MTC_{\text{mean}} = \frac{MTC_{-0.5} + MTC_{+0.5}}{2}$.
-- Quy đổi LCF về hệ Midship ($+\text{Aft}/-\text{Fwd}$): $\text{LCF}_{\text{survey}} = \text{lcfMidshipAftPos}(\text{LCF}_{\text{raw}}, LBP)$.
+- **Chế độ Manual (`hydroMode = "manual"`):** nhập theo 2 khối cận dưới / cận trên riêng biệt và nội suy tuyến tính:
+  - **Khối 1 (`Disp`, `TPC`, `LCF / LCA` tại $D_{\text{lookup}}$):** nhập $(d_1, \Delta_1, TPC_1, \text{LCF}_1)$ và $(d_2, \Delta_2, TPC_2, \text{LCF}_2)$ với $f = \frac{D_{\text{lookup}} - d_1}{d_2 - d_1}$:
+    $$\Delta = \Delta_1 + f(\Delta_2 - \Delta_1), \quad TPC = TPC_1 + f(TPC_2 - TPC_1)$$
+    Nếu đầu vào là **LCA** (đo từ AP, $+\text{Fwd}$) và người dùng xác nhận chuyển đổi: $\text{LCF}_i = \frac{LBP}{2} - \text{LCA}_i$, sau đó nội suy tuyến tính theo $f$.
+  - **Khối 2 (ô riêng — nội suy $MTC_{+0.5}$ và $MTC_{-0.5}$):** nhập cận $(d_{+,1}, MTC_{+,1}), (d_{+,2}, MTC_{+,2})$ nội suy tại $D_{\text{lookup}} + 0.5\text{ m}$ và cận $(d_{-,1}, MTC_{-,1}), (d_{-,2}, MTC_{-,2})$ nội suy tại $D_{\text{lookup}} - 0.5\text{ m}$; $MTC_{\text{mean}} = \frac{MTC_{-0.5} + MTC_{+0.5}}{2}$.
+  - *(Tương thích ngược với các bản backup cũ chỉ lưu trực tiếp 5 giá trị đơn lẻ.)*
+- Quy đổi LCF về hệ Midship ($+\text{Aft}/-\text{Fwd}$): ở chế độ CSV dùng $\text{LCF}_{\text{survey}} = \text{lcfMidshipAftPos}(\text{LCF}_{\text{raw}}, LBP)$; ở chế độ Manual dùng trực tiếp giá trị đã xác nhận (LCF hoặc LCA đã quy đổi).
 - Độ biến thiên MTC trên 1 m mớn nước:
   $$\frac{dM}{dZ} = MTC_{+0.5} - MTC_{-0.5}$$
 

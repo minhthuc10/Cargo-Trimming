@@ -941,6 +941,356 @@
     color: #fff;
   }
 
+  /* Manual Hydrostatic Interpolation (2-Card Bracket UI) */
+  .mh-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 14px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .mh-step-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .mh-step-lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-step-lbl strong { color: var(--text); font-weight: 800; }
+  .mh-step-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mh-step-box {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1.2px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 6px;
+    width: 72px;
+  }
+  .mh-step-box:focus-within {
+    border-color: var(--navy);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px rgba(22, 90, 125, 0.14);
+  }
+  .mh-step-box input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    padding: 1px 0;
+  }
+  .mh-step-unit {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-soft);
+    margin-left: 2px;
+    user-select: none;
+  }
+  .mh-step-apply {
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .mh-step-apply:active { transform: scale(0.96); }
+  .mh-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .mh-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 9px 11px;
+    background: var(--surface-perp);
+    border-bottom: 1px solid var(--perp-border);
+  }
+  .mh-card-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .mh-card-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-card-sub strong { color: var(--text); }
+  .mh-card-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mh-grid-head, .mh-grid-row {
+    display: grid;
+    grid-template-columns: 44px 0.9fr 1.25fr 0.92fr 0.93fr;
+    gap: 5px;
+    align-items: center;
+  }
+  .mh-grid-head {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .mh-grid-head span:first-child { text-align: left; }
+  .mh-row-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .mh-input {
+    width: 100%;
+    min-width: 0;
+    border: 1.2px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .mh-input:focus {
+    border-color: var(--navy);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px rgba(22, 90, 125, 0.14);
+  }
+  .mh-input.mh-lca-active {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber-val);
+  }
+  .mh-warn {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--amber-val);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    line-height: 1.35;
+  }
+  .mh-lca-confirm {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--amber-bg);
+    border: 1.2px solid var(--amber-border);
+  }
+  .mh-lca-confirm-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--amber-val);
+  }
+  .mh-lca-confirm-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .mh-lca-preview {
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .mh-lca-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mh-lca-btn-ok {
+    flex: 1;
+    min-width: 150px;
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .mh-lca-btn-keep {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .mh-lca-done {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--surface-blue);
+    border: 1px solid rgba(22, 90, 125, 0.28);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-lca-reset {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mh-result-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 7px 6px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .mh-res-cell { padding: 0 3px; border-right: 1px solid var(--border); min-width: 0; }
+  .mh-res-cell:last-child { border-right: none; }
+  .mh-res-lbl { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+  .mh-res-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mh-mtc-sub {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mh-mtc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mh-mtc-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-mtc-title small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+  .mh-mtc-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-mtc-pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mh-mtc-side-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .mh-mtc-side-inputs {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 5px;
+  }
+  .mh-mtc-side-inputs .mh-input { background: var(--surface); }
+  .mh-dmz-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--surface-blue);
+    border: 1px solid rgba(22, 90, 125, 0.25);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-legacy-note {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--surface-blue);
+    border: 1px solid rgba(22, 90, 125, 0.25);
+    border-radius: 8px;
+    padding: 6px 9px;
+  }
+
   /* Flat Ledger Calculation Rows (Exact Screenshot 5 & Report Summary) */
   .ledger-band {
     background: var(--surface-band);
@@ -3078,15 +3428,160 @@
     </div>
 
     <!-- Manual Hydrostatics Inputs (shown only when Manual selected) -->
-    <div id="svManualHydroBox" class="pad-x stack-8" style="display:none;padding-top:10px;padding-bottom:10px;background:var(--surface);border-bottom:1px solid var(--border)">
-      <div class="grid-3">
-        <div class="sand-field"><label for="sv_mDisp">Disp (t)</label><input type="text" class="num-in" inputmode="text" id="sv_mDisp" /></div>
-        <div class="sand-field"><label for="sv_mTpc">TPC (t/cm)</label><input type="text" class="num-in" inputmode="text" id="sv_mTpc" /></div>
-        <div class="sand-field"><label for="sv_mLcf">LCF (m)</label><input type="text" class="num-in" inputmode="text" id="sv_mLcf" /></div>
+    <div id="svManualHydroBox" class="mh-wrap">
+      <!-- Target Draft & Manual Bracket Step Strip -->
+      <div class="mh-step-bar">
+        <span class="mh-step-lbl">Mớn tra bảng D: <strong id="sv_mhTargetDraft">—</strong></span>
+        <div class="mh-step-ctrl">
+          <label for="sv_mStep" style="font-size:11px;font-weight:700;color:var(--text-muted)">Bước cận:</label>
+          <div class="mh-step-box">
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mStep" placeholder="0.5" aria-label="Bước cận bảng thủy tĩnh (m)" />
+            <span class="mh-step-unit">m</span>
+          </div>
+          <button type="button" class="mh-step-apply" id="btnApplyMhStep">Điền cận</button>
+        </div>
       </div>
-      <div class="grid-2">
-        <div class="sand-field"><label for="sv_mMctM">MCTC @ d−0.50m</label><input type="text" class="num-in" inputmode="text" id="sv_mMctM" /></div>
-        <div class="sand-field"><label for="sv_mMctP">MCTC @ d+0.50m</label><input type="text" class="num-in" inputmode="text" id="sv_mMctP" /></div>
+
+      <div id="sv_mhLegacyNote" class="mh-legacy-note"></div>
+
+      <!-- Card 1: Lower & Upper Bounds for Disp, TPC, LCF / LCA -->
+      <div class="mh-card">
+        <div class="mh-card-head">
+          <div>
+            <div class="mh-card-title">1. Disp • TPC • LCF (Cận dưới / Cận trên)</div>
+            <div class="mh-card-sub">Nội suy tại D = <strong id="sv_mhTargetD1">—</strong> <span id="sv_mhFactorD1"></span></div>
+          </div>
+          <div class="mini-mode-toggle" id="svManualLcfTypeToggle">
+            <button type="button" data-val="lcf" class="active">LCF (⊗)</button>
+            <button type="button" data-val="lca">LCA (AP)</button>
+          </div>
+        </div>
+        <div class="mh-card-body">
+          <div id="sv_mhWarn1" class="mh-warn"></div>
+
+          <div class="mh-grid-head">
+            <span>Cận</span>
+            <span>Draft (m)</span>
+            <span>Disp (mt)</span>
+            <span>TPC</span>
+            <span id="sv_mhLcfColHdr">LCF (m)</span>
+          </div>
+          <div class="mh-grid-row">
+            <span class="mh-row-tag">Dưới d₁</span>
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDraftLo" placeholder="d₁" aria-label="Lower Draft" />
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDispLo" placeholder="Disp₁" aria-label="Lower Displacement" />
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mTpcLo" placeholder="TPC₁" aria-label="Lower TPC" />
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mLcfLo" placeholder="LCF₁" aria-label="Lower LCF or LCA" />
+          </div>
+          <div class="mh-grid-row">
+            <span class="mh-row-tag">Trên d₂</span>
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDraftHi" placeholder="d₂" aria-label="Upper Draft" />
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDispHi" placeholder="Disp₂" aria-label="Upper Displacement" />
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mTpcHi" placeholder="TPC₂" aria-label="Upper TPC" />
+            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mLcfHi" placeholder="LCF₂" aria-label="Upper LCF or LCA" />
+          </div>
+
+          <!-- Inline LCA -> LCF Confirmation Box -->
+          <div id="sv_mhLcaConfirmBox" class="mh-lca-confirm">
+            <div class="mh-lca-confirm-title" id="sv_mhLcaConfirmTitle">Xác nhận chuyển đổi LCA → LCF</div>
+            <div class="mh-lca-confirm-desc" id="sv_mhLcaConfirmDesc"></div>
+            <div class="mh-lca-preview" id="sv_mhLcaPreview"></div>
+            <div class="mh-lca-actions">
+              <button type="button" class="mh-lca-btn-ok" id="btnConfirmManualLca">✓ Xác nhận chuyển sang LCF</button>
+              <button type="button" class="mh-lca-btn-keep" id="btnKeepManualLcf">Giữ nguyên LCF</button>
+            </div>
+          </div>
+
+          <!-- Confirmed LCA -> LCF Active Badge -->
+          <div id="sv_mhLcaDoneBadge" class="mh-lca-done">
+            <span id="sv_mhLcaDoneText"></span>
+            <button type="button" class="mh-lca-reset" id="btnResetManualLca">Đổi lại</button>
+          </div>
+
+          <!-- Live Interpolated Summary Strip (Block 1) -->
+          <div class="mh-result-strip">
+            <div class="mh-res-cell">
+              <div class="mh-res-lbl">Disp @ D</div>
+              <div class="mh-res-val" id="sv_mhResDisp">—</div>
+            </div>
+            <div class="mh-res-cell">
+              <div class="mh-res-lbl">TPC @ D</div>
+              <div class="mh-res-val" id="sv_mhResTpc">—</div>
+            </div>
+            <div class="mh-res-cell">
+              <div class="mh-res-lbl">LCF (⊗ +Aft)</div>
+              <div class="mh-res-val" id="sv_mhResLcf">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Separate Box for MTC +0.50m & MTC -0.50m Interpolation -->
+      <div class="mh-card">
+        <div class="mh-card-head">
+          <div>
+            <div class="mh-card-title">2. Nội suy MTC ±0.50 m</div>
+            <div class="mh-card-sub">Nhập riêng cận dưới &amp; cận trên cho D+0.50m và D−0.50m</div>
+          </div>
+          <span class="mh-mtc-val" id="sv_mhHdrDmz">dM/dZ: —</span>
+        </div>
+        <div class="mh-card-body">
+          <!-- MTC +0.50m -->
+          <div class="mh-mtc-sub">
+            <div class="mh-mtc-head">
+              <span class="mh-mtc-title">MTC @ D + 0.50 m <small id="sv_mhTargetP">(—)</small></span>
+              <span class="mh-mtc-val" id="sv_mhResMctP">—</span>
+            </div>
+            <div id="sv_mhWarnP" class="mh-warn"></div>
+            <div class="mh-mtc-pair-grid">
+              <div>
+                <div class="mh-mtc-side-lbl">Cận dưới (d₁ • MTC₁)</div>
+                <div class="mh-mtc-side-inputs">
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_dLo" placeholder="d₁" aria-label="MTC +0.5m Lower Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_vLo" placeholder="MTC₁" aria-label="MTC +0.5m Lower Value" />
+                </div>
+              </div>
+              <div>
+                <div class="mh-mtc-side-lbl">Cận trên (d₂ • MTC₂)</div>
+                <div class="mh-mtc-side-inputs">
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_dHi" placeholder="d₂" aria-label="MTC +0.5m Upper Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_vHi" placeholder="MTC₂" aria-label="MTC +0.5m Upper Value" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MTC -0.50m -->
+          <div class="mh-mtc-sub">
+            <div class="mh-mtc-head">
+              <span class="mh-mtc-title">MTC @ D − 0.50 m <small id="sv_mhTargetM">(—)</small></span>
+              <span class="mh-mtc-val" id="sv_mhResMctM">—</span>
+            </div>
+            <div id="sv_mhWarnM" class="mh-warn"></div>
+            <div class="mh-mtc-pair-grid">
+              <div>
+                <div class="mh-mtc-side-lbl">Cận dưới (d₁ • MTC₁)</div>
+                <div class="mh-mtc-side-inputs">
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_dLo" placeholder="d₁" aria-label="MTC -0.5m Lower Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_vLo" placeholder="MTC₁" aria-label="MTC -0.5m Lower Value" />
+                </div>
+              </div>
+              <div>
+                <div class="mh-mtc-side-lbl">Cận trên (d₂ • MTC₂)</div>
+                <div class="mh-mtc-side-inputs">
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_dHi" placeholder="d₂" aria-label="MTC -0.5m Upper Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_vHi" placeholder="MTC₂" aria-label="MTC -0.5m Upper Value" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diff of MTC Footer Strip -->
+          <div class="mh-dmz-strip">
+            <span>Difference of MTC (MTC +0.5m − MTC −0.5m)</span>
+            <span id="sv_mhResDmz">—</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -4754,6 +5249,19 @@
     return out;
   }
 
+  const MANUAL_HYDRO_DEFAULTS = {
+    mStep: "",
+    mDraftLo: "", mDraftHi: "",
+    mDispLo: "", mDispHi: "",
+    mTpcLo: "", mTpcHi: "",
+    mLcfLo: "", mLcfHi: "",
+    mLcfType: "lcf",
+    mLcaConfirmed: "",
+    mLcaDismissed: "",
+    mMctP_dLo: "", mMctP_vLo: "", mMctP_dHi: "", mMctP_vHi: "",
+    mMctM_dLo: "", mMctM_vLo: "", mMctM_dHi: "", mMctM_vHi: ""
+  };
+
   function makeDefaultState(holdCount = 9) {
     const p = VESSEL_PRESETS[holdCount];
     return {
@@ -4793,9 +5301,9 @@
       showLcgSection: false,
       showHydroSection: false,
       surveys: [
-        Object.assign({}, p.surveys[0], { ab: Object.assign({}, p.surveys[0].ab) }),
-        Object.assign({}, p.surveys[1], { ab: Object.assign({}, p.surveys[1].ab) }),
-        Object.assign({}, p.surveys[2], { ab: Object.assign({}, p.surveys[2].ab) })
+        Object.assign({}, MANUAL_HYDRO_DEFAULTS, p.surveys[0], { ab: Object.assign({}, p.surveys[0].ab) }),
+        Object.assign({}, MANUAL_HYDRO_DEFAULTS, p.surveys[1], { ab: Object.assign({}, p.surveys[1].ab) }),
+        Object.assign({}, MANUAL_HYDRO_DEFAULTS, p.surveys[2], { ab: Object.assign({}, p.surveys[2].ab) })
       ],
       signatures: [
         { pos: "Left", enabled: true, label: "Chief Officer", name: "" },
@@ -5037,7 +5545,7 @@
   const IS_STANDALONE = IS_IOS_APP || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
 
   const SIGNED_NUM_IDS = new Set([
-    "sv_mLcf", "sv_constant", "v_constant", "tr_reqTrim",
+    "sv_mLcfLo", "sv_mLcfHi", "sv_constant", "v_constant", "tr_reqTrim",
     "m_aA", "m_mA", "m_fA", "m_aB", "m_mB", "m_fB"
   ]);
 
@@ -5832,6 +6340,148 @@
     return changed;
   }
 
+  function evaluateManualHydro(sv, lookupDraft, lbp) {
+    const interpManual = (target, loD, loV, hiD, hiV) => {
+      if (![target, loD, loV, hiD, hiV].every(Number.isFinite)) return { ok: false, val: NaN, factor: NaN, extrap: false, reason: "missing" };
+      if (hiD < loD) return { ok: false, val: NaN, factor: NaN, extrap: false, reason: "order" };
+      if (Math.abs(hiD - loD) < 1e-9) {
+        return Math.abs(target - loD) < 1e-4
+          ? { ok: true, val: loV, factor: 0, extrap: false, reason: "" }
+          : { ok: false, val: NaN, factor: NaN, extrap: false, reason: "order" };
+      }
+      const f = (target - loD) / (hiD - loD);
+      const extrap = (target < loD - 1e-6) || (target > hiD + 1e-6);
+      return { ok: true, val: loV + f * (hiV - loV), factor: f, extrap, reason: "" };
+    };
+
+    const targetP = lookupDraft + 0.5;
+    const targetM = lookupDraft - 0.5;
+
+    const hasB1Bracket = [
+      sv.mDraftLo, sv.mDraftHi, sv.mDispLo, sv.mDispHi,
+      sv.mTpcLo, sv.mTpcHi, sv.mLcfLo, sv.mLcfHi
+    ].some((x) => String(x || "").trim() !== "");
+
+    const hasB2Bracket = [
+      sv.mMctP_dLo, sv.mMctP_vLo, sv.mMctP_dHi, sv.mMctP_vHi,
+      sv.mMctM_dLo, sv.mMctM_vLo, sv.mMctM_dHi, sv.mMctM_vHi
+    ].some((x) => String(x || "").trim() !== "");
+
+    const lcfType = sv.mLcfType === "lca" ? "lca" : "lcf";
+    const lcaConfirmed = sv.mLcaConfirmed === "1" || sv.mLcaConfirmed === true;
+    const lcaDismissed = sv.mLcaDismissed === "1" || sv.mLcaDismissed === true;
+
+    let d1 = num(sv.mDraftLo), d2 = num(sv.mDraftHi);
+    let lcf1Raw = num(sv.mLcfLo), lcf2Raw = num(sv.mLcfHi);
+    const lcf1Conv = (Number.isFinite(lbp) && lbp > 0 && Number.isFinite(lcf1Raw)) ? (lbp / 2.0 - lcf1Raw) : NaN;
+    const lcf2Conv = (Number.isFinite(lbp) && lbp > 0 && Number.isFinite(lcf2Raw)) ? (lbp / 2.0 - lcf2Raw) : NaN;
+    const looksLikeLca = Number.isFinite(lbp) && lbp > 0 && (
+      (Number.isFinite(lcf1Raw) && Math.abs(lcf1Raw) >= lbp * 0.25) ||
+      (Number.isFinite(lcf2Raw) && Math.abs(lcf2Raw) >= lbp * 0.25)
+    );
+    const needsLcaConfirm = hasB1Bracket && (
+      (lcfType === "lca" && !lcaConfirmed) ||
+      (lcfType === "lcf" && looksLikeLca && !lcaDismissed)
+    );
+
+    const b1OrderErr = Number.isFinite(d1) && Number.isFinite(d2) && (
+      d2 < d1 || (Math.abs(d2 - d1) < 1e-9 && Math.abs(lookupDraft - d1) >= 1e-4)
+    );
+    const f1 = (Number.isFinite(d1) && Number.isFinite(d2) && d2 > d1) ? (lookupDraft - d1) / (d2 - d1) : NaN;
+    const extrap1 = Number.isFinite(f1) && (lookupDraft < d1 - 1e-6 || lookupDraft > d2 + 1e-6);
+
+    let disp = NaN, tpc = NaN, lcfSurvey = NaN, lcfRaw = NaN;
+    let usedLegacyB1 = false;
+
+    if (hasB1Bracket) {
+      const dispRes = interpManual(lookupDraft, d1, num(sv.mDispLo), d2, num(sv.mDispHi));
+      const tpcRes = interpManual(lookupDraft, d1, num(sv.mTpcLo), d2, num(sv.mTpcHi));
+      disp = dispRes.val;
+      tpc = tpcRes.val;
+      if (lcfType === "lca" && lcaConfirmed) {
+        const lcfRes = interpManual(lookupDraft, d1, lcf1Conv, d2, lcf2Conv);
+        lcfSurvey = lcfRes.val;
+        lcfRaw = lcfRes.val;
+      } else if (!needsLcaConfirm) {
+        const lcfRes = interpManual(lookupDraft, d1, lcf1Raw, d2, lcf2Raw);
+        lcfSurvey = lcfRes.val;
+        lcfRaw = lcfRes.val;
+      }
+    } else {
+      const legDisp = num(sv.mDisp), legTpc = num(sv.mTpc), legLcf = num(sv.mLcf);
+      if (legDisp > 0 && legTpc > 0 && Number.isFinite(legLcf)) {
+        usedLegacyB1 = true;
+        disp = legDisp;
+        tpc = legTpc;
+        lcfRaw = legLcf;
+        lcfSurvey = lcfMidshipAftPos(legLcf, lbp);
+      }
+    }
+
+    let mctP = NaN, mctM = NaN, usedLegacyB2 = false;
+    let mctPExtrap = false, mctMExtrap = false, mctPOrderErr = false, mctMOrderErr = false;
+    const pLoD = num(sv.mMctP_dLo), pHiD = num(sv.mMctP_dHi);
+    const mLoD = num(sv.mMctM_dLo), mHiD = num(sv.mMctM_dHi);
+
+    if (hasB2Bracket) {
+      mctPOrderErr = Number.isFinite(pLoD) && Number.isFinite(pHiD) && (
+        pHiD < pLoD || (Math.abs(pHiD - pLoD) < 1e-9 && Math.abs(targetP - pLoD) >= 1e-4)
+      );
+      mctMOrderErr = Number.isFinite(mLoD) && Number.isFinite(mHiD) && (
+        mHiD < mLoD || (Math.abs(mHiD - mLoD) < 1e-9 && Math.abs(targetM - mLoD) >= 1e-4)
+      );
+      const resP = interpManual(targetP, pLoD, num(sv.mMctP_vLo), pHiD, num(sv.mMctP_vHi));
+      const resM = interpManual(targetM, mLoD, num(sv.mMctM_vLo), mHiD, num(sv.mMctM_vHi));
+      mctP = resP.val;
+      mctPExtrap = !!resP.extrap;
+      mctM = resM.val;
+      mctMExtrap = !!resM.extrap;
+    } else {
+      const legP = num(sv.mMctP), legM = num(sv.mMctM);
+      if (legP > 0 && legM > 0) {
+        usedLegacyB2 = true;
+        mctP = legP;
+        mctM = legM;
+      }
+    }
+
+    const dmz = (Number.isFinite(mctP) && Number.isFinite(mctM)) ? (mctP - mctM) : NaN;
+    const mtcMean = (Number.isFinite(mctP) && Number.isFinite(mctM)) ? ((mctM + mctP) / 2.0) : NaN;
+
+    let error = "";
+    if (b1OrderErr) {
+      error = "Cận trên d₂ phải lớn hơn cận dưới d₁ ở mục Disp / TPC / LCF.";
+    } else if (needsLcaConfirm && Number.isFinite(lcf1Raw) && Number.isFinite(lcf2Raw)) {
+      error = "Vui lòng xác nhận chuyển đổi LCA → LCF (hoặc Giữ nguyên LCF) ở mục Manual Hydrostatics.";
+    } else if (!(disp > 0) || !(tpc > 0) || !Number.isFinite(lcfSurvey)) {
+      error = "Nhập đầy đủ cận dưới & cận trên (Draft, Disp, TPC, LCF/LCA) để nội suy.";
+    } else if (mctPOrderErr || mctMOrderErr) {
+      error = "Cận trên d₂ phải lớn hơn cận dưới d₁ ở mục nội suy MTC ±0.50m.";
+    } else if (!(mctP > 0) || !(mctM > 0)) {
+      error = "Nhập đầy đủ cận dưới & cận trên cho cả MTC +0.50m và MTC −0.50m.";
+    }
+
+    const valid = !error;
+    const lcaTag = (hasB1Bracket && lcfType === "lca" && lcaConfirmed) ? " • LCA→LCF" : "";
+    const note = (usedLegacyB1 && usedLegacyB2)
+      ? `Manual (Legacy direct) @ ${fmt(lookupDraft, 4)}m`
+      : `Manual Interp${lcaTag} @ ${fmt(lookupDraft, 4)}m`;
+
+    return {
+      lookupDraft, targetP, targetM, lbp,
+      hasB1Bracket, hasB2Bracket, usedLegacyB1, usedLegacyB2,
+      d1, d2, f1, extrap1, b1OrderErr,
+      pLoD, pHiD, mLoD, mHiD,
+      lcfType, lcaConfirmed, lcaDismissed, looksLikeLca, needsLcaConfirm,
+      lcf1Raw, lcf2Raw, lcf1Conv, lcf2Conv,
+      disp, tpc, lcfRaw, lcfSurvey,
+      mctP, mctPExtrap, mctPOrderErr,
+      mctM, mctMExtrap, mctMOrderErr,
+      dmz, mtcMean,
+      valid, error, note
+    };
+  }
+
   function computeSurveyStage(stageIdx) {
     const sv = state.surveys[stageIdx];
     const lbp = num(state.s_lbp);
@@ -5907,18 +6557,20 @@
       aft, mid, fwd, apparentTrim, trueTrim, meanOfMeans, quarterMean, hogSag, lookupDraft
     };
 
-    let disp, tpc, lcfRaw, mctM, mctP, mtcMean = NaN, hydroNote = "";
+    let disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean = NaN, hydroNote = "", manualInfo = null;
     if (sv.hydroMode === "manual") {
-      disp = num(sv.mDisp);
-      tpc = num(sv.mTpc);
-      lcfRaw = num(sv.mLcf);
-      mctM = num(sv.mMctM);
-      mctP = num(sv.mMctP);
-      if (!(disp > 0) || !(tpc > 0) || !Number.isFinite(lcfRaw) || !(mctM > 0) || !(mctP > 0)) {
-        return { valid: false, geom, error: "Enter all manual Hydrostatic values (Disp, TPC, LCF, MCTC ±0.50m)." };
+      manualInfo = evaluateManualHydro(sv, lookupDraft, lbp);
+      if (!manualInfo.valid) {
+        return { valid: false, geom, manualInfo, error: manualInfo.error };
       }
-      mtcMean = (mctM + mctP) / 2.0;
-      hydroNote = "Manual Hydrostatics";
+      disp = manualInfo.disp;
+      tpc = manualInfo.tpc;
+      lcfRaw = manualInfo.lcfRaw;
+      lcfSurvey = manualInfo.lcfSurvey;
+      mctM = manualInfo.mctM;
+      mctP = manualInfo.mctP;
+      mtcMean = manualInfo.mtcMean;
+      hydroNote = manualInfo.note;
     } else {
       if (!cachedFullHydro) buildTrimmingTable();
       const fh = cachedFullHydro;
@@ -5932,23 +6584,22 @@
         return { valid: false, geom, error: "Hydrostatic table requires valid Displacement column (Disp > 0)." };
       }
       disp = c.disp; tpc = c.tpc; lcfRaw = c.lcf; mctM = lo.mtc; mctP = hi.mtc; mtcMean = c.mtc;
+      lcfSurvey = lcfMidshipAftPos(lcfRaw, lbp);
       const outOfRange = (lookupDraft - 0.5 < fh.minDraft - 1e-4) || (lookupDraft + 0.5 > fh.maxDraft + 1e-4);
       hydroNote = outOfRange
         ? `Table (${fmt(fh.minDraft, 2)}–${fmt(fh.maxDraft, 2)}m • clamped)`
         : `Table (${fh.rows.length} rows) @ ${fmt(lookupDraft, 3)}m`;
     }
 
-    const lcfSurvey = lcfMidshipAftPos(lcfRaw, lbp);
-
     const refDens = num(state.v_refDens);
     const dockDens = num(sv.dens);
-    if (!(refDens > 0)) return { valid: false, geom, error: "Table water density must be > 0." };
-    if (!(dockDens > 0)) return { valid: false, geom, error: "Enter Dock Water Density > 0 (e.g. 1.025)." };
+    if (!(refDens > 0)) return { valid: false, geom, manualInfo, error: "Table water density must be > 0." };
+    if (!(dockDens > 0)) return { valid: false, geom, manualInfo, error: "Enter Dock Water Density > 0 (e.g. 1.025)." };
 
     const bw = optNum(sv.bw), fw = optNum(sv.fw), hsfo = optNum(sv.hsfo), vlsfo = optNum(sv.vlsfo),
           lsmgo = optNum(sv.lsmgo), lo = optNum(sv.lo), other = optNum(sv.other);
     if ([bw, fw, hsfo, vlsfo, lsmgo, lo, other].some((v) => !Number.isFinite(v) || v < 0)) {
-      return { valid: false, geom, error: "Deductions must be >= 0." };
+      return { valid: false, geom, manualInfo, error: "Deductions must be >= 0." };
     }
     const deductibles = bw + fw + hsfo + vlsfo + lsmgo + lo + other;
 
@@ -5968,6 +6619,7 @@
       valid: true,
       date: sv.date || "",
       geom,
+      manualInfo,
       hydro: { disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean, dmz: mctP - mctM, note: hydroNote },
       dockDens,
       refDens,
@@ -6646,7 +7298,16 @@
     // Sync inputs without disrupting focused field
     const map = {
       sv_ap: sv.ap, sv_as: sv.as, sv_mp: sv.mp, sv_ms: sv.ms, sv_fp: sv.fp, sv_fs: sv.fs,
-      sv_dens: sv.dens, sv_mDisp: sv.mDisp, sv_mTpc: sv.mTpc, sv_mLcf: sv.mLcf, sv_mMctM: sv.mMctM, sv_mMctP: sv.mMctP,
+      sv_dens: sv.dens,
+      sv_mStep: sv.mStep,
+      sv_mDraftLo: sv.mDraftLo, sv_mDraftHi: sv.mDraftHi,
+      sv_mDispLo: sv.mDispLo, sv_mDispHi: sv.mDispHi,
+      sv_mTpcLo: sv.mTpcLo, sv_mTpcHi: sv.mTpcHi,
+      sv_mLcfLo: sv.mLcfLo, sv_mLcfHi: sv.mLcfHi,
+      sv_mMctP_dLo: sv.mMctP_dLo, sv_mMctP_vLo: sv.mMctP_vLo,
+      sv_mMctP_dHi: sv.mMctP_dHi, sv_mMctP_vHi: sv.mMctP_vHi,
+      sv_mMctM_dLo: sv.mMctM_dLo, sv_mMctM_vLo: sv.mMctM_vLo,
+      sv_mMctM_dHi: sv.mMctM_dHi, sv_mMctM_vHi: sv.mMctM_vHi,
       sv_bw: sv.bw, sv_fw: sv.fw, sv_hsfo: sv.hsfo, sv_vlsfo: sv.vlsfo, sv_lsmgo: sv.lsmgo, sv_lo: sv.lo, sv_other: sv.other,
       v_constant: state.v_constant, sv_constant: state.v_constant
     };
@@ -6730,6 +7391,115 @@
     setSegActive("svHydroModeToggle", sv.hydroMode);
     $("svManualHydroBox").style.display = sv.hydroMode === "manual" ? "flex" : "none";
     $("sv_hydroStatusLbl").textContent = res.valid ? res.hydro.note : (res.error || "Check inputs");
+
+    if (sv.hydroMode === "manual") {
+      const mi = res.manualInfo || (res.geom ? evaluateManualHydro(sv, res.geom.lookupDraft, res.geom.lbp) : null);
+      const lcfMode = sv.mLcfType === "lca" ? "lca" : "lcf";
+      setSegActive("svManualLcfTypeToggle", lcfMode);
+      $("sv_mhLcfColHdr").textContent = lcfMode === "lca" ? "LCA (m)" : "LCF (m)";
+      $("sv_mLcfLo").placeholder = lcfMode === "lca" ? "LCA₁" : "LCF₁";
+      $("sv_mLcfHi").placeholder = lcfMode === "lca" ? "LCA₂" : "LCF₂";
+      $("sv_mLcfLo").classList.toggle("mh-lca-active", lcfMode === "lca");
+      $("sv_mLcfHi").classList.toggle("mh-lca-active", lcfMode === "lca");
+
+      const dTarget = res.geom ? res.geom.lookupDraft : NaN;
+      $("sv_mhTargetDraft").textContent = Number.isFinite(dTarget) ? `${fmt(dTarget, 4)} m` : "—";
+      $("sv_mhTargetD1").textContent = Number.isFinite(dTarget) ? `${fmt(dTarget, 4)} m` : "—";
+      $("sv_mhTargetP").textContent = Number.isFinite(dTarget) ? `(${fmt(dTarget + 0.5, 4)} m)` : "(—)";
+      $("sv_mhTargetM").textContent = Number.isFinite(dTarget) ? `(${fmt(dTarget - 0.5, 4)} m)` : "(—)";
+
+      // Factor & Block 1 warning
+      if (mi && Number.isFinite(mi.f1)) {
+        $("sv_mhFactorD1").textContent = `(f = ${(mi.f1 * 100).toFixed(1)}%)`;
+      } else {
+        $("sv_mhFactorD1").textContent = "";
+      }
+
+      const w1 = $("sv_mhWarn1");
+      if (mi && mi.b1OrderErr) {
+        w1.textContent = "Cận trên d₂ phải lớn hơn cận dưới d₁.";
+        w1.style.display = "block";
+      } else if (mi && mi.extrap1) {
+        w1.textContent = `Cảnh báo: D (${fmt(mi.lookupDraft, 4)} m) nằm ngoài khoảng [${fmt(mi.d1, 2)}, ${fmt(mi.d2, 2)}] — đang ngoại suy.`;
+        w1.style.display = "block";
+      } else {
+        w1.style.display = "none";
+      }
+
+      // Legacy backup notice
+      const legNote = $("sv_mhLegacyNote");
+      if (mi && (mi.usedLegacyB1 || mi.usedLegacyB2)) {
+        legNote.textContent = "Đang dùng số liệu nhập trực tiếp từ bản lưu cũ. Bạn có thể nhập cận dưới / cận trên bên dưới để chuyển sang nội suy.";
+        legNote.style.display = "block";
+      } else {
+        legNote.style.display = "none";
+      }
+
+      // LCA -> LCF confirmation box & confirmed badge
+      const confirmBox = $("sv_mhLcaConfirmBox");
+      const doneBadge = $("sv_mhLcaDoneBadge");
+      const btnConfirmLca = $("btnConfirmManualLca");
+      const hasBothLcf = !!(mi && Number.isFinite(mi.lbp) && mi.lbp > 0 && Number.isFinite(mi.lcf1Raw) && Number.isFinite(mi.lcf2Raw));
+      if (btnConfirmLca) {
+        btnConfirmLca.disabled = !hasBothLcf;
+        btnConfirmLca.style.opacity = hasBothLcf ? "1" : "0.5";
+      }
+      if (mi && mi.needsLcaConfirm && hasBothLcf) {
+        $("sv_mhLcaConfirmTitle").textContent = lcfMode === "lca"
+          ? "Xác nhận chuyển đổi LCA (từ AP) → LCF (⊗ +Aft)"
+          : "Phát hiện giá trị lớn — có phải LCA (đo từ AP)?";
+        $("sv_mhLcaConfirmDesc").textContent = `Với LBP = ${fmt(mi.lbp, 2)} m (LBP/2 = ${fmt(mi.lbp / 2.0, 2)} m), công thức chuyển sang LCF (⊗ +Aft / −Fwd): LCF = LBP/2 − LCA.`;
+        $("sv_mhLcaPreview").textContent = `d₁: ${fmt(mi.lcf1Raw, 2)} → ${fmtSigned(mi.lcf1Conv, 2)} m  |  d₂: ${fmt(mi.lcf2Raw, 2)} → ${fmtSigned(mi.lcf2Conv, 2)} m`;
+        confirmBox.style.display = "flex";
+      } else if (mi && mi.needsLcaConfirm && lcfMode === "lca") {
+        $("sv_mhLcaConfirmTitle").textContent = "Chế độ LCA (đo từ AP)";
+        $("sv_mhLcaConfirmDesc").textContent = `Nhập đủ cả LCA₁ và LCA₂ để xem trước và xác nhận chuyển đổi sang LCF = LBP/2 − LCA.`;
+        $("sv_mhLcaPreview").textContent = Number.isFinite(mi.lbp) ? `LBP = ${fmt(mi.lbp, 2)} m • LBP/2 = ${fmt(mi.lbp / 2.0, 2)} m` : "Nhập LBP trong Edit Vessel.";
+        confirmBox.style.display = "flex";
+      } else {
+        confirmBox.style.display = "none";
+      }
+
+      if (mi && lcfMode === "lca" && mi.lcaConfirmed && Number.isFinite(mi.lcf1Conv) && Number.isFinite(mi.lcf2Conv)) {
+        $("sv_mhLcaDoneText").textContent = `✓ LCA → LCF (⊗ +Aft): ${fmtSigned(mi.lcf1Conv, 2)} m / ${fmtSigned(mi.lcf2Conv, 2)} m`;
+        doneBadge.style.display = "flex";
+      } else {
+        doneBadge.style.display = "none";
+      }
+
+      // Live interpolated Block 1 values
+      $("sv_mhResDisp").textContent = (mi && Number.isFinite(mi.disp)) ? `${fmtComma(mi.disp, 1)} mt` : "—";
+      $("sv_mhResTpc").textContent = (mi && Number.isFinite(mi.tpc)) ? `${fmt(mi.tpc, 2)} t/cm` : "—";
+      $("sv_mhResLcf").textContent = (mi && Number.isFinite(mi.lcfSurvey)) ? `${fmtSigned(mi.lcfSurvey, 2)} m` : "—";
+
+      // Block 2 (MTC ±0.50m) warnings & live values
+      const wP = $("sv_mhWarnP");
+      if (mi && mi.mctPOrderErr) {
+        wP.textContent = "Cận trên d₂ phải lớn hơn cận dưới d₁ (MTC +0.50m).";
+        wP.style.display = "block";
+      } else if (mi && mi.mctPExtrap) {
+        wP.textContent = `Cảnh báo: D+0.50m (${fmt(mi.targetP, 4)} m) nằm ngoài [${fmt(mi.pLoD, 2)}, ${fmt(mi.pHiD, 2)}] — đang ngoại suy.`;
+        wP.style.display = "block";
+      } else {
+        wP.style.display = "none";
+      }
+
+      const wM = $("sv_mhWarnM");
+      if (mi && mi.mctMOrderErr) {
+        wM.textContent = "Cận trên d₂ phải lớn hơn cận dưới d₁ (MTC −0.50m).";
+        wM.style.display = "block";
+      } else if (mi && mi.mctMExtrap) {
+        wM.textContent = `Cảnh báo: D−0.50m (${fmt(mi.targetM, 4)} m) nằm ngoài [${fmt(mi.mLoD, 2)}, ${fmt(mi.mHiD, 2)}] — đang ngoại suy.`;
+        wM.style.display = "block";
+      } else {
+        wM.style.display = "none";
+      }
+
+      $("sv_mhResMctP").textContent = (mi && Number.isFinite(mi.mctP)) ? `${fmtComma(mi.mctP, 1)} t·m/cm` : "—";
+      $("sv_mhResMctM").textContent = (mi && Number.isFinite(mi.mctM)) ? `${fmtComma(mi.mctM, 1)} t·m/cm` : "—";
+      $("sv_mhResDmz").textContent = (mi && Number.isFinite(mi.dmz)) ? `${fmtSigned(mi.dmz, 1)} t·m/cm` : "—";
+      $("sv_mhHdrDmz").textContent = (mi && Number.isFinite(mi.dmz)) ? `dM/dZ: ${fmtSigned(mi.dmz, 1)}` : "dM/dZ: —";
+    }
 
     // Sticky Deductibles Total Bar
     const dTot = optNum(sv.bw) + optNum(sv.fw) + optNum(sv.hsfo) + optNum(sv.vlsfo) + optNum(sv.lsmgo) + optNum(sv.lo) + optNum(sv.other);
@@ -9741,27 +10511,39 @@
       v_targetCargo: "12500",
       marks: { aA: "-4", mA: "0", fA: "2", aB: "-6", mB: "-0.5", fB: "3", lbmA: "144", lbmB: "141" },
       surveys: [
-        {
+        Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
           date: "2026-11-16",
           fp: "4.90", fs: "4.96", mp: "5.17", ms: "5.23", ap: "5.46", as: "5.52",
           ab: { aft: "A", mid: "A", fwd: "A" },
           hydroMode: "manual", mDisp: "14820", mTpc: "28.4", mLcf: "1.3", mMctM: "180", mMctP: "196",
+          mStep: "1.0", mDraftLo: "5.00", mDraftHi: "6.00", mDispLo: "14242", mDispHi: "17082",
+          mTpcLo: "28.00", mTpcHi: "30.00", mLcfLo: "1.50", mLcfHi: "0.50",
+          mMctP_dLo: "5.00", mMctP_vLo: "184.7", mMctP_dHi: "6.00", mMctP_vHi: "200.7",
+          mMctM_dLo: "4.00", mMctM_vLo: "168.7", mMctM_dHi: "5.00", mMctM_vHi: "184.7",
           dens: "1.018", bw: "1250", fw: "80", hsfo: "180", vlsfo: "0", lsmgo: "35", lo: "5", other: "30"
-        },
-        {
+        }),
+        Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
           date: "2026-11-18",
           fp: "6.40", fs: "6.44", mp: "6.66", ms: "6.70", ap: "6.92", as: "6.96",
           ab: { aft: "A", mid: "A", fwd: "A" },
           hydroMode: "manual", mDisp: "19450", mTpc: "31.8", mLcf: "-0.3", mMctM: "212", mMctP: "232",
+          mStep: "1.0", mDraftLo: "6.00", mDraftHi: "7.00", mDispLo: "17287", mDispHi: "20467",
+          mTpcLo: "30.40", mTpcHi: "32.45", mLcfLo: "0.40", mLcfHi: "-0.65",
+          mMctP_dLo: "7.00", mMctP_vLo: "228.4", mMctP_dHi: "8.00", mMctP_vHi: "248.4",
+          mMctM_dLo: "6.00", mMctM_vLo: "208.4", mMctM_dHi: "7.00", mMctM_vHi: "228.4",
           dens: "1.020", bw: "750", fw: "74", hsfo: "170", vlsfo: "0", lsmgo: "33", lo: "5", other: "30"
-        },
-        {
+        }),
+        Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
           date: "2026-11-20",
           fp: "7.72", fs: "7.76", mp: "7.96", ms: "8.00", ap: "8.24", as: "8.28",
           ab: { aft: "A", mid: "A", fwd: "A" },
           hydroMode: "manual", mDisp: "23760", mTpc: "34.8", mLcf: "-1.6", mMctM: "240", mMctP: "264",
+          mStep: "1.0", mDraftLo: "7.00", mDraftHi: "8.00", mDispLo: "20336", mDispHi: "23816",
+          mTpcLo: "32.80", mTpcHi: "34.83", mLcfLo: "-0.60", mLcfHi: "-1.62",
+          mMctP_dLo: "8.00", mMctP_vLo: "252.4", mMctP_dHi: "9.00", mMctP_vHi: "276.4",
+          mMctM_dLo: "7.00", mMctM_vLo: "228.4", mMctM_dHi: "8.00", mMctM_vHi: "252.4",
           dens: "1.022", bw: "430", fw: "68", hsfo: "160", vlsfo: "0", lsmgo: "32", lo: "4", other: "30"
-        }
+        })
       ]
     });
     if (fleet) {
@@ -10143,7 +10925,7 @@
 
     if (newVesselTemplate === "blank") {
       const today = new Date().toISOString().slice(0, 10);
-      fresh.surveys = [0, 1, 2].map(() => ({
+      fresh.surveys = [0, 1, 2].map(() => Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
         date: today,
         ap: "", as: "", mp: "", ms: "", fp: "", fs: "",
         ab: { aft: "A", mid: "A", fwd: "A" },
@@ -10743,15 +11525,109 @@
     // Survey & Deductibles stage inputs (Initial=0, Intermediate=1, Final=2)
     const svFieldMap = {
       sv_ap: "ap", sv_as: "as", sv_mp: "mp", sv_ms: "ms", sv_fp: "fp", sv_fs: "fs",
-      sv_dens: "dens", sv_mDisp: "mDisp", sv_mTpc: "mTpc", sv_mLcf: "mLcf", sv_mMctM: "mMctM", sv_mMctP: "mMctP",
+      sv_dens: "dens",
+      sv_mStep: "mStep",
+      sv_mDraftLo: "mDraftLo", sv_mDraftHi: "mDraftHi",
+      sv_mDispLo: "mDispLo", sv_mDispHi: "mDispHi",
+      sv_mTpcLo: "mTpcLo", sv_mTpcHi: "mTpcHi",
+      sv_mLcfLo: "mLcfLo", sv_mLcfHi: "mLcfHi",
+      sv_mMctP_dLo: "mMctP_dLo", sv_mMctP_vLo: "mMctP_vLo",
+      sv_mMctP_dHi: "mMctP_dHi", sv_mMctP_vHi: "mMctP_vHi",
+      sv_mMctM_dLo: "mMctM_dLo", sv_mMctM_vLo: "mMctM_vLo",
+      sv_mMctM_dHi: "mMctM_dHi", sv_mMctM_vHi: "mMctM_vHi",
       sv_bw: "bw", sv_fw: "fw", sv_hsfo: "hsfo", sv_vlsfo: "vlsfo", sv_lsmgo: "lsmgo", sv_lo: "lo", sv_other: "other"
     };
     Object.keys(svFieldMap).forEach((id) => {
-      $(id).addEventListener("input", (e) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("input", (e) => {
         const idx = activeSurveyIdx();
-        state.surveys[idx][svFieldMap[id]] = e.target.value;
+        const key = svFieldMap[id];
+        state.surveys[idx][key] = e.target.value;
+        if (key === "mLcfLo" || key === "mLcfHi") {
+          state.surveys[idx].mLcaDismissed = "";
+        }
         saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
       });
+    });
+
+    // Manual Hydrostatics bracket step auto-fill from user-entered step
+    const applyManualBracketStep = () => {
+      const idx = activeSurveyIdx();
+      const sv = state.surveys[idx];
+      const rawStep = String($("sv_mStep").value || sv.mStep || "").trim();
+      const step = num(rawStep);
+      if (!(step > 0)) {
+        showToast("Nhập bước cận > 0 m (ví dụ: 0.1, 0.2, 0.5, 1.0)");
+        return;
+      }
+      const stageCalc = computeSurveyStage(idx);
+      const d = stageCalc && stageCalc.geom ? stageCalc.geom.lookupDraft : NaN;
+      if (!Number.isFinite(d) || d <= 0) {
+        showToast("Nhập đủ 6 mớn nước trước để tự điền mốc cận");
+        return;
+      }
+      const normStr = rawStep.replace(",", ".");
+      const dotIdx = normStr.indexOf(".");
+      const dec = dotIdx >= 0 ? Math.min(4, Math.max(2, normStr.length - dotIdx - 1)) : 2;
+      const bracket = (t) => {
+        const loRaw = Math.floor((t + 1e-9) / step) * step;
+        const lo = Math.max(0, Math.round(loRaw * 1e6) / 1e6);
+        const hi = Math.round((lo + step) * 1e6) / 1e6;
+        return [lo.toFixed(dec), hi.toFixed(dec)];
+      };
+      const [dLo, dHi] = bracket(d);
+      const [pLo, pHi] = bracket(d + 0.5);
+      const [mLo, mHi] = bracket(d - 0.5);
+      sv.mStep = rawStep;
+      sv.mDraftLo = dLo; sv.mDraftHi = dHi;
+      sv.mMctP_dLo = pLo; sv.mMctP_dHi = pHi;
+      sv.mMctM_dLo = mLo; sv.mMctM_dHi = mHi;
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+      showToast(`Đã điền mốc cận theo bước ${rawStep} m`);
+    };
+    $("btnApplyMhStep").addEventListener("click", applyManualBracketStep);
+    $("sv_mStep").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyManualBracketStep();
+      }
+    });
+
+    // Manual Hydrostatics LCF vs LCA mode toggle & confirmation controls
+    $("svManualLcfTypeToggle").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const idx = activeSurveyIdx();
+      const sv = state.surveys[idx];
+      sv.mLcfType = b.dataset.val === "lca" ? "lca" : "lcf";
+      sv.mLcaConfirmed = "";
+      sv.mLcaDismissed = "";
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+    });
+    $("btnConfirmManualLca").addEventListener("click", () => {
+      const idx = activeSurveyIdx();
+      const sv = state.surveys[idx];
+      sv.mLcfType = "lca";
+      sv.mLcaConfirmed = "1";
+      sv.mLcaDismissed = "";
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+      showToast("Đã xác nhận chuyển đổi LCA → LCF (⊗ +Aft)");
+    });
+    $("btnKeepManualLcf").addEventListener("click", () => {
+      const idx = activeSurveyIdx();
+      const sv = state.surveys[idx];
+      sv.mLcfType = "lcf";
+      sv.mLcaConfirmed = "";
+      sv.mLcaDismissed = "1";
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+    });
+    $("btnResetManualLca").addEventListener("click", () => {
+      const idx = activeSurveyIdx();
+      const sv = state.surveys[idx];
+      sv.mLcaConfirmed = "";
+      sv.mLcaDismissed = "";
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
     });
 
     // Constant input in Survey tab (bi-directionally linked to Deductibles tab #v_constant)
