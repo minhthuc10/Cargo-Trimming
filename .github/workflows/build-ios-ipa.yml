@@ -1,4 +1,4 @@
-name: Build iOS IPA (Unsigned)
+name: Build iOS SwiftUI IPA (Rust UniFFI, Unsigned)
 
 on:
   workflow_dispatch:
@@ -18,54 +18,25 @@ permissions:
 
 jobs:
   build-ipa:
-    name: Build Universal iOS/iPadOS IPA
+    name: Build Universal iOS/iPadOS SwiftUI IPA
     runs-on: ${{ inputs.macos_runner || 'macos-15-intel' }}
-    timeout-minutes: 25
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v7
+      - name: Set up Rust toolchain with iOS targets
+        uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
 
-      - name: Build Liquid Glass Web Bundle & Sync to iOS
-        run: |
-          npm --prefix web ci
-          npm --prefix web run typecheck
-          npm --prefix web run build
-          python3 scripts/build_liquid_glass.py
+      - name: Run Rust Core Tests
+        working-directory: rust
+        run: cargo test --workspace
 
-      - name: Verify Version Parity
-        run: |
-          python3 - <<'PY'
-          import re, sys
-          tpl = open("web/src/app-template.html", encoding="utf-8").read()
-          gradle = open("app/build.gradle.kts", encoding="utf-8").read()
-          ios_yml = open("ios/project.yml", encoding="utf-8").read()
-          sw_js = open("docs/sw.js", encoding="utf-8").read()
-          m_app = re.search(r'const\s+APP_VERSION\s*=\s*"([^"]+)"', tpl)
-          m_android = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
-          m_android_code = re.search(r'versionCode\s*=\s*(\d+)', gradle)
-          m_ios = re.search(r'MARKETING_VERSION:\s*"([^"]+)"', ios_yml)
-          m_ios_code = re.search(r'CURRENT_PROJECT_VERSION:\s*"?(\d+)"?', ios_yml)
-          m_sw = re.search(r'CACHE_NAME\s*=\s*"[^"]*-v([^"]+)"', sw_js)
-          v_app = m_app.group(1) if m_app else ""
-          v_android = m_android.group(1) if m_android else ""
-          c_android = m_android_code.group(1) if m_android_code else ""
-          v_ios = m_ios.group(1) if m_ios else ""
-          c_ios = m_ios_code.group(1) if m_ios_code else ""
-          v_sw = m_sw.group(1) if m_sw else ""
-          print(f"App={v_app}, Android={v_android}({c_android}), iOS={v_ios}({c_ios}), SW={v_sw}")
-          if not v_android or len({v_app, v_android, v_ios, v_sw}) != 1:
-              sys.exit(f"Version mismatch: App={v_app}, Android={v_android}, iOS={v_ios}, SW={v_sw}")
-          if not c_android or c_android != c_ios:
-              sys.exit(f"Build number mismatch: Android versionCode={c_android}, iOS CURRENT_PROJECT_VERSION={c_ios}")
-          PY
+      - name: Build Rust XCFramework & Swift Bindings
+        run: bash scripts/build_rust_ios.sh
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -95,7 +66,6 @@ jobs:
         run: |
           APP_PATH="build/Build/Products/Release-iphoneos/DraftTrim.app"
           test -d "$APP_PATH"
-          test -f "$APP_PATH/Web/index.html"
           rm -rf Payload DraftTrim-iOS-unsigned.ipa
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/

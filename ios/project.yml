@@ -24,9 +24,9 @@ targets:
           - Info.plist
           - Web
           - Web/**
-      - path: DraftTrim/Web
-        type: folder
-        buildPhase: resources
+    dependencies:
+      - framework: Frameworks/MaritimeFfiFFI.xcframework
+        embed: false
     settings:
       base:
         INFOPLIST_FILE: DraftTrim/Info.plist

@@ -1,5 +1,6 @@
 plugins {
   alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -44,7 +45,7 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
   buildFeatures {
-    compose = false
+    compose = true
     aidl = false
     buildConfig = false
     shaders = false
@@ -62,6 +63,16 @@ kotlin {
 }
 
 dependencies {
+  implementation(platform(libs.compose.bom))
+  implementation(libs.compose.ui)
+  implementation(libs.compose.ui.graphics)
+  implementation(libs.compose.material3)
+  implementation(libs.compose.material.icons)
+  implementation(libs.activity.compose)
+  implementation(libs.lifecycle.viewmodel.compose)
+  implementation("net.java.dev.jna:jna:5.15.0@aar")
+  implementation(libs.gson)
+
   testImplementation(libs.junit)
   testImplementation(libs.json)
 }

@@ -1,0 +1,9 @@
+[bindings.kotlin]
+package_name = "com.maritime.cargotrimming.ffi"
+cdylib_name = "maritime_ffi"
+
+[bindings.swift]
+module_name = "MaritimeFfi"
+ffi_module_name = "MaritimeFfiFFI"
+cdylib_name = "maritime_ffi"
+omit_localized_helper = false

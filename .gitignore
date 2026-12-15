@@ -17,6 +17,9 @@
 ios/DraftTrim.xcodeproj
 ios/build
 ios/Payload
+ios/Frameworks/MaritimeFfiFFI.xcframework
+app/src/main/jniLibs/
+rust/target/
 __pycache__/
 *.pyc
 web/node_modules/
@@ -26,4 +29,3 @@ release.keystore
 *.jks
 *.p12
 *.mobileprovision
-
