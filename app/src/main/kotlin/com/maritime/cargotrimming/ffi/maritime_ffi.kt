@@ -1191,26 +1191,26 @@ sealed class MaritimeFfiException: kotlin.Exception() {
     
     class InvalidInput(
         
-        val `message`: kotlin.String
+        val `reason`: kotlin.String
         ) : MaritimeFfiException() {
         override val message
-            get() = "message=${ `message` }"
+            get() = "reason=${ `reason` }"
     }
     
     class Calculation(
         
-        val `message`: kotlin.String
+        val `reason`: kotlin.String
         ) : MaritimeFfiException() {
         override val message
-            get() = "message=${ `message` }"
+            get() = "reason=${ `reason` }"
     }
     
     class Serialization(
         
-        val `message`: kotlin.String
+        val `reason`: kotlin.String
         ) : MaritimeFfiException() {
         override val message
-            get() = "message=${ `message` }"
+            get() = "reason=${ `reason` }"
     }
     
 
@@ -1247,17 +1247,17 @@ public object FfiConverterTypeMaritimeFfiError : FfiConverterRustBuffer<Maritime
             is MaritimeFfiException.InvalidInput -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
-                + FfiConverterString.allocationSize(value.`message`)
+                + FfiConverterString.allocationSize(value.`reason`)
             )
             is MaritimeFfiException.Calculation -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
-                + FfiConverterString.allocationSize(value.`message`)
+                + FfiConverterString.allocationSize(value.`reason`)
             )
             is MaritimeFfiException.Serialization -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
-                + FfiConverterString.allocationSize(value.`message`)
+                + FfiConverterString.allocationSize(value.`reason`)
             )
         }
     }
@@ -1266,17 +1266,17 @@ public object FfiConverterTypeMaritimeFfiError : FfiConverterRustBuffer<Maritime
         when(value) {
             is MaritimeFfiException.InvalidInput -> {
                 buf.putInt(1)
-                FfiConverterString.write(value.`message`, buf)
+                FfiConverterString.write(value.`reason`, buf)
                 Unit
             }
             is MaritimeFfiException.Calculation -> {
                 buf.putInt(2)
-                FfiConverterString.write(value.`message`, buf)
+                FfiConverterString.write(value.`reason`, buf)
                 Unit
             }
             is MaritimeFfiException.Serialization -> {
                 buf.putInt(3)
-                FfiConverterString.write(value.`message`, buf)
+                FfiConverterString.write(value.`reason`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

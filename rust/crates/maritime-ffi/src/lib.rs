@@ -11,23 +11,23 @@ uniffi::setup_scaffolding!();
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum MaritimeFfiError {
-    #[error("Invalid JSON input: {message}")]
-    InvalidInput { message: String },
-    #[error("Calculation error: {message}")]
-    Calculation { message: String },
-    #[error("Serialization error: {message}")]
-    Serialization { message: String },
+    #[error("Invalid JSON input: {reason}")]
+    InvalidInput { reason: String },
+    #[error("Calculation error: {reason}")]
+    Calculation { reason: String },
+    #[error("Serialization error: {reason}")]
+    Serialization { reason: String },
 }
 
 fn parse_json<T: for<'de> Deserialize<'de>>(s: &str) -> Result<T, MaritimeFfiError> {
     serde_json::from_str(s).map_err(|e| MaritimeFfiError::InvalidInput {
-        message: e.to_string(),
+        reason: e.to_string(),
     })
 }
 
 fn to_json<T: Serialize>(v: &T) -> Result<String, MaritimeFfiError> {
     serde_json::to_string(v).map_err(|e| MaritimeFfiError::Serialization {
-        message: e.to_string(),
+        reason: e.to_string(),
     })
 }
 
@@ -132,7 +132,7 @@ pub fn build_trimming_table_json(vessel_json: String) -> Result<String, Maritime
         vessel.lcf_keep_ap,
     )
     .ok_or_else(|| MaritimeFfiError::Calculation {
-        message: "Insufficient hydrostatic data or invalid LBP to build Trimming Table.".to_string(),
+        reason: "Insufficient hydrostatic data or invalid LBP to build Trimming Table.".to_string(),
     })?;
     to_json(&table)
 }

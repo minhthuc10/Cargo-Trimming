@@ -17,12 +17,12 @@ struct TrimmingTableView: View {
                         ScrollView(.horizontal) {
                             VStack(alignment: .leading, spacing: 0) {
                                 HStack(spacing: 8) {
-                                    Text("Draft").frame(width: 56, alignment: .leading).bold()
-                                    Text("TPC").frame(width: 48, alignment: .trailing).bold()
-                                    Text("MTC").frame(width: 56, alignment: .trailing).bold()
-                                    Text("LCF").frame(width: 52, alignment: .trailing).bold()
+                                    Text("Draft").bold().frame(width: 56, alignment: .leading)
+                                    Text("TPC").bold().frame(width: 48, alignment: .trailing)
+                                    Text("MTC").bold().frame(width: 56, alignment: .trailing)
+                                    Text("LCF").bold().frame(width: 52, alignment: .trailing)
                                     ForEach(store.vessel.holds) { h in
-                                        Text("\(h.name) ΔA/ΔF").frame(width: 96, alignment: .trailing).bold()
+                                        Text("\(h.name) ΔA/ΔF").bold().frame(width: 96, alignment: .trailing)
                                     }
                                 }
                                 .font(.caption2)
@@ -31,7 +31,7 @@ struct TrimmingTableView: View {
 
                                 ForEach(tt.rows) { row in
                                     HStack(spacing: 8) {
-                                        Text("\(fmt(row.draft, 2))m").frame(width: 56, alignment: .leading).bold()
+                                        Text("\(fmt(row.draft, 2))m").bold().frame(width: 56, alignment: .leading)
                                         Text(fmt(row.tpc, 1)).frame(width: 48, alignment: .trailing)
                                         Text(fmt(row.mtc, 0)).frame(width: 56, alignment: .trailing)
                                         Text(fmtSigned(row.lcf, 2)).frame(width: 52, alignment: .trailing)

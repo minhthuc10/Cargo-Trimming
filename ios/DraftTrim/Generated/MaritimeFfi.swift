@@ -477,11 +477,11 @@ public enum MaritimeFfiError: Swift.Error {
 
     
     
-    case InvalidInput(message: String
+    case InvalidInput(reason: String
     )
-    case Calculation(message: String
+    case Calculation(reason: String
     )
-    case Serialization(message: String
+    case Serialization(reason: String
     )
 }
 
@@ -500,13 +500,13 @@ public struct FfiConverterTypeMaritimeFfiError: FfiConverterRustBuffer {
 
         
         case 1: return .InvalidInput(
-            message: try FfiConverterString.read(from: &buf)
+            reason: try FfiConverterString.read(from: &buf)
             )
         case 2: return .Calculation(
-            message: try FfiConverterString.read(from: &buf)
+            reason: try FfiConverterString.read(from: &buf)
             )
         case 3: return .Serialization(
-            message: try FfiConverterString.read(from: &buf)
+            reason: try FfiConverterString.read(from: &buf)
             )
 
          default: throw UniffiInternalError.unexpectedEnumCase
@@ -520,19 +520,19 @@ public struct FfiConverterTypeMaritimeFfiError: FfiConverterRustBuffer {
 
         
         
-        case let .InvalidInput(message):
+        case let .InvalidInput(reason):
             writeInt(&buf, Int32(1))
-            FfiConverterString.write(message, into: &buf)
+            FfiConverterString.write(reason, into: &buf)
             
         
-        case let .Calculation(message):
+        case let .Calculation(reason):
             writeInt(&buf, Int32(2))
-            FfiConverterString.write(message, into: &buf)
+            FfiConverterString.write(reason, into: &buf)
             
         
-        case let .Serialization(message):
+        case let .Serialization(reason):
             writeInt(&buf, Int32(3))
-            FfiConverterString.write(message, into: &buf)
+            FfiConverterString.write(reason, into: &buf)
             
         }
     }
