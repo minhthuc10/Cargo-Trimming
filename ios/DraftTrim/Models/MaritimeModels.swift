@@ -563,48 +563,114 @@ struct LoadableConstraint: Codable, Equatable, Identifiable {
     }
 }
 
+struct LoadableHoldRow: Codable, Equatable, Identifiable {
+    var id: Int { idx }
+    var idx: Int
+    var name: String
+    var enabled: Bool = true
+    var capM3: Double = 0
+    var rawSf: Double = 0
+    var sfM3Mt: Double? = nil
+    var maxMt: Double = 0
+    var shareMt: Double = 0
+
+    enum CodingKeys: String, CodingKey {
+        case idx, name, enabled
+        case capM3 = "cap_m3", rawSf = "raw_sf", sfM3Mt = "sf_m3_mt"
+        case maxMt = "max_mt", shareMt = "share_mt"
+    }
+}
+
 struct LoadablePortResult: Codable, Equatable, Identifiable {
     var id: Int { idx }
     var idx: Int
     var name: String
     var role: String
     var isStart: Bool
+    var dOut: Double = 0
+    var dEca: Double = 0
+    var pDays: Double = 0
+    var legHsfo: Double = 0
+    var legVlsfo: Double = 0
+    var legMgo: Double = 0
+    var legFwCons: Double = 0
+    var legFwMade: Double = 0
     var arrRob: RobSnapshot
     var depRob: RobSnapshot
+    var arrDens: Double = 1.025
+    var depDens: Double = 1.025
+    var arrDisp: Double = 0
+    var depDisp: Double = 0
+    var arrCargo: Double = 0
+    var depCargo: Double = 0
     var estArrDraft: Double?
     var estDepDraft: Double?
+    var dwaM: Double = 0
+    var fwaM: Double = 0
+    var dispMax: Double? = nil
+    var wLimit: Double? = nil
 
     enum CodingKeys: String, CodingKey {
         case idx, name, role
-        case isStart = "is_start", arrRob = "arr_rob", depRob = "dep_rob"
+        case isStart = "is_start", dOut = "d_out", dEca = "d_eca", pDays = "p_days"
+        case legHsfo = "leg_hsfo", legVlsfo = "leg_vlsfo", legMgo = "leg_mgo"
+        case legFwCons = "leg_fw_cons", legFwMade = "leg_fw_made"
+        case arrRob = "arr_rob", depRob = "dep_rob"
+        case arrDens = "arr_dens", depDens = "dep_dens"
+        case arrDisp = "arr_disp", depDisp = "dep_disp"
+        case arrCargo = "arr_cargo", depCargo = "dep_cargo"
         case estArrDraft = "est_arr_draft", estDepDraft = "est_dep_draft"
+        case dwaM = "dwa_m", fwaM = "fwa_m", dispMax = "disp_max", wLimit = "w_limit"
     }
 }
 
 struct LoadableResult: Codable, Equatable {
     var valid: Bool = false
     var error: String? = nil
+    var missingFwCap: Bool = false
     var seaDays: Double = 0
     var inportDays: Double = 0
     var totalDays: Double = 0
+    var totDistOut: Double = 0
+    var totDistEca: Double = 0
+    var totHsfo: Double = 0
+    var totVlsfo: Double = 0
+    var totMgo: Double = 0
+    var totFwCons: Double = 0
+    var totFwMade: Double = 0
+    var totFwNet: Double = 0
     var startRob: RobSnapshot = RobSnapshot()
     var reqStartRob: ReqStartRob = ReqStartRob()
     var robWarnings: [String] = []
+    var robOverrideWarnings: [String] = []
     var portResults: [LoadablePortResult] = []
+    var holdRows: [LoadableHoldRow] = []
+    var totalCapM3: Double = 0
     var wCubic: Double = 0
+    var constraints: [LoadableConstraint] = []
     var governing: LoadableConstraint? = nil
+    var marginMt: Double = 0
     var wLoadable: Double = 0
+    var totalFixedLoaded: Double = 0
+    var totalVoyCargo: Double = 0
     var cubicFillPct: Double? = nil
+    var anyClamped: Bool = false
     var estDepDraft: Double? = nil
     var estArrDraft: Double? = nil
 
     enum CodingKeys: String, CodingKey {
-        case valid, error, governing
+        case valid, error, constraints, governing
+        case missingFwCap = "missing_fw_cap"
         case seaDays = "sea_days", inportDays = "inport_days", totalDays = "total_days"
+        case totDistOut = "tot_dist_out", totDistEca = "tot_dist_eca"
+        case totHsfo = "tot_hsfo", totVlsfo = "tot_vlsfo", totMgo = "tot_mgo"
+        case totFwCons = "tot_fw_cons", totFwMade = "tot_fw_made", totFwNet = "tot_fw_net"
         case startRob = "start_rob", reqStartRob = "req_start_rob"
-        case robWarnings = "rob_warnings", portResults = "port_results"
-        case wCubic = "w_cubic", wLoadable = "w_loadable"
-        case cubicFillPct = "cubic_fill_pct"
+        case robWarnings = "rob_warnings", robOverrideWarnings = "rob_override_warnings"
+        case portResults = "port_results", holdRows = "hold_rows", totalCapM3 = "total_cap_m3"
+        case wCubic = "w_cubic", marginMt = "margin_mt", wLoadable = "w_loadable"
+        case totalFixedLoaded = "total_fixed_loaded", totalVoyCargo = "total_voy_cargo"
+        case cubicFillPct = "cubic_fill_pct", anyClamped = "any_clamped"
         case estDepDraft = "est_dep_draft", estArrDraft = "est_arr_draft"
     }
 }

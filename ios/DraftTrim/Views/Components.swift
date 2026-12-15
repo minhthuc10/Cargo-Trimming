@@ -270,8 +270,8 @@ struct BulkCarrierProfileView: View {
             ctx.stroke(wl, with: .color(.blue), lineWidth: 1.5)
 
             // AFT / FWD labels
-            ctx.draw(Text("AFT").font(.caption2.bold()).foregroundStyle(.secondary), at: CGPoint(x: 20, y: 12))
-            ctx.draw(Text("FWD").font(.caption2.bold()).foregroundStyle(.secondary), at: CGPoint(x: w - 20, y: 12))
+            ctx.draw(Text("AFT").font(.caption2.bold()).foregroundColor(.secondary), at: CGPoint(x: 20, y: 12))
+            ctx.draw(Text("FWD").font(.caption2.bold()).foregroundColor(.secondary), at: CGPoint(x: w - 20, y: 12))
 
             let tiltDeg = max(-4.5, min(4.5, -trimM * 1.4))
             ctx.translateBy(x: w / 2, y: waterY)
