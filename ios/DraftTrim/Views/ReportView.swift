@@ -3,131 +3,270 @@ import UIKit
 
 struct ReportView: View {
     @EnvironmentObject var store: MaritimeStore
-    @State private var shareItem: ShareFileItem? = nil
+    @State private var showVoyageEditor = false
+    @State private var sharePdfUrl: URL? = nil
 
-    private var modeSelection: String {
-        if store.reportIsCompare && store.comparePair == "0-2" { return "cmp_fin" }
-        if store.reportIsCompare && store.comparePair == "0-1" { return "cmp_int" }
-        return "single"
+    private var modeBinding: Binding<String> {
+        Binding(
+            get: {
+                if store.reportIsCompare && store.comparePair == "0-2" { return "cmp_fin" }
+                if store.reportIsCompare && store.comparePair == "0-1" { return "cmp_int" }
+                return "single"
+            },
+            set: { key in
+                switch key {
+                case "cmp_fin":
+                    store.comparePair = "0-2"
+                    store.reportIsCompare = true
+                case "cmp_int":
+                    store.comparePair = "0-1"
+                    store.reportIsCompare = true
+                default:
+                    store.reportIsCompare = false
+                    store.reportSingleStageIdx = store.activeSurveyStage
+                }
+                store.recomputeAll()
+            }
+        )
     }
 
     var body: some View {
         let s = store.strings
         let rpt = store.reportModel
+        let dateStageIdx = store.reportIsCompare ? (store.comparePair == "0-1" ? 1 : 2) : max(0, min(2, store.reportSingleStageIdx))
 
         ScrollView {
             VStack(spacing: 12) {
-                Picker("Report Mode", selection: Binding(
-                    get: { modeSelection },
-                    set: { k in
-                        switch k {
-                        case "cmp_fin":
-                            store.comparePair = "0-2"
-                            store.reportIsCompare = true
-                        case "cmp_int":
-                            store.comparePair = "0-1"
-                            store.reportIsCompare = true
-                        default:
-                            store.reportIsCompare = false
-                            store.reportSingleStageIdx = store.activeSurveyStage
-                        }
-                        store.recomputeAll()
-                    }
-                )) {
-                    Text("Init → Final").tag("cmp_fin")
-                    Text("Init → Inter").tag("cmp_int")
-                    Text("Single").tag("single")
+                Picker("Report Mode", selection: modeBinding) {
+                    Text(s.compareInitFinal).tag("cmp_fin")
+                    Text(s.compareInitInter).tag("cmp_int")
+                    Text(s.singleStage).tag("single")
                 }
                 .pickerStyle(.segmented)
 
-                HStack(spacing: 10) {
-                    Button {
-                        UIPasteboard.general.string = store.plainTextReport()
-                        store.toastMessage = "Report copied"
-                    } label: {
-                        Label(s.copyText, systemImage: "doc.on.doc")
-                            .frame(maxWidth: .infinity)
+                if !store.reportIsCompare {
+                    Picker("Stage", selection: $store.reportSingleStageIdx) {
+                        Text(s.stageInitial).tag(0)
+                        Text(s.stageIntermediate).tag(1)
+                        Text(s.stageFinal).tag(2)
                     }
-                    .buttonStyle(.bordered)
-
-                    Button {
-                        if let pdfData = store.pdfReportData() {
-                            let safe = store.vessel.name.replacingOccurrences(of: " ", with: "_")
-                            shareItem = writeTempShareFile(data: pdfData, fileName: "\(safe)-DraftSurvey.pdf")
-                        }
-                    } label: {
-                        Label(s.sharePdf, systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
+                    .pickerStyle(.segmented)
+                    .onChange(of: store.reportSingleStageIdx) { _ in store.recomputeAll() }
                 }
 
-                // Navy Header Banner
+                // Export, Print A4 (AirPrint), and Copy Actions (Liquid Glass buttons!)
+                HStack(spacing: 8) {
+                    Button(s.copyTextReport) {
+                        UIPasteboard.general.string = store.plainTextReport()
+                        store.showToast("Report copied")
+                    }
+                    .font(.caption.bold())
+                    .maritimeGlassButton()
+                    .frame(maxWidth: .infinity)
+
+                    Button(s.printA4) {
+                        if let data = store.pdfReportData() {
+                            let safe = store.vessel.name.replacingOccurrences(of: #"[^A-Za-z0-9_-]"#, with: "_", options: .regularExpression)
+                            AirPrintHelper.printPdf(data: data, jobName: "\(safe.isEmpty ? "Draft-Survey" : safe)-Report")
+                        }
+                    }
+                    .font(.caption.bold())
+                    .maritimeGlassButton()
+                    .frame(maxWidth: .infinity)
+
+                    Button(s.exportPdfA4) {
+                        if let data = store.pdfReportData() {
+                            let safe = store.vessel.name.replacingOccurrences(of: #"[^A-Za-z0-9_-]"#, with: "_", options: .regularExpression)
+                            if let url = TempFileWriter.writeTempFile(data: data, fileName: "\(safe.isEmpty ? "Draft-Survey" : safe)-Report.pdf") {
+                                sharePdfUrl = url
+                            }
+                        }
+                    }
+                    .font(.caption.bold())
+                    .maritimeGlassButton(prominent: true)
+                    .frame(maxWidth: .infinity)
+                }
+
+                // Save Survey Archive Row
+                HStack(spacing: 8) {
+                    Button("💾 \(s.saveSurvey)") { store.saveSurveySheetPresented = true }
+                        .font(.caption.bold())
+                        .maritimeGlassButton()
+                        .frame(maxWidth: .infinity)
+
+                    Button("\(s.savedSurveys) (\(store.savedSurveys.count))") { store.savedSurveysPresented = true }
+                        .font(.caption.bold())
+                        .maritimeGlassButton()
+                        .frame(maxWidth: .infinity)
+                }
+
+                // Inline Editable Voyage & Survey Details
+                MaritimeCard(title: "Voyage & Survey Details") {
+                    DisclosureGroup(
+                        "\(store.vessel.pol.isEmpty ? "POL —" : store.vessel.pol) → \(store.vessel.pod.isEmpty ? "POD —" : store.vessel.pod) • \(store.vessel.cargoDesc.isEmpty ? "Bulk Cargo" : store.vessel.cargoDesc)",
+                        isExpanded: $showVoyageEditor
+                    ) {
+                        VStack(spacing: 6) {
+                            HStack(spacing: 8) {
+                                TextField("POL", text: $store.vessel.pol)
+                                    .textFieldStyle(.roundedBorder)
+                                    .onChange(of: store.vessel.pol) { _ in store.recomputeAll() }
+                                TextField("POD", text: $store.vessel.pod)
+                                    .textFieldStyle(.roundedBorder)
+                                    .onChange(of: store.vessel.pod) { _ in store.recomputeAll() }
+                            }
+                            HStack(spacing: 8) {
+                                TextField("Date (YYYY-MM-DD)", text: $store.surveys[dateStageIdx].date)
+                                    .textFieldStyle(.roundedBorder)
+                                    .onChange(of: store.surveys[dateStageIdx].date) { _ in store.recomputeAll() }
+                                OptDoubleField(title: "Target B/L", value: $store.vessel.targetCargo, decimals: 1) { store.recomputeAll() }
+                            }
+                            TextField("Cargo Description", text: $store.vessel.cargoDesc)
+                                .textFieldStyle(.roundedBorder)
+                                .onChange(of: store.vessel.cargoDesc) { _ in store.recomputeAll() }
+                        }
+                        .padding(.top, 4)
+                    }
+                    .font(.caption)
+                }
+
+                // Report Banner (Maritime Navy + Liquid Glass feel)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(rpt.title)
                         .font(.headline.bold())
-                        .foregroundColor(.white)
-                    HStack {
-                        ForEach(rpt.banner.indices, id: \.self) { i in
+                        .foregroundStyle(.white)
+                    HStack(spacing: 10) {
+                        ForEach(Array(rpt.banner.enumerated()), id: \.offset) { _, b in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(rpt.banner[i].label).font(.caption2).foregroundColor(.white.opacity(0.75))
-                                Text(rpt.banner[i].value).font(.caption.bold()).foregroundColor(.white)
+                                Text(b.label).font(.caption2).foregroundStyle(Color.cyan.opacity(0.9))
+                                Text(b.value).font(.caption.bold()).foregroundStyle(.white).lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
                 .padding(14)
-                .background(Color(red: 0.063, green: 0.125, blue: 0.200))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    LinearGradient(
+                        colors: [Color(red: 0.05, green: 0.17, blue: 0.30), Color(red: 0.09, green: 0.27, blue: 0.45)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
 
+                // Full 4-Column Observed & Corrected Drafts Table (Port / Stbd / Mean / Corr)
                 MaritimeCard(title: s.observedDrafts) {
-                    ForEach(rpt.observedRows.indices, id: \.self) { i in
-                        let r = rpt.observedRows[i]
-                        HStack {
-                            Text(r.station).font(.caption.bold()).frame(width: 44, alignment: .leading)
-                            Text("Init: \(r.initCorr)m").font(.caption.monospacedDigit())
-                            Spacer()
-                            if rpt.isCompare {
-                                Text("\(rpt.endColLabel): \(r.endCorr)m").font(.caption.bold().monospacedDigit())
+                    ScrollView(.horizontal, showsIndicators: true) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(spacing: 8) {
+                                rCell("Stn", 40, true)
+                                let pfx = rpt.isCompare ? "Init " : ""
+                                rCell("\(pfx)\(s.portLabel)", 60, true)
+                                rCell("\(pfx)\(s.stbdLabel)", 60, true)
+                                rCell("\(pfx)\(s.meanLabel)", 60, true)
+                                rCell("\(pfx)\(s.corrLabel)", 64, true)
+                                if rpt.isCompare {
+                                    rCell("\(rpt.endColLabel) P", 60, true)
+                                    rCell("\(rpt.endColLabel) S", 60, true)
+                                    rCell("\(rpt.endColLabel) M", 60, true)
+                                    rCell("\(rpt.endColLabel) C", 64, true)
+                                }
+                            }
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 6)
+                            .background(Color.accentColor.opacity(0.14))
+
+                            ForEach(Array(rpt.observedRows.enumerated()), id: \.offset) { idx, r in
+                                HStack(spacing: 8) {
+                                    rCell(r.station, 40, true)
+                                    rCell(r.initPort, 60)
+                                    rCell(r.initStbd, 60)
+                                    rCell(r.initMean, 60)
+                                    rCell(r.initCorr, 64, true)
+                                    if rpt.isCompare {
+                                        rCell(r.endPort, 60)
+                                        rCell(r.endStbd, 60)
+                                        rCell(r.endMean, 60)
+                                        rCell(r.endCorr, 64, true)
+                                    }
+                                }
+                                .padding(.vertical, 5)
+                                .padding(.horizontal, 6)
+                                .background(idx % 2 == 1 ? Color(.tertiarySystemGroupedBackground) : Color.clear)
+                                Divider()
                             }
                         }
-                        Divider()
                     }
                     if !rpt.observedNote.isEmpty {
-                        Text(rpt.observedNote).font(.caption2).foregroundColor(.secondary)
+                        Text(rpt.observedNote).font(.caption2).foregroundStyle(.secondary)
                     }
                 }
 
-                ledgerSection(title: s.surveyResult, items: rpt.calcRows, isCompare: rpt.isCompare)
-                ledgerSection(title: s.deductibles, items: rpt.deductRows, isCompare: rpt.isCompare)
-                ledgerSection(title: s.reportTitle, items: rpt.resultRows, isCompare: rpt.isCompare)
+                // Ledgers
+                LedgerSectionCard(title: s.liveSurveyResult, items: rpt.calcRows, isCompare: rpt.isCompare)
+                LedgerSectionCard(title: s.deductiblesTitle, items: rpt.deductRows, isCompare: rpt.isCompare)
+                LedgerSectionCard(title: s.reportTitle, items: rpt.resultRows, isCompare: rpt.isCompare, glass: true)
 
-                MaritimeCard(title: "Remarks") {
-                    TextField("Survey remarks...", text: Binding(
-                        get: { store.reportRemark },
-                        set: { store.reportRemark = $0; store.recomputeAll() }
-                    ))
-                    .textFieldStyle(.roundedBorder)
+                // Editable 3-Slot Signatures (Fed into Rust A4 PDF!)
+                MaritimeCard(title: "Signatures (A4 PDF)") {
+                    ForEach(store.signatures.indices, id: \.self) { idx in
+                        HStack(spacing: 6) {
+                            Toggle("", isOn: $store.signatures[idx].enabled)
+                                .labelsHidden()
+                                .onChange(of: store.signatures[idx].enabled) { _ in store.recomputeAll() }
+                            TextField(store.signatures[idx].pos, text: $store.signatures[idx].label)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.caption)
+                                .disabled(!store.signatures[idx].enabled)
+                                .onChange(of: store.signatures[idx].label) { _ in store.recomputeAll() }
+                            TextField("Name", text: $store.signatures[idx].name)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.caption)
+                                .disabled(!store.signatures[idx].enabled)
+                                .onChange(of: store.signatures[idx].name) { _ in store.recomputeAll() }
+                        }
+                    }
+                }
+
+                // Remarks
+                MaritimeCard(title: s.remarksLabel) {
+                    TextField("Enter remarks for PDF report...", text: $store.reportRemark, axis: .vertical)
+                        .lineLimit(2...5)
+                        .textFieldStyle(.roundedBorder)
+                        .onChange(of: store.reportRemark) { _ in store.recomputeAll() }
                 }
             }
             .padding(12)
         }
         .background(Color(.systemGroupedBackground))
-        .sheet(item: $shareItem) { item in
-            ActivityShareSheet(activityItems: [item.url])
+        .sheet(isPresented: Binding(get: { sharePdfUrl != nil }, set: { if !$0 { sharePdfUrl = nil } })) {
+            if let url = sharePdfUrl { ShareSheet(items: [url]) }
         }
     }
 
-    @ViewBuilder
-    private func ledgerSection(title: String, items: [SurveyPdfLedgerItem], isCompare: Bool) -> some View {
-        MaritimeCard(title: title) {
-            ForEach(items.indices, id: \.self) { i in
-                let item = items[i]
+    private func rCell(_ text: String, _ width: CGFloat, _ bold: Bool = false) -> some View {
+        Text(text)
+            .font(.caption2.monospacedDigit())
+            .fontWeight(bold ? .bold : .regular)
+            .frame(width: width, alignment: .leading)
+    }
+}
+
+private struct LedgerSectionCard: View {
+    let title: String
+    let items: [SurveyPdfLedgerItem]
+    let isCompare: Bool
+    var glass: Bool = false
+
+    var body: some View {
+        MaritimeCard(title: title, glass: glass) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 if item.itemType == "band" {
                     Text(item.label)
-                        .font(.caption2.bold())
-                        .foregroundColor(.accentColor)
+                        .font(.caption.bold())
+                        .foregroundStyle(Color.accentColor)
                         .padding(.top, 4)
                 } else {
                     let strong = item.tone == "strong"
@@ -135,21 +274,21 @@ struct ReportView: View {
                         Text(item.label)
                             .font(.caption)
                             .fontWeight(strong ? .bold : .regular)
-                        Spacer()
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(item.col1)
                             .font(.caption.monospacedDigit())
                             .fontWeight(strong ? .bold : .semibold)
+                            .frame(width: 96, alignment: .trailing)
                         if isCompare && !item.col2.isEmpty {
                             Text(item.col2)
                                 .font(.caption.monospacedDigit())
                                 .fontWeight(strong ? .bold : .semibold)
-                                .frame(minWidth: 74, alignment: .trailing)
+                                .frame(width: 96, alignment: .trailing)
                         }
                     }
                     .padding(.vertical, 3)
-                    .padding(.horizontal, 6)
-                    .background(strong ? Color.accentColor.opacity(0.14) : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .padding(.horizontal, strong ? 6 : 0)
+                    .background(strong ? Color.accentColor.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
         }

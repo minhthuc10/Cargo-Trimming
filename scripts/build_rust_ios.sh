@@ -10,20 +10,26 @@ HEADERS_TMP="$RUST_DIR/target/ios-headers"
 
 cd "$RUST_DIR"
 
-rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios >/dev/null 2>&1 || true
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim >/dev/null 2>&1 || true
 
 echo "Building maritime-ffi staticlib for iOS device (aarch64-apple-ios)..."
 cargo build --release -p maritime-ffi --target aarch64-apple-ios
 
-echo "Building maritime-ffi staticlib for iOS Simulator (arm64 + x86_64)..."
+echo "Building maritime-ffi staticlib for iOS Simulator (aarch64-apple-ios-sim)..."
 cargo build --release -p maritime-ffi --target aarch64-apple-ios-sim
-cargo build --release -p maritime-ffi --target x86_64-apple-ios
 
-mkdir -p "$RUST_DIR/target/ios-sim-universal"
-lipo -create \
-  "$RUST_DIR/target/aarch64-apple-ios-sim/release/libmaritime_ffi.a" \
-  "$RUST_DIR/target/x86_64-apple-ios/release/libmaritime_ffi.a" \
-  -output "$RUST_DIR/target/ios-sim-universal/libmaritime_ffi.a"
+SIM_LIB="$RUST_DIR/target/aarch64-apple-ios-sim/release/libmaritime_ffi.a"
+if rustup target add x86_64-apple-ios >/dev/null 2>&1 && cargo build --release -p maritime-ffi --target x86_64-apple-ios; then
+  mkdir -p "$RUST_DIR/target/ios-sim-universal"
+  lipo -create \
+    "$RUST_DIR/target/aarch64-apple-ios-sim/release/libmaritime_ffi.a" \
+    "$RUST_DIR/target/x86_64-apple-ios/release/libmaritime_ffi.a" \
+    -output "$RUST_DIR/target/ios-sim-universal/libmaritime_ffi.a"
+  SIM_LIB="$RUST_DIR/target/ios-sim-universal/libmaritime_ffi.a"
+  echo "Built universal iOS Simulator staticlib (arm64 + x86_64)."
+else
+  echo "Skipping x86_64-apple-ios simulator slice (arm64-only SDK such as Xcode 27)."
+fi
 
 echo "Generating Swift UniFFI bindings..."
 rm -rf "$GEN_DIR" "$HEADERS_TMP"
@@ -45,7 +51,7 @@ mkdir -p "$FW_DIR"
 xcodebuild -create-xcframework \
   -library "$RUST_DIR/target/aarch64-apple-ios/release/libmaritime_ffi.a" \
   -headers "$HEADERS_TMP" \
-  -library "$RUST_DIR/target/ios-sim-universal/libmaritime_ffi.a" \
+  -library "$SIM_LIB" \
   -headers "$HEADERS_TMP" \
   -output "$FW_DIR/MaritimeFfiFFI.xcframework"
 

@@ -635,23 +635,37 @@ struct CsvMapping: Codable, Equatable {
 }
 
 struct CsvParsePreview: Codable, Equatable {
-    var valid: Bool
-    var error: String?
-    var hasHeader: Bool
-    var guessedMapping: CsvMapping
+    var valid: Bool = false
+    var error: String? = nil
+    var delimName: String = ""
+    var hasHeader: Bool = true
+    var lineCount: Int = 0
+    var colCount: Int = 0
+    var headers: [String] = []
+    var previewRows: [[String]] = []
+    var guessedMapping: CsvMapping = CsvMapping(draftCol: 0, dispCol: 1, tpcCol: 2, mtcCol: 4, lcfCol: 3)
+
     enum CodingKeys: String, CodingKey {
-        case valid, error
-        case hasHeader = "has_header", guessedMapping = "guessed_mapping"
+        case valid, error, headers
+        case delimName = "delim_name"
+        case hasHeader = "has_header"
+        case lineCount = "line_count"
+        case colCount = "col_count"
+        case previewRows = "preview_rows"
+        case guessedMapping = "guessed_mapping"
     }
 }
 
 struct CsvImportAnalysis: Codable, Equatable {
-    var mode: String
-    var note: String
-    var rawRows: [HydroRow]
-    var convertedRows: [HydroRow]
+    var mode: String = "None"
+    var note: String = ""
+    var duplicateCount: Int = 0
+    var rawRows: [HydroRow] = []
+    var convertedRows: [HydroRow] = []
+
     enum CodingKeys: String, CodingKey {
         case mode, note
+        case duplicateCount = "duplicate_count"
         case rawRows = "raw_rows", convertedRows = "converted_rows"
     }
 }
@@ -721,4 +735,64 @@ struct SurveyPdfReport: Codable, Equatable {
         case deductRows = "deduct_rows", resultRows = "result_rows"
         case pageFooter = "page_footer"
     }
+}
+
+struct TrimLookupResult: Codable, Equatable {
+    var qmDraft: Double = 0
+    var unitW: Double = 100
+    var disp: Double? = nil
+    var tpc: Double = 0
+    var mtc: Double = 0
+    var lcf: Double = 0
+    var holds: [HoldDelta] = []
+    var clamped: Bool = false
+
+    enum CodingKeys: String, CodingKey {
+        case disp, tpc, mtc, lcf, holds, clamped
+        case qmDraft = "qm_draft"
+        case unitW = "unit_w"
+    }
+}
+
+struct ReportSignatureSlot: Codable, Equatable, Identifiable {
+    var id: String { pos }
+    var pos: String
+    var enabled: Bool
+    var label: String
+    var name: String
+
+    static func defaults() -> [ReportSignatureSlot] {
+        [
+            ReportSignatureSlot(pos: "Left", enabled: true, label: "Chief Officer", name: ""),
+            ReportSignatureSlot(pos: "Centre", enabled: true, label: "Master", name: ""),
+            ReportSignatureSlot(pos: "Right", enabled: true, label: "Draft Surveyor", name: "")
+        ]
+    }
+}
+
+struct SavedSurveyRecord: Codable, Equatable, Identifiable {
+    var id: String
+    var name: String
+    var savedAt: String
+    var vesselName: String
+    var imo: String
+    var pol: String
+    var pod: String
+    var cargoDesc: String
+    var targetCargo: Double?
+    var loadedCargoMt: Double?
+    var comparePair: String
+    var reportRemark: String
+    var surveys: [SurveyStageInput]
+}
+
+struct CsvMapperState: Identifiable, Equatable {
+    var id: String = UUID().uuidString
+    var rawText: String
+    var sourceLabel: String
+    var preview: CsvParsePreview
+    var hasHeader: Bool
+    var mapping: CsvMapping
+    var analysis: CsvImportAnalysis
+    var awaitingLcfConfirm: Bool = false
 }

@@ -15,14 +15,15 @@ on:
         required: false
         default: ""
       macos_runner:
-        description: "macOS runner image for iOS IPA build"
+        description: "macOS runner image for iOS IPA build (xcode-27 or macos-26 enables native Liquid Glass)"
         type: choice
         required: false
-        default: "macos-15-intel"
+        default: "xcode-27"
         options:
-          - "macos-15-intel"
-          - "macos-26-intel"
+          - "xcode-27"
+          - "macos-26"
           - "macos-latest"
+          - "macos-15-intel"
 
 permissions:
   contents: read
@@ -161,7 +162,7 @@ jobs:
 
   build-ios:
     name: Build Universal iOS/iPadOS SwiftUI IPA (Rust UniFFI)
-    runs-on: ${{ inputs.macos_runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.macos_runner || 'xcode-27' }}
     timeout-minutes: 35
     needs: [test-rust-and-web]
 
@@ -169,10 +170,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Verify Xcode & iOS SDK Version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-path
+
       - name: Set up Rust toolchain with iOS targets
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
 
       - name: Build Rust XCFramework & Swift Bindings
         run: bash scripts/build_rust_ios.sh

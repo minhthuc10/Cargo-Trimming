@@ -2,7 +2,7 @@ name: DraftTrim
 options:
   bundleIdPrefix: com.maritime
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.0"
 
 settings:
   base:
@@ -17,7 +17,7 @@ targets:
   DraftTrim:
     type: application
     platform: iOS
-    deploymentTarget: "15.0"
+    deploymentTarget: "16.0"
     sources:
       - path: DraftTrim
         excludes:
