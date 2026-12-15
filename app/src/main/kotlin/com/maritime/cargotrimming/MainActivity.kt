@@ -57,8 +57,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maritime.cargotrimming.i18n.stringsFor
 import com.maritime.cargotrimming.ui.screens.CsvMapperDialog
+import com.maritime.cargotrimming.ui.screens.DeleteVesselConfirmDialog
 import com.maritime.cargotrimming.ui.screens.EditVesselScreen
 import com.maritime.cargotrimming.ui.screens.LoadableScreen
 import com.maritime.cargotrimming.ui.screens.MaritimeDrawerContent
@@ -197,12 +200,16 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
         }
     }
 
+    var pendingExportVesselId by remember { mutableStateOf<String?>(null) }
+
     val vesselJsonExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
+        val targetId = pendingExportVesselId
+        pendingExportVesselId = null
         if (uri != null) {
             runCatching {
-                val json = viewModel.exportVesselJson()
+                val json = viewModel.exportVesselJson(targetId)
                 context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                     out.write(json.toByteArray(Charsets.UTF_8))
                     out.flush()
@@ -370,21 +377,30 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
                             ui = ui,
                             strings = strings,
                             vm = viewModel,
-                            onImportCsvClick = { csvImportLauncher.launch(arrayOf("text/*", "application/csv", "*/*")) },
+                            onImportCsvClick = { csvImportLauncher.launch(arrayOf("*/*")) },
                             onCopyCsvClick = { csv -> copyTextToClipboard(context, "Hydrostatic CSV", csv, "CSV copied") },
                             onExportJsonClick = {
-                                val safe = ui.vessel.name.replace(Regex("[^A-Za-z0-9_-]"), "_")
-                                vesselJsonExportLauncher.launch("${safe.ifBlank { "vessel" }}-backup.json")
+                                pendingExportVesselId = ui.activeVesselId
+                                val safe = ui.vessel.name.replace(Regex("[^A-Za-z0-9_-]"), "-")
+                                vesselJsonExportLauncher.launch("${safe.ifBlank { "vessel" }}-vessel.json")
                             },
-                            onImportJsonClick = { jsonImportLauncher.launch(arrayOf("application/json", "text/*", "*/*")) }
+                            onImportJsonClick = { jsonImportLauncher.launch(arrayOf("*/*")) }
                         )
 
                         ActiveOverlay.VESSEL_MANAGER -> VesselManagementScreen(
                             ui = ui,
                             strings = strings,
                             vm = viewModel,
-                            onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
-                            onExportFleetJson = { fleetJsonExportLauncher.launch("maritime-fleet-backup.json") }
+                            onImportJson = { jsonImportLauncher.launch(arrayOf("*/*")) },
+                            onExportFleetJson = {
+                                val svTag = if (ui.savedSurveys.isNotEmpty()) "-surveys-${ui.savedSurveys.size}" else ""
+                                fleetJsonExportLauncher.launch("vessel-fleet-${ui.fleet.size}$svTag.json")
+                            },
+                            onExportVesselJson = { vesselId, vesselName ->
+                                pendingExportVesselId = vesselId
+                                val safe = vesselName.replace(Regex("[^A-Za-z0-9_-]"), "-")
+                                vesselJsonExportLauncher.launch("${safe.ifBlank { "vessel" }}-vessel.json")
+                            }
                         )
 
                         ActiveOverlay.SAVED_SURVEYS -> SavedSurveysScreen(
@@ -437,6 +453,7 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
         SaveSurveyDialog(ui = ui, strings = strings, vm = viewModel)
         NewVesselDialog(ui = ui, strings = strings, vm = viewModel)
         ResetConfirmDialog(ui = ui, strings = strings, vm = viewModel)
+        DeleteVesselConfirmDialog(ui = ui, strings = strings, vm = viewModel)
         ui.csvMapper?.let { state ->
             CsvMapperDialog(state = state, strings = strings, vm = viewModel)
         }

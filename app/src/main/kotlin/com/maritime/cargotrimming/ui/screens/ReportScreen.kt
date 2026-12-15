@@ -287,6 +287,38 @@ fun ReportScreen(
         LedgerCard(title = strings.deductiblesTitle, items = rpt.deductRows, isCompare = rpt.isCompare)
         LedgerCard(title = strings.reportTitle, items = rpt.resultRows, isCompare = rpt.isCompare)
 
+        // Editable Report Signatures (rendered in A4 PDF & Plain-Text Report)
+        MaritimeCard(title = "Signatures (A4 PDF)") {
+            ui.signatures.forEachIndexed { idx, sig ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.Checkbox(
+                        checked = sig.enabled,
+                        onCheckedChange = { chk -> vm.updateSignatureSlot(idx) { it.copy(enabled = chk) } }
+                    )
+                    OutlinedTextField(
+                        value = sig.label,
+                        onValueChange = { s -> vm.updateSignatureSlot(idx) { it.copy(label = s) } },
+                        label = { Text(sig.pos, fontSize = 10.sp) },
+                        singleLine = true,
+                        enabled = sig.enabled,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = sig.name,
+                        onValueChange = { s -> vm.updateSignatureSlot(idx) { it.copy(name = s) } },
+                        label = { Text("Name", fontSize = 10.sp) },
+                        singleLine = true,
+                        enabled = sig.enabled,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
         // Remarks
         MaritimeCard(title = strings.remarksLabel) {
             OutlinedTextField(

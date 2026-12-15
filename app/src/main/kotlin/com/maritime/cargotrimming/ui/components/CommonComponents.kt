@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,17 +29,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.maritime.cargotrimming.engine.LegacyJsonCodec
 import com.maritime.cargotrimming.model.HoldSpec
 import com.maritime.cargotrimming.ui.theme.MaritimeAmber
 import com.maritime.cargotrimming.ui.theme.MaritimeGreen
@@ -147,29 +153,58 @@ fun NumInputField(
     modifier: Modifier = Modifier,
     decimals: Int = 2
 ) {
-    val formatted = remember(value) {
-        if (value == null || !value.isFinite()) "" else {
-            val s = String.format(Locale.US, "%.${decimals}f", value)
-            if (decimals > 0) s.trimEnd('0').trimEnd('.') else s
+    fun formatNum(v: Double?): String {
+        if (v == null || !v.isFinite()) return ""
+        val s = String.format(Locale.US, "%.${decimals}f", v)
+        return if (decimals > 0) s.trimEnd('0').trimEnd('.') else s
+    }
+
+    var text by remember { mutableStateOf(formatNum(value)) }
+    var isFocused by remember { mutableStateOf(false) }
+
+    LaunchedEffect(value, isFocused) {
+        if (!isFocused) {
+            val formatted = formatNum(value)
+            if (text != formatted) text = formatted
+        } else {
+            val curParsed = LegacyJsonCodec.parseFlexDoubleString(text)
+            val extNull = value == null || !value.isFinite()
+            val curNull = curParsed == null
+            val differs = when {
+                extNull && curNull -> false
+                extNull != curNull -> {
+                    val trimmed = text.trim()
+                    !(trimmed.isEmpty() || trimmed == "-" || trimmed == "." || trimmed == "-." || trimmed == "+" || trimmed == "+.")
+                }
+                else -> kotlin.math.abs(curParsed!! - value!!) > 1e-6
+            }
+            if (differs) {
+                text = formatNum(value)
+            }
         }
     }
-    var text by remember(value) { mutableStateOf(formatted) }
 
     OutlinedTextField(
         value = text,
         onValueChange = { raw ->
-            text = raw
-            val parsed = raw.trim().replace(',', '.').toDoubleOrNull()
-            if (raw.trim().isEmpty()) {
+            val sanitized = raw.replace('−', '-').replace('–', '-')
+            text = sanitized
+            val trimmed = sanitized.trim()
+            if (trimmed.isEmpty()) {
                 onValueChange(null)
-            } else if (parsed != null && parsed.isFinite()) {
-                onValueChange(parsed)
+            } else {
+                val parsed = LegacyJsonCodec.parseFlexDoubleString(trimmed)
+                if (parsed != null && parsed.isFinite()) {
+                    onValueChange(parsed)
+                }
             }
         },
         label = { Text(label, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        modifier = modifier
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = modifier.onFocusChanged { focusState ->
+            isFocused = focusState.isFocused
+        }
     )
 }
 
@@ -226,6 +261,7 @@ fun BulkCarrierProfileCanvas(
     modifier: Modifier = Modifier
 ) {
     val hullColor = MaterialTheme.colorScheme.primary
+    val textColor = MaterialTheme.colorScheme.onSurface
     val waterColor = Color(0xFF2B82C9).copy(alpha = 0.24f)
     val selectedColor = MaritimeGreen
     val normalHoldColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
@@ -234,7 +270,7 @@ fun BulkCarrierProfileCanvas(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(110.dp)
+            .height(120.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
@@ -251,12 +287,25 @@ fun BulkCarrierProfileCanvas(
             strokeWidth = 2f
         )
 
+        val endPaint = android.graphics.Paint().apply {
+            color = textColor.toArgb()
+            textSize = 24f
+            isFakeBoldText = true
+            isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.LEFT
+        }
+        drawIntoCanvas { canvas ->
+            canvas.nativeCanvas.drawText("AFT", 14f, 28f, endPaint)
+            endPaint.textAlign = android.graphics.Paint.Align.RIGHT
+            canvas.nativeCanvas.drawText("FWD", w - 14f, 28f, endPaint)
+        }
+
         val tiltDeg = (-trimM * 1.4).coerceIn(-4.5, 4.5).toFloat()
         rotate(degrees = tiltDeg, pivot = Offset(w / 2f, waterY)) {
             val hullLeft = w * 0.08f
             val hullRight = w * 0.92f
             val hullTop = h * 0.34f
-            val hullBottom = h * 0.78f
+            val hullBottom = h * 0.80f
 
             // Accommodation block (Aft = Left)
             drawRect(
@@ -285,6 +334,13 @@ fun BulkCarrierProfileCanvas(
             val slotW = ((cargoRight - cargoLeft) - gap * (n - 1)) / n
             val holdTop = hullTop + 6f
             val holdH = (hullBottom - hullTop) - 12f
+            val lblPaint = android.graphics.Paint().apply {
+                color = textColor.toArgb()
+                textSize = (slotW * 0.38f).coerceIn(18f, 28f)
+                isFakeBoldText = true
+                isAntiAlias = true
+                textAlign = android.graphics.Paint.Align.CENTER
+            }
 
             for (pos in 0 until n) {
                 val holdIdx = n - 1 - pos
@@ -312,6 +368,14 @@ fun BulkCarrierProfileCanvas(
                     size = Size(slotW, holdH),
                     style = Stroke(width = if (isSel) 2.2f else 1f)
                 )
+                drawIntoCanvas { canvas ->
+                    canvas.nativeCanvas.drawText(
+                        "${holdIdx + 1}",
+                        x + slotW / 2f,
+                        holdTop + holdH * 0.62f,
+                        lblPaint
+                    )
+                }
             }
         }
     }

@@ -168,30 +168,30 @@ fun LoadableScreen(
             }
         }
 
-        // Starting ROB & Reserve
-        MaritimeCard(
-            title = strings.startRob,
-            trailing = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton(onClick = { vm.pullRobFromSurvey() }) {
-                        Text(strings.pullFromSurvey, fontSize = 10.sp)
-                    }
-                    FilledTonalButton(onClick = { vm.autoFillMinStartRob() }) {
-                        Text(strings.autoFillMinRob, fontSize = 10.sp)
-                    }
+        // Starting ROB & Reserve (clean 2-3 col rows for phones)
+        MaritimeCard(title = strings.startRob) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { vm.pullRobFromSurvey() }, modifier = Modifier.weight(1f)) {
+                    Text(strings.pullFromSurvey, fontSize = 11.sp)
+                }
+                FilledTonalButton(onClick = { vm.autoFillMinStartRob() }, modifier = Modifier.weight(1f)) {
+                    Text(strings.autoFillMinRob, fontSize = 11.sp)
                 }
             }
-        ) {
+            Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 NumInputField("HSFO", req.robHsfo, { v -> vm.updateLoadable { it.copy(robHsfo = v ?: 0.0) } }, Modifier.weight(1f), 1)
                 NumInputField("VLSFO", req.robVlsfo, { v -> vm.updateLoadable { it.copy(robVlsfo = v ?: 0.0) } }, Modifier.weight(1f), 1)
                 NumInputField("LSMGO", req.robMgo, { v -> vm.updateLoadable { it.copy(robMgo = v ?: 0.0) } }, Modifier.weight(1f), 1)
-                NumInputField("FW", req.robFw, { v -> vm.updateLoadable { it.copy(robFw = v ?: 0.0) } }, Modifier.weight(1f), 1)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                NumInputField("BW", req.robBw, { v -> vm.updateLoadable { it.copy(robBw = v ?: 0.0) } }, Modifier.weight(1f), 1)
+                NumInputField("FW", req.robFw, { v -> vm.updateLoadable { it.copy(robFw = v ?: 0.0) } }, Modifier.weight(1f), 1)
+                NumInputField("BW", req.robBw, { v -> vm.updateLoadable { it.copy(robBw = v ?: 0.0) } }, Modifier.weight(1f), 0)
                 NumInputField("LO", req.robLo, { v -> vm.updateLoadable { it.copy(robLo = v ?: 0.0) } }, Modifier.weight(1f), 1)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 NumInputField("Other", req.robOther, { v -> vm.updateLoadable { it.copy(robOther = v ?: 0.0) } }, Modifier.weight(1f), 1)
                 NumInputField(strings.reserveDays, req.reserveDays, { v -> vm.updateLoadable { it.copy(reserveDays = v ?: 0.0) } }, Modifier.weight(1f), 1)
             }
@@ -203,21 +203,18 @@ fun LoadableScreen(
             )
         }
 
-        // Multi-Port Cards (with speeds, 15 leg rates, bunkering, fixed/disch tonnage, LL presets, Sag, collapse/move)
+        // Multi-Port Cards (with speeds, 15 leg rates, all bunkering incl. VLSFO, BW/LO/Other, fixed/disch tonnage, LL presets, Sag, collapse/move)
         val allCollapsed = req.ports.isNotEmpty() && ui.collapsedPortIndices.size >= req.ports.size
-        MaritimeCard(
-            title = strings.voyagePorts,
-            trailing = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton(onClick = { vm.toggleAllPortsCollapsed() }) {
-                        Text(if (allCollapsed) strings.showAll else strings.hideAll, fontSize = 10.sp)
-                    }
-                    FilledTonalButton(onClick = { vm.addLoadablePort() }) {
-                        Text(strings.addPort, fontSize = 10.sp)
-                    }
+        MaritimeCard(title = strings.voyagePorts) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { vm.toggleAllPortsCollapsed() }, modifier = Modifier.weight(1f)) {
+                    Text(if (allCollapsed) strings.showAll else strings.hideAll, fontSize = 11.sp)
+                }
+                FilledTonalButton(onClick = { vm.addLoadablePort() }, modifier = Modifier.weight(1f)) {
+                    Text(strings.addPort, fontSize = 11.sp)
                 }
             }
-        ) {
+            Spacer(Modifier.height(6.dp))
             req.ports.forEachIndexed { idx, p ->
                 val pr = res.portResults.getOrNull(idx)
                 val collapsed = ui.collapsedPortIndices.contains(idx)
@@ -300,20 +297,22 @@ fun LoadableScreen(
                         }
 
                         if (idx > 0) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                NumInputField("Dist Out", p.distOut, { v ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                NumInputField("Dist Out (NM)", p.distOut, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(distOut = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 0)
-                                NumInputField("Spd Out", p.spdOut, { v ->
+                                NumInputField("Speed Out (kn)", p.spdOut, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(spdOut = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 1)
-                                NumInputField("Dist ECA", p.distEca, { v ->
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                NumInputField("Dist ECA (NM)", p.distEca, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(distEca = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 0)
-                                NumInputField("Spd ECA", p.spdIn, { v ->
+                                NumInputField("Speed ECA (kn)", p.spdIn, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(spdIn = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 1)
@@ -323,31 +322,37 @@ fun LoadableScreen(
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(inportDays = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 1)
-                                NumInputField("Bunk HS", p.bunkHsfo, { v ->
+                                NumInputField("Bunk HSFO", p.bunkHsfo, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(bunkHsfo = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 0)
+                                NumInputField("Bunk VLSFO", p.bunkVlsfo, { v ->
+                                    val list = req.ports.toMutableList(); list[idx] = p.copy(bunkVlsfo = v ?: 0.0)
+                                    vm.updateLoadable { it.copy(ports = list) }
+                                }, Modifier.weight(1f), 0)
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 NumInputField("Bunk MGO", p.bunkMgo, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(bunkMgo = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 0)
-                                NumInputField("Supp FW", p.supplyFw, { v ->
+                                NumInputField("Supply FW", p.supplyFw, { v ->
                                     val list = req.ports.toMutableList(); list[idx] = p.copy(supplyFw = v ?: 0.0)
                                     vm.updateLoadable { it.copy(ports = list) }
                                 }, Modifier.weight(1f), 0)
                             }
 
-                            // Collapsible 15-rate Leg Consumption Editor
+                            // Collapsible 15-rate Leg Consumption & Ballast/LO/Other Editor
                             OutlinedButton(
                                 onClick = { ratesExpanded = !ratesExpanded },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(if (ratesExpanded) "▾ Hide Fuel & FW Consumption Rates (mt/day)" else "▸ Edit Fuel & FW Consumption Rates (mt/day)", fontSize = 11.sp)
+                                Text(if (ratesExpanded) "▾ Hide Rates, Ballast, LO & Other" else "▸ Edit Fuel/FW Rates, BW, LO & Other", fontSize = 11.sp)
                             }
                             if (ratesExpanded) {
                                 val r = p.rates
-                                Text("Outside ECA (mt/day)", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Outside ECA (mt/day)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     NumInputField("HSFO", r.outHsfo, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(outHsfo = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
@@ -360,17 +365,20 @@ fun LoadableScreen(
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(outMgo = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
-                                    NumInputField("FW", r.outFw, { v ->
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    NumInputField("FW Cons/d", r.outFw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(outFw = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
-                                    NumInputField("FW+", r.madeOutFw, { v ->
+                                    NumInputField("FW Made/d", r.madeOutFw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(madeOutFw = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
                                 }
-                                Text("Inside ECA (mt/day)", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+
+                                Text("Inside ECA (mt/day)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     NumInputField("HSFO", r.ecaHsfo, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(ecaHsfo = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
@@ -383,17 +391,20 @@ fun LoadableScreen(
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(ecaMgo = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
-                                    NumInputField("FW", r.ecaFw, { v ->
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    NumInputField("FW Cons/d", r.ecaFw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(ecaFw = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
-                                    NumInputField("FW+", r.madeEcaFw, { v ->
+                                    NumInputField("FW Made/d", r.madeEcaFw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(madeEcaFw = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
                                 }
-                                Text("In-Port (mt/day)", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+
+                                Text("In-Port (mt/day)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     NumInputField("HSFO", r.portHsfo, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(portHsfo = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
@@ -406,16 +417,20 @@ fun LoadableScreen(
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(portMgo = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
-                                    NumInputField("FW", r.portFw, { v ->
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    NumInputField("FW Cons/d", r.portFw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(portFw = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
-                                    NumInputField("FW+", r.madePortFw, { v ->
+                                    NumInputField("FW Made/d", r.madePortFw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(rates = r.copy(madePortFw = v ?: 0.0))
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 1)
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+
+                                Text("Port Ballast / LO / Other (MT)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     NumInputField("Arr BW", p.arrBw, { v ->
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(arrBw = v)
                                         vm.updateLoadable { it.copy(ports = list) }
@@ -424,9 +439,32 @@ fun LoadableScreen(
                                         val list = req.ports.toMutableList(); list[idx] = p.copy(depBw = v)
                                         vm.updateLoadable { it.copy(ports = list) }
                                     }, Modifier.weight(1f), 0)
-                                    OutlinedButton(onClick = { vm.resetLoadablePortBlank(idx) }, modifier = Modifier.padding(top = 6.dp)) {
-                                        Text("↺ Blank", fontSize = 10.sp)
-                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    NumInputField("Arr LO", p.arrLo, { v ->
+                                        val list = req.ports.toMutableList(); list[idx] = p.copy(arrLo = v)
+                                        vm.updateLoadable { it.copy(ports = list) }
+                                    }, Modifier.weight(1f), 1)
+                                    NumInputField("Dep LO", p.depLo, { v ->
+                                        val list = req.ports.toMutableList(); list[idx] = p.copy(depLo = v)
+                                        vm.updateLoadable { it.copy(ports = list) }
+                                    }, Modifier.weight(1f), 1)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    NumInputField("Arr Other", p.arrOther, { v ->
+                                        val list = req.ports.toMutableList(); list[idx] = p.copy(arrOther = v)
+                                        vm.updateLoadable { it.copy(ports = list) }
+                                    }, Modifier.weight(1f), 1)
+                                    NumInputField("Dep Other", p.depOther, { v ->
+                                        val list = req.ports.toMutableList(); list[idx] = p.copy(depOther = v)
+                                        vm.updateLoadable { it.copy(ports = list) }
+                                    }, Modifier.weight(1f), 1)
+                                }
+                                OutlinedButton(
+                                    onClick = { vm.resetLoadablePortBlank(idx) },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("↺ Reset Port to Blank", fontSize = 11.sp)
                                 }
                             }
                         }
@@ -618,12 +656,15 @@ private fun RobSummarySubScreen(
                     .padding(vertical = 6.dp, horizontal = 6.dp)
             ) {
                 RobCell("Port / Stage", 110, true)
-                RobCell("HSFO", 56, true)
+                RobCell("HSFO", 54, true)
                 RobCell("VLSFO", 56, true)
-                RobCell("MGO", 54, true)
-                RobCell("FW", 52, true)
+                RobCell("MGO", 52, true)
+                RobCell("FW", 50, true)
                 RobCell("BW", 56, true)
+                RobCell("LO", 48, true)
+                RobCell("Other", 52, true)
                 RobCell("Total ROB", 68, true)
+                RobCell("Dens", 56, true)
                 RobCell("Cargo", 72, true)
                 RobCell("Disp", 74, true)
                 RobCell("Draft", 56, true)
@@ -632,12 +673,15 @@ private fun RobSummarySubScreen(
                 if (!pr.isStart) {
                     Row(modifier = Modifier.padding(vertical = 5.dp, horizontal = 6.dp)) {
                         RobCell("${pr.name} Arr", 110, true)
-                        RobCell(fmt(pr.arrRob.hsfo, 1), 56)
+                        RobCell(fmt(pr.arrRob.hsfo, 1), 54)
                         RobCell(fmt(pr.arrRob.vlsfo, 1), 56)
-                        RobCell(fmt(pr.arrRob.mgo, 1), 54)
-                        RobCell(fmt(pr.arrRob.fw, 1), 52)
+                        RobCell(fmt(pr.arrRob.mgo, 1), 52)
+                        RobCell(fmt(pr.arrRob.fw, 1), 50)
                         RobCell(fmt(pr.arrRob.bw, 0), 56)
+                        RobCell(fmt(pr.arrRob.lo, 1), 48)
+                        RobCell(fmt(pr.arrRob.other, 1), 52)
                         RobCell(fmtComma(pr.arrRob.total, 1), 68, true)
+                        RobCell(fmt(pr.arrDens, 4), 56)
                         RobCell(fmtComma(pr.arrCargo, 0), 72)
                         RobCell(fmtComma(pr.arrDisp, 0), 74)
                         RobCell("${fmt(pr.estArrDraft, 2)}m", 56, true)
@@ -650,12 +694,15 @@ private fun RobSummarySubScreen(
                         .padding(vertical = 5.dp, horizontal = 6.dp)
                 ) {
                     RobCell("${pr.name} Dep", 110, true)
-                    RobCell(fmt(pr.depRob.hsfo, 1), 56)
+                    RobCell(fmt(pr.depRob.hsfo, 1), 54)
                     RobCell(fmt(pr.depRob.vlsfo, 1), 56)
-                    RobCell(fmt(pr.depRob.mgo, 1), 54)
-                    RobCell(fmt(pr.depRob.fw, 1), 52)
+                    RobCell(fmt(pr.depRob.mgo, 1), 52)
+                    RobCell(fmt(pr.depRob.fw, 1), 50)
                     RobCell(fmt(pr.depRob.bw, 0), 56)
+                    RobCell(fmt(pr.depRob.lo, 1), 48)
+                    RobCell(fmt(pr.depRob.other, 1), 52)
                     RobCell(fmtComma(pr.depRob.total, 1), 68, true)
+                    RobCell(fmt(pr.depDens, 4), 56)
                     RobCell(fmtComma(pr.depCargo, 0), 72)
                     RobCell(fmtComma(pr.depDisp, 0), 74)
                     RobCell("${fmt(pr.estDepDraft, 2)}m", 56, true)
@@ -665,32 +712,86 @@ private fun RobSummarySubScreen(
         }
     }
 
-    // Inline ROB & Reverse-Calc Override Editor per Port
-    MaritimeCard(title = "Inline ROB / Draft / Disp Overrides") {
+    // Complete Per-Port Collapsible Inline ROB & Reverse-Calc Override Editor
+    MaritimeCard(title = "Inline ROB / Draft / Disp / Cargo Overrides") {
         Text(
-            "Override any Arrival/Departure ROB or enter target Draft/Disp/Cargo to back-calculate Loadable automatically.",
+            "Tap any port to override Arrival or Departure ROB (HSFO, VLSFO, MGO, FW), Constant, Lightship, Density, or enter target Cargo/Disp/Draft to reverse-calculate.",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(6.dp))
         req.ports.forEachIndexed { idx, p ->
             val ov = p.robOverrides
-            Text("${p.name} (${p.role.uppercase()})", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            if (idx > 0) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    NumInputField("Arr HSFO", ov["arr_hsfo"], { vm.setRobOverride(idx, "arr_hsfo", it) }, Modifier.weight(1f), 1)
-                    NumInputField("Arr MGO", ov["arr_mgo"], { vm.setRobOverride(idx, "arr_mgo", it) }, Modifier.weight(1f), 1)
-                    NumInputField("Arr FW", ov["arr_fw"], { vm.setRobOverride(idx, "arr_fw", it) }, Modifier.weight(1f), 1)
-                    NumInputField("Arr Draft", ov["arr_draft"], { vm.setRobOverride(idx, "arr_draft", it) }, Modifier.weight(1f), 2)
+            var open by remember(idx) { mutableStateOf(ov.isNotEmpty()) }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "${p.name} (${p.role.uppercase()})${if (ov.isNotEmpty()) " • ${ov.size} edit(s)" else ""}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedButton(onClick = { open = !open }) {
+                        Text(if (open) "▾ Hide" else "▸ Edit", fontSize = 10.sp)
+                    }
+                }
+                if (open) {
+                    if (idx > 0) {
+                        Text("Arrival Overrides", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            NumInputField("Arr HSFO", ov["arr_hsfo"], { vm.setRobOverride(idx, "arr_hsfo", it) }, Modifier.weight(1f), 1)
+                            NumInputField("Arr VLSFO", ov["arr_vlsfo"], { vm.setRobOverride(idx, "arr_vlsfo", it) }, Modifier.weight(1f), 1)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            NumInputField("Arr MGO", ov["arr_mgo"], { vm.setRobOverride(idx, "arr_mgo", it) }, Modifier.weight(1f), 1)
+                            NumInputField("Arr FW", ov["arr_fw"], { vm.setRobOverride(idx, "arr_fw", it) }, Modifier.weight(1f), 1)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            NumInputField("Arr Const", ov["arr_const"], { vm.setRobOverride(idx, "arr_const", it) }, Modifier.weight(1f), 1)
+                            NumInputField("Arr LS", ov["arr_ls"], { vm.setRobOverride(idx, "arr_ls", it) }, Modifier.weight(1f), 1)
+                            NumInputField("Arr Dens", ov["arr_dens"], { vm.setRobOverride(idx, "arr_dens", it) }, Modifier.weight(1f), 4)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            NumInputField("Arr Cargo", ov["arr_cargo"], { vm.setRobOverride(idx, "arr_cargo", it) }, Modifier.weight(1f), 1)
+                            NumInputField("Arr Disp", ov["arr_disp"], { vm.setRobOverride(idx, "arr_disp", it) }, Modifier.weight(1f), 1)
+                            NumInputField("Arr Draft", ov["arr_draft"], { vm.setRobOverride(idx, "arr_draft", it) }, Modifier.weight(1f), 2)
+                        }
+                        HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                    }
+                    Text("Departure Overrides", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NumInputField("Dep HSFO", ov["dep_hsfo"], { vm.setRobOverride(idx, "dep_hsfo", it) }, Modifier.weight(1f), 1)
+                        NumInputField("Dep VLSFO", ov["dep_vlsfo"], { vm.setRobOverride(idx, "dep_vlsfo", it) }, Modifier.weight(1f), 1)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NumInputField("Dep MGO", ov["dep_mgo"], { vm.setRobOverride(idx, "dep_mgo", it) }, Modifier.weight(1f), 1)
+                        NumInputField("Dep FW", ov["dep_fw"], { vm.setRobOverride(idx, "dep_fw", it) }, Modifier.weight(1f), 1)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NumInputField("Dep Const", ov["dep_const"], { vm.setRobOverride(idx, "dep_const", it) }, Modifier.weight(1f), 1)
+                        NumInputField("Dep LS", ov["dep_ls"], { vm.setRobOverride(idx, "dep_ls", it) }, Modifier.weight(1f), 1)
+                        NumInputField("Dep Dens", ov["dep_dens"], { vm.setRobOverride(idx, "dep_dens", it) }, Modifier.weight(1f), 4)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NumInputField("Dep Cargo", ov["dep_cargo"], { vm.setRobOverride(idx, "dep_cargo", it) }, Modifier.weight(1f), 1)
+                        NumInputField("Dep Disp", ov["dep_disp"], { vm.setRobOverride(idx, "dep_disp", it) }, Modifier.weight(1f), 1)
+                        NumInputField("Dep Draft", ov["dep_draft"], { vm.setRobOverride(idx, "dep_draft", it) }, Modifier.weight(1f), 2)
+                    }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                NumInputField("Dep HSFO", ov["dep_hsfo"], { vm.setRobOverride(idx, "dep_hsfo", it) }, Modifier.weight(1f), 1)
-                NumInputField("Dep MGO", ov["dep_mgo"], { vm.setRobOverride(idx, "dep_mgo", it) }, Modifier.weight(1f), 1)
-                NumInputField("Dep FW", ov["dep_fw"], { vm.setRobOverride(idx, "dep_fw", it) }, Modifier.weight(1f), 1)
-                NumInputField("Dep Draft", ov["dep_draft"], { vm.setRobOverride(idx, "dep_draft", it) }, Modifier.weight(1f), 2)
-            }
-            Spacer(Modifier.height(6.dp))
         }
     }
 }

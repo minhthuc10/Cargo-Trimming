@@ -138,21 +138,26 @@ object MaritimeEngine {
         isCompare: Boolean,
         singleStageIdx: Int,
         remark: String,
-        langCode: String
+        langCode: String,
+        signatures: List<com.maritime.cargotrimming.model.SurveyPdfSignature>? = null
     ): Pair<SurveyPdfReport, String> {
-        val payload = mapOf(
-            "vessel" to vessel,
-            "surveys" to listOf(
-                surveys.getOrElse(0) { SurveyStageInput() },
-                surveys.getOrElse(1) { SurveyStageInput() },
-                surveys.getOrElse(2) { SurveyStageInput() }
-            ),
-            "compare_pair" to comparePair,
-            "is_compare" to isCompare,
-            "single_stage_idx" to singleStageIdx,
-            "remark" to remark,
-            "lang" to langCode
-        )
+        val payload = buildMap<String, Any?> {
+            put("vessel", vessel)
+            put(
+                "surveys",
+                listOf(
+                    surveys.getOrElse(0) { SurveyStageInput() },
+                    surveys.getOrElse(1) { SurveyStageInput() },
+                    surveys.getOrElse(2) { SurveyStageInput() }
+                )
+            )
+            put("compare_pair", comparePair)
+            put("is_compare", isCompare)
+            put("single_stage_idx", singleStageIdx)
+            put("remark", remark)
+            put("lang", langCode)
+            if (signatures != null) put("signatures", signatures)
+        }
         val reportJson = buildSurveyReportJson(gson.toJson(payload))
         val report = gson.fromJson(reportJson, SurveyPdfReport::class.java)
         return report to reportJson

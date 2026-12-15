@@ -3,7 +3,7 @@ use maritime_core::{
     format_survey_text_report, lookup_trim_table, mv_meridian_demo, parse_and_analyze_hydro_csv,
     preview_hydro_csv, recompute_all_surveys, solve_cargo_trimming, vessel_preset,
     AllSurveysResult, ComparePair, CsvMapping, HydroTable, Language, LoadableRequest,
-    SurveyPdfReport, SurveyStageInput, TrimmingRequest, VesselParticulars,
+    SurveyPdfReport, SurveyPdfSignature, SurveyStageInput, TrimmingRequest, VesselParticulars,
 };
 use maritime_pdf::render_survey_pdf_bytes;
 use serde::{Deserialize, Serialize};
@@ -76,6 +76,8 @@ struct ReportEnvelope {
     single_stage_idx: u32,
     remark: String,
     lang: String,
+    #[serde(default)]
+    signatures: Option<Vec<SurveyPdfSignature>>,
 }
 
 #[derive(Deserialize)]
@@ -233,7 +235,7 @@ pub fn build_survey_report_json(input_json: String) -> Result<String, MaritimeFf
         (env.single_stage_idx as usize).min(2)
     };
     let init_idx = if env.is_compare { 0 } else { end_idx };
-    let rpt = build_survey_pdf_report(
+    let mut rpt = build_survey_pdf_report(
         &env.vessel,
         &env.surveys[init_idx],
         &env.surveys[end_idx],
@@ -244,6 +246,9 @@ pub fn build_survey_report_json(input_json: String) -> Result<String, MaritimeFf
         &env.remark,
         parse_lang(&env.lang),
     );
+    if let Some(sigs) = env.signatures {
+        rpt.signatures = sigs;
+    }
     to_json(&rpt)
 }
 

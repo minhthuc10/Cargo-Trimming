@@ -572,3 +572,17 @@ data class CsvMapperModalState(
     val awaitingLcfConfirm: Boolean = false
 )
 
+data class ReportSignatureSlot(
+    val pos: String = "Left",
+    val enabled: Boolean = true,
+    val label: String = "Chief Officer",
+    val name: String = ""
+)
+
+fun defaultReportSignatures(): List<ReportSignatureSlot> = listOf(
+    ReportSignatureSlot(pos = "Left", enabled = true, label = "Chief Officer", name = ""),
+    ReportSignatureSlot(pos = "Centre", enabled = true, label = "Master", name = ""),
+    ReportSignatureSlot(pos = "Right", enabled = true, label = "Draft Surveyor", name = "")
+)
+
+

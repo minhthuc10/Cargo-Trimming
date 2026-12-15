@@ -184,7 +184,8 @@ fun VesselManagementScreen(
     strings: MaritimeStrings,
     vm: MaritimeViewModel,
     onImportJson: () -> Unit,
-    onExportFleetJson: () -> Unit
+    onExportFleetJson: () -> Unit,
+    onExportVesselJson: (String, String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -202,7 +203,7 @@ fun VesselManagementScreen(
             }
         }
         OutlinedButton(onClick = onExportFleetJson, modifier = Modifier.fillMaxWidth()) {
-            Text("${strings.exportFleetJson} (${ui.fleet.size})")
+            Text("${strings.exportFleetJson} (${ui.fleet.size} vessels + ${ui.savedSurveys.size} surveys)")
         }
 
         ui.fleet.forEach { entry ->
@@ -234,10 +235,10 @@ fun VesselManagementScreen(
                     Text("Updated: ${entry.updatedAt}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     if (!isActive) {
                         FilledTonalButton(onClick = { vm.switchVessel(entry.id) }, modifier = Modifier.weight(1f)) {
-                            Text("Select", fontSize = 12.sp)
+                            Text("Select", fontSize = 11.sp)
                         }
                     }
                     OutlinedButton(
@@ -247,10 +248,16 @@ fun VesselManagementScreen(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(strings.editVessel, fontSize = 12.sp)
+                        Text("Edit", fontSize = 11.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { onExportVesselJson(entry.id, v.name) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Export", fontSize = 11.sp)
                     }
                     if (ui.fleet.size > 1) {
-                        OutlinedButton(onClick = { vm.deleteVessel(entry.id) }) {
+                        OutlinedButton(onClick = { vm.requestDeleteVessel(entry.id) }) {
                             Icon(Icons.Default.Delete, contentDescription = strings.deleteLabel, tint = MaritimeRed)
                         }
                     }
@@ -262,6 +269,29 @@ fun VesselManagementScreen(
             Text(strings.saveClose)
         }
     }
+}
+
+@Composable
+fun DeleteVesselConfirmDialog(
+    ui: AppUiState,
+    strings: MaritimeStrings,
+    vm: MaritimeViewModel
+) {
+    val targetId = ui.pendingDeleteVesselId ?: return
+    val targetName = ui.fleet.find { it.id == targetId }?.state?.vessel?.name ?: "this vessel"
+    AlertDialog(
+        onDismissRequest = { vm.cancelDeleteVessel() },
+        title = { Text("${strings.deleteLabel} $targetName?", fontWeight = FontWeight.Bold) },
+        text = { Text("Delete \"$targetName\" from Vessel Management? This cannot be undone.") },
+        confirmButton = {
+            Button(onClick = { vm.confirmDeleteVessel() }) {
+                Text(strings.deleteLabel)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { vm.cancelDeleteVessel() }) { Text(strings.cancel) }
+        }
+    )
 }
 
 @Composable

@@ -137,6 +137,14 @@ fun SurveyScreen(
 
         // ==================== TAB 1: DRAFT SURVEY ====================
         MaritimeCard(title = strings.observedDrafts) {
+            androidx.compose.material3.OutlinedTextField(
+                value = sv.date,
+                onValueChange = { d -> vm.updateSurveyStage(stageIdx) { it.copy(date = d) } },
+                label = { Text("Survey Date (YYYY-MM-DD)", fontSize = 11.sp) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
             DraftStationRow(
                 station = "FWD",
                 portVal = sv.fp,
@@ -237,6 +245,7 @@ fun SurveyScreen(
 
             if (sv.hydroMode == "manual") {
                 val mh = sv.manualHydro
+                val lookupD = res.geom?.lookupDraft
                 Spacer(Modifier.height(10.dp))
                 // Auto-Fill Step Helper
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -249,7 +258,12 @@ fun SurveyScreen(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Block 1: Disp / TPC / LCF @ Lookup Draft", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Block 1: Disp / TPC / LCF @ D = ${fmt(lookupD, 4)} m",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 SegmentedBar(
                     options = listOf("lcf" to "LCF (Midship)", "lca" to "LCA (from AP)"),
                     selectedKey = mh.lcfType,
@@ -264,14 +278,17 @@ fun SurveyScreen(
                     NumInputField("d₁ (m)", mh.draftLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(draftLo = v)) } }, Modifier.weight(1f), 3)
                     NumInputField("d₂ (m)", mh.draftHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(draftHi = v)) } }, Modifier.weight(1f), 3)
                 }
+                Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumInputField("Disp₁", mh.dispLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(dispLo = v)) } }, Modifier.weight(1f), 2)
-                    NumInputField("Disp₂", mh.dispHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(dispHi = v)) } }, Modifier.weight(1f), 2)
+                    NumInputField("Disp₁ (mt)", mh.dispLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(dispLo = v)) } }, Modifier.weight(1f), 2)
+                    NumInputField("Disp₂ (mt)", mh.dispHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(dispHi = v)) } }, Modifier.weight(1f), 2)
                 }
+                Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NumInputField("TPC₁", mh.tpcLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(tpcLo = v)) } }, Modifier.weight(1f), 2)
                     NumInputField("TPC₂", mh.tpcHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(tpcHi = v)) } }, Modifier.weight(1f), 2)
                 }
+                Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NumInputField(if (mh.lcfType == "lca") "LCA₁ (AP)" else "LCF₁", mh.lcfLo, { v ->
                         vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(lcfLo = v)) }
@@ -281,7 +298,7 @@ fun SurveyScreen(
                     }, Modifier.weight(1f), 3)
                 }
 
-                // LCA Confirmation Prompt
+                // LCA Confirmation Prompt or Confirmed Badge with Reset
                 val looksLikeLca = ui.vessel.lbp > 0 && ((mh.lcfLo ?: 0.0) >= ui.vessel.lbp * 0.25 || (mh.lcfHi ?: 0.0) >= ui.vessel.lbp * 0.25)
                 val needsConfirm = (mh.lcfType == "lca" && !mh.lcaConfirmed) || (mh.lcfType == "lcf" && looksLikeLca && !mh.lcaDismissed)
                 if (needsConfirm && mh.lcfLo != null && mh.lcfHi != null) {
@@ -299,28 +316,82 @@ fun SurveyScreen(
                             }
                         }, modifier = Modifier.weight(1f)) { Text("Keep as LCF", fontSize = 11.sp) }
                     }
+                } else if (mh.lcaConfirmed || mh.lcaDismissed) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            if (mh.lcaConfirmed) "✓ Converting LCA (from AP) → Midship LCF" else "✓ Keeping raw LCF values",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                        OutlinedButton(onClick = {
+                            vm.updateSurveyStage(stageIdx) {
+                                it.copy(manualHydro = mh.copy(lcaConfirmed = false, lcaDismissed = false))
+                            }
+                        }) { Text("Change", fontSize = 10.sp) }
+                    }
                 }
 
-                // Block 2: MTC +0.50m & MTC -0.50m
+                // Block 2: MTC +0.50m & MTC -0.50m (clean 2-column layout for phones)
                 Spacer(Modifier.height(10.dp))
-                Text("Block 2: MTC +0.50m & MTC −0.50m", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    NumInputField("+0.5 d₁", mh.mctPDLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPDLo = v)) } }, Modifier.weight(1f), 2)
-                    NumInputField("MTC₁", mh.mctPVLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPVLo = v)) } }, Modifier.weight(1f), 1)
-                    NumInputField("+0.5 d₂", mh.mctPDHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPDHi = v)) } }, Modifier.weight(1f), 2)
-                    NumInputField("MTC₂", mh.mctPVHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPVHi = v)) } }, Modifier.weight(1f), 1)
+                Text(
+                    "Block 2A: MTC @ D + 0.50m (${fmt(lookupD?.plus(0.5), 4)} m)",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumInputField("d₁ (+0.5m)", mh.mctPDLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPDLo = v)) } }, Modifier.weight(1f), 2)
+                    NumInputField("MTC₁ (+0.5m)", mh.mctPVLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPVLo = v)) } }, Modifier.weight(1f), 1)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    NumInputField("−0.5 d₁", mh.mctMDLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMDLo = v)) } }, Modifier.weight(1f), 2)
-                    NumInputField("MTC₁", mh.mctMVLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMVLo = v)) } }, Modifier.weight(1f), 1)
-                    NumInputField("−0.5 d₂", mh.mctMDHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMDHi = v)) } }, Modifier.weight(1f), 2)
-                    NumInputField("MTC₂", mh.mctMVHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMVHi = v)) } }, Modifier.weight(1f), 1)
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumInputField("d₂ (+0.5m)", mh.mctPDHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPDHi = v)) } }, Modifier.weight(1f), 2)
+                    NumInputField("MTC₂ (+0.5m)", mh.mctPVHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctPVHi = v)) } }, Modifier.weight(1f), 1)
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Block 2B: MTC @ D − 0.50m (${fmt(lookupD?.minus(0.5), 4)} m)",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumInputField("d₁ (−0.5m)", mh.mctMDLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMDLo = v)) } }, Modifier.weight(1f), 2)
+                    NumInputField("MTC₁ (−0.5m)", mh.mctMVLo, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMVLo = v)) } }, Modifier.weight(1f), 1)
+                }
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumInputField("d₂ (−0.5m)", mh.mctMDHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMDHi = v)) } }, Modifier.weight(1f), 2)
+                    NumInputField("MTC₂ (−0.5m)", mh.mctMVHi, { v -> vm.updateSurveyStage(stageIdx) { it.copy(manualHydro = mh.copy(mctMVHi = v)) } }, Modifier.weight(1f), 1)
+                }
+                res.hydro?.let { h ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Interpolated: Disp ${fmtComma(h.disp, 1)} | TPC ${fmt(h.tpc, 2)} | LCF ${fmtSigned(h.lcfSurvey, 2)}m | MTC+ ${fmt(h.mctP, 1)} / MTC− ${fmt(h.mctM, 1)} | dM/dZ ${fmt(h.dmz, 2)}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
 
         // Live Draft Survey Result Card
         MaritimeCard(title = strings.liveSurveyResult) {
+            SegmentedBar(
+                options = listOf("0-2" to strings.compareInitFinal, "0-1" to strings.compareInitInter),
+                selectedKey = ui.comparePair,
+                onSelect = { vm.updateComparePair(it) }
+            )
+            Spacer(Modifier.height(8.dp))
             if (!res.valid) {
                 AlertBanner(res.error ?: "Incomplete survey inputs", isError = true)
             } else {

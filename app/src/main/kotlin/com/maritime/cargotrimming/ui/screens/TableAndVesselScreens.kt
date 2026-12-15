@@ -511,6 +511,12 @@ fun EditVesselScreen(
                 }
             }
         ) {
+            SegmentedBar(
+                options = listOf("mid" to "LCF: Midship (+Aft/−Fwd)", "ap" to "LCF: From AP (+Fwd)"),
+                selectedKey = if (v.lcfKeepAp) "ap" else "mid",
+                onSelect = { k -> vm.updateVessel { it.copy(lcfKeepAp = k == "ap") } }
+            )
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 FilledTonalButton(onClick = onImportCsvClick, modifier = Modifier.weight(1f)) {
                     Text(strings.importCsv, fontSize = 11.sp)

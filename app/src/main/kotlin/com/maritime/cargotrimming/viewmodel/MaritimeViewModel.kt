@@ -3,7 +3,9 @@ package com.maritime.cargotrimming.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.google.gson.reflect.TypeToken
+import com.maritime.cargotrimming.engine.LegacyJsonCodec
 import com.maritime.cargotrimming.engine.MaritimeEngine
+import com.maritime.cargotrimming.engine.ParsedVesselState
 import com.maritime.cargotrimming.i18n.AppLang
 import com.maritime.cargotrimming.model.AllSurveysResult
 import com.maritime.cargotrimming.model.CsvMapping
@@ -15,8 +17,10 @@ import com.maritime.cargotrimming.model.LegConsumptionRates
 import com.maritime.cargotrimming.model.LoadablePortInput
 import com.maritime.cargotrimming.model.LoadableRequest
 import com.maritime.cargotrimming.model.LoadableResult
+import com.maritime.cargotrimming.model.ReportSignatureSlot
 import com.maritime.cargotrimming.model.SavedSurveyRecord
 import com.maritime.cargotrimming.model.SurveyPdfReport
+import com.maritime.cargotrimming.model.SurveyPdfSignature
 import com.maritime.cargotrimming.model.SurveyStageInput
 import com.maritime.cargotrimming.model.TrimLookupResult
 import com.maritime.cargotrimming.model.TrimmingRequest
@@ -24,6 +28,7 @@ import com.maritime.cargotrimming.model.TrimmingResult
 import com.maritime.cargotrimming.model.TrimmingTable
 import com.maritime.cargotrimming.model.VesselParticulars
 import com.maritime.cargotrimming.model.VesselPresetBundle
+import com.maritime.cargotrimming.model.defaultReportSignatures
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,10 +45,16 @@ data class PersistedAppState(
     val surveys: List<SurveyStageInput> = listOf(SurveyStageInput(), SurveyStageInput(), SurveyStageInput()),
     val comparePair: String = "0-2",
     val trimmingRequest: TrimmingRequest = TrimmingRequest(),
+    val sel2: List<Int> = listOf(0, 1),
+    val seq2: List<Int> = listOf(0, 1),
+    val sel3: List<Int> = listOf(0, 1, 2),
+    val seq3: List<Int> = listOf(0, 1, 2),
+    val tableLookupDraft: Double? = null,
     val loadableRequest: LoadableRequest = LoadableRequest(),
     val reportIsCompare: Boolean = true,
     val reportSingleStageIdx: Int = 2,
     val reportRemark: String = "",
+    val signatures: List<ReportSignatureSlot> = defaultReportSignatures(),
     val tableDimUnit: String = "m",
     val lang: AppLang = AppLang.EN,
     val isDark: Boolean = false
@@ -80,6 +91,10 @@ data class AppUiState(
     val comparePair: String = "0-2",
     val surveyResult: AllSurveysResult = AllSurveysResult(),
     val trimmingRequest: TrimmingRequest = TrimmingRequest(),
+    val sel2: List<Int> = listOf(0, 1),
+    val seq2: List<Int> = listOf(0, 1),
+    val sel3: List<Int> = listOf(0, 1, 2),
+    val seq3: List<Int> = listOf(0, 1, 2),
     val trimmingResult: TrimmingResult = TrimmingResult(),
     val activePourStageIdx: Int = 0,
     val trimmingTable: TrimmingTable? = null,
@@ -92,6 +107,7 @@ data class AppUiState(
     val reportIsCompare: Boolean = true,
     val reportSingleStageIdx: Int = 2,
     val reportRemark: String = "",
+    val signatures: List<ReportSignatureSlot> = defaultReportSignatures(),
     val reportModel: SurveyPdfReport = SurveyPdfReport(),
     val reportJson: String = "",
     val lang: AppLang = AppLang.EN,
@@ -101,6 +117,7 @@ data class AppUiState(
     val saveSurveyDialogOpen: Boolean = false,
     val resetConfirmDialogOpen: Boolean = false,
     val newVesselDialogOpen: Boolean = false,
+    val pendingDeleteVesselId: String? = null,
     val engineVersion: String = "4.0.0",
     val statusBanner: String? = null
 )
@@ -118,6 +135,11 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
         val activeEntry = fleetList.find { it.id == activeId } ?: fleetList.first()
         val saved = loadSavedSurveys()
         val s = activeEntry.state
+        val n = s.vessel.holds.size.coerceAtLeast(2)
+        val defSel2 = listOf(0, n - 1)
+        val defSel3 = if (n >= 3) listOf(0, (n - 1) / 2, n - 1) else defSel2
+        val safeSel2 = s.sel2.filter { it in 0 until n }.distinct().takeIf { it.size == 2 } ?: defSel2
+        val safeSel3 = s.sel3.filter { it in 0 until n }.distinct().takeIf { it.size == (if (n >= 3) 3 else 2) } ?: defSel3
         recomputeAll(
             base = _ui.value.copy(
                 activeVesselId = activeEntry.id,
@@ -127,10 +149,16 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 surveys = ensure3Surveys(s.surveys),
                 comparePair = s.comparePair,
                 trimmingRequest = s.trimmingRequest,
+                sel2 = safeSel2,
+                seq2 = s.seq2.filter { safeSel2.contains(it) }.ifEmpty { safeSel2 },
+                sel3 = safeSel3,
+                seq3 = s.seq3.filter { safeSel3.contains(it) }.ifEmpty { safeSel3 },
+                tableLookupDraft = s.tableLookupDraft,
                 loadableRequest = s.loadableRequest,
                 reportIsCompare = s.reportIsCompare,
                 reportSingleStageIdx = s.reportSingleStageIdx,
                 reportRemark = s.reportRemark,
+                signatures = s.signatures.ifEmpty { defaultReportSignatures() },
                 tableDimUnit = s.tableDimUnit,
                 lang = s.lang,
                 isDark = s.isDark,
@@ -227,7 +255,12 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 dockDens = fin.dockDens ?: bundle.vessel.refDens,
                 dockDensSource = "Final Survey"
             ),
+            sel2 = bundle.defaultSel2,
+            seq2 = bundle.defaultSel2,
+            sel3 = bundle.defaultSel3,
+            seq3 = bundle.defaultSel3,
             loadableRequest = bundle.loadable,
+            signatures = defaultReportSignatures(),
             lang = lang,
             isDark = isDark
         )
@@ -238,10 +271,16 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
         surveys = ensure3Surveys(st.surveys),
         comparePair = st.comparePair,
         trimmingRequest = st.trimmingRequest,
+        sel2 = st.sel2,
+        seq2 = st.seq2,
+        sel3 = st.sel3,
+        seq3 = st.seq3,
+        tableLookupDraft = st.tableLookupDraft,
         loadableRequest = st.loadableRequest,
         reportIsCompare = st.reportIsCompare,
         reportSingleStageIdx = st.reportSingleStageIdx,
         reportRemark = st.reportRemark,
+        signatures = st.signatures.ifEmpty { defaultReportSignatures() },
         tableDimUnit = st.tableDimUnit,
         lang = st.lang,
         isDark = st.isDark
@@ -299,6 +338,16 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
             MaritimeEngine.computeLoadable(base.vessel, base.loadableRequest)
         }.getOrElse { LoadableResult(valid = false, error = it.message) }
 
+        val endDateIdx = if (base.reportIsCompare) {
+            if (base.comparePair == "0-1") 1 else 2
+        } else {
+            base.reportSingleStageIdx.coerceIn(0, 2)
+        }
+        val sigDate = base.surveys.getOrNull(endDateIdx)?.date ?: ""
+        val enabledSigs = base.signatures.filter { it.enabled }.map { slot ->
+            SurveyPdfSignature(label = slot.label.ifBlank { slot.pos }, name = slot.name, date = sigDate)
+        }
+
         val (reportModel, reportJson) = runCatching {
             MaritimeEngine.buildSurveyReport(
                 vessel = base.vessel,
@@ -307,7 +356,8 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 isCompare = base.reportIsCompare,
                 singleStageIdx = base.reportSingleStageIdx,
                 remark = base.reportRemark,
-                langCode = base.lang.code
+                langCode = base.lang.code,
+                signatures = enabledSigs
             )
         }.getOrElse { SurveyPdfReport() to "{}" }
 
@@ -445,7 +495,38 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
 
     // ==================== CARGO TRIMMING ====================
     fun updateTrimming(transform: (TrimmingRequest) -> TrimmingRequest) {
-        recomputeAll(_ui.value.copy(trimmingRequest = transform(_ui.value.trimmingRequest)))
+        val nextReq = transform(_ui.value.trimmingRequest)
+        val st = _ui.value
+        val nextUi = if (nextReq.mode == 3) {
+            st.copy(trimmingRequest = nextReq, sel3 = nextReq.selectedHolds, seq3 = nextReq.pouringSequence)
+        } else {
+            st.copy(trimmingRequest = nextReq, sel2 = nextReq.selectedHolds, seq2 = nextReq.pouringSequence)
+        }
+        recomputeAll(nextUi)
+    }
+
+    fun setTrimMode(mode: Int) {
+        val st = _ui.value
+        val n = st.vessel.holds.size
+        val targetMode = if (mode == 3 && n >= 3) 3 else 2
+        val targetSel = if (targetMode == 3) {
+            st.sel3.filter { it in 0 until n }.distinct().takeIf { it.size == 3 } ?: listOf(0, (n - 1) / 2, n - 1)
+        } else {
+            st.sel2.filter { it in 0 until n }.distinct().takeIf { it.size == 2 } ?: listOf(0, (n - 1).coerceAtLeast(1))
+        }
+        val rawSeq = if (targetMode == 3) st.seq3 else st.seq2
+        val targetSeq = rawSeq.filter { targetSel.contains(it) }.toMutableList().also { list ->
+            targetSel.forEach { if (!list.contains(it)) list.add(it) }
+        }
+        recomputeAll(
+            st.copy(
+                trimmingRequest = st.trimmingRequest.copy(
+                    mode = targetMode,
+                    selectedHolds = targetSel,
+                    pouringSequence = targetSeq
+                )
+            )
+        )
     }
 
     fun setActivePourStage(idx: Int) {
@@ -613,7 +694,20 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
         val cur = _ui.value.loadableRequest.ports.toMutableList()
         if (portIdx !in cur.indices) return
         val map = cur[portIdx].robOverrides.toMutableMap()
-        if (value == null || !value.isFinite()) map.remove(key) else map[key] = value
+        if (value == null || !value.isFinite()) {
+            map.remove(key)
+        } else {
+            val parts = key.split("_", limit = 2)
+            if (parts.size == 2) {
+                val st = parts[0]
+                when (parts[1]) {
+                    "disp" -> { map.remove("${st}_draft"); map.remove("${st}_cargo") }
+                    "draft" -> { map.remove("${st}_disp"); map.remove("${st}_cargo") }
+                    "cargo" -> { map.remove("${st}_disp"); map.remove("${st}_draft") }
+                }
+            }
+            map[key] = value
+        }
         cur[portIdx] = cur[portIdx].copy(robOverrides = map)
         updateLoadable { it.copy(ports = cur) }
     }
@@ -636,6 +730,13 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 reportRemark = remark ?: _ui.value.reportRemark
             )
         )
+    }
+
+    fun updateSignatureSlot(index: Int, transform: (ReportSignatureSlot) -> ReportSignatureSlot) {
+        val list = _ui.value.signatures.ifEmpty { defaultReportSignatures() }.toMutableList()
+        if (index !in list.indices) return
+        list[index] = transform(list[index])
+        recomputeAll(_ui.value.copy(signatures = list))
     }
 
     fun saveCurrentSurveyToArchive(name: String, overwriteId: String? = null) {
@@ -758,11 +859,11 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
     fun resizeVesselHolds(newCount: Int) {
         val n = newCount.coerceIn(2, 12)
         val v = _ui.value.vessel
-        val avgCap = v.holds.firstOrNull()?.capM3 ?: 12500.0
+        val avgCap = v.holds.firstOrNull { it.capM3 > 0.0 }?.capM3 ?: 12500.0
         val generated = MaritimeEngine.generateHolds(n, v.lbp, avgCap)
         val merged = generated.mapIndexed { idx, gen ->
             val old = v.holds.getOrNull(idx)
-            if (old != null && v.holds.size == n) old else gen
+            if (old != null) old.copy(id = idx + 1, name = old.name.ifBlank { "CH${idx + 1}" }) else gen
         }
         updateVessel { it.copy(holds = merged) }
     }
@@ -887,26 +988,97 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
     }
 
     // ==================== FLEET MANAGEMENT ====================
+    private fun toParsedState(id: String, updatedAt: String, s: PersistedAppState): ParsedVesselState =
+        ParsedVesselState(
+            id = id,
+            updatedAt = updatedAt,
+            vessel = s.vessel,
+            surveys = ensure3Surveys(s.surveys),
+            comparePair = s.comparePair,
+            trimmingRequest = s.trimmingRequest,
+            sel2 = s.sel2,
+            seq2 = s.seq2,
+            sel3 = s.sel3,
+            seq3 = s.seq3,
+            tableLookupDraft = s.tableLookupDraft,
+            tableDimUnit = s.tableDimUnit,
+            loadableRequest = s.loadableRequest,
+            reportIsCompare = s.reportIsCompare,
+            reportSingleStageIdx = s.reportSingleStageIdx,
+            reportRemark = s.reportRemark,
+            signatures = s.signatures.ifEmpty { defaultReportSignatures() }
+        )
+
+    private fun fromParsedState(p: ParsedVesselState, lang: AppLang, isDark: Boolean): PersistedAppState =
+        PersistedAppState(
+            vessel = p.vessel,
+            surveys = ensure3Surveys(p.surveys),
+            comparePair = p.comparePair,
+            trimmingRequest = p.trimmingRequest,
+            sel2 = p.sel2,
+            seq2 = p.seq2,
+            sel3 = p.sel3,
+            seq3 = p.seq3,
+            tableLookupDraft = p.tableLookupDraft,
+            loadableRequest = p.loadableRequest,
+            reportIsCompare = p.reportIsCompare,
+            reportSingleStageIdx = p.reportSingleStageIdx,
+            reportRemark = p.reportRemark,
+            signatures = p.signatures.ifEmpty { defaultReportSignatures() },
+            tableDimUnit = p.tableDimUnit,
+            lang = lang,
+            isDark = isDark
+        )
+
+    private fun applyPersistedStateToUi(
+        st: AppUiState,
+        activeId: String,
+        fleetList: List<FleetVesselEntry>,
+        s: PersistedAppState,
+        overlay: ActiveOverlay = ActiveOverlay.NONE,
+        banner: String? = null
+    ): AppUiState {
+        val n = s.vessel.holds.size.coerceAtLeast(2)
+        val defSel2 = listOf(0, n - 1)
+        val defSel3 = if (n >= 3) listOf(0, (n - 1) / 2, n - 1) else defSel2
+        val safeSel2 = s.sel2.filter { it in 0 until n }.distinct().takeIf { it.size == 2 } ?: defSel2
+        val safeSel3 = s.sel3.filter { it in 0 until n }.distinct().takeIf { it.size == (if (n >= 3) 3 else 2) } ?: defSel3
+        return st.copy(
+            activeVesselId = activeId,
+            fleet = fleetList,
+            vessel = s.vessel,
+            surveys = ensure3Surveys(s.surveys),
+            comparePair = s.comparePair,
+            trimmingRequest = s.trimmingRequest,
+            sel2 = safeSel2,
+            seq2 = s.seq2.filter { safeSel2.contains(it) }.ifEmpty { safeSel2 },
+            sel3 = safeSel3,
+            seq3 = s.seq3.filter { safeSel3.contains(it) }.ifEmpty { safeSel3 },
+            tableLookupDraft = s.tableLookupDraft,
+            loadableRequest = s.loadableRequest,
+            reportIsCompare = s.reportIsCompare,
+            reportSingleStageIdx = s.reportSingleStageIdx,
+            reportRemark = s.reportRemark,
+            signatures = s.signatures.ifEmpty { defaultReportSignatures() },
+            tableDimUnit = s.tableDimUnit,
+            overlay = overlay,
+            pendingDeleteVesselId = null,
+            statusBanner = banner
+        )
+    }
+
     fun switchVessel(vesselId: String) {
         val st = _ui.value
         val syncedFleet = persistFleet(st)
         val target = syncedFleet.find { it.id == vesselId } ?: return
-        val s = target.state
         recomputeAll(
-            st.copy(
-                activeVesselId = target.id,
-                fleet = syncedFleet,
-                vessel = s.vessel,
-                surveys = ensure3Surveys(s.surveys),
-                comparePair = s.comparePair,
-                trimmingRequest = s.trimmingRequest,
-                loadableRequest = s.loadableRequest,
-                reportIsCompare = s.reportIsCompare,
-                reportSingleStageIdx = s.reportSingleStageIdx,
-                reportRemark = s.reportRemark,
-                tableDimUnit = s.tableDimUnit,
+            applyPersistedStateToUi(
+                st = st,
+                activeId = target.id,
+                fleetList = syncedFleet,
+                s = target.state,
                 overlay = ActiveOverlay.NONE,
-                statusBanner = "Switched to ${s.vessel.name}"
+                banner = "Switched to ${target.state.vessel.name}"
             )
         )
     }
@@ -942,6 +1114,7 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
         )
         val blankSurvey = SurveyStageInput(date = todayDate(), dockDens = 1.025)
         val sel2 = listOf(0, (n - 1).coerceAtLeast(1))
+        val sel3 = if (n >= 3) listOf(0, (n - 1) / 2, n - 1) else sel2
         val newState = PersistedAppState(
             vessel = vessel,
             surveys = listOf(blankSurvey, blankSurvey, blankSurvey),
@@ -956,6 +1129,10 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 pouringSequence = sel2,
                 dockDens = 1.025
             ),
+            sel2 = sel2,
+            seq2 = sel2,
+            sel3 = sel3,
+            seq3 = sel3,
             loadableRequest = LoadableRequest(
                 ports = listOf(
                     LoadablePortInput(name = "Port A (Current)", role = "pass"),
@@ -965,24 +1142,39 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 holdEnabled = List(n) { true },
                 holdSf = List(n) { 1.25 }
             ),
+            signatures = defaultReportSignatures(),
             lang = st.lang,
             isDark = st.isDark
         )
         val entry = FleetVesselEntry(updatedAt = nowIso(), state = newState)
         recomputeAll(
-            st.copy(
-                activeVesselId = entry.id,
-                fleet = listOf(entry) + syncedFleet,
-                vessel = vessel,
-                surveys = newState.surveys,
-                trimmingRequest = newState.trimmingRequest,
-                loadableRequest = newState.loadableRequest,
-                reportRemark = "",
-                newVesselDialogOpen = false,
+            applyPersistedStateToUi(
+                st = st.copy(newVesselDialogOpen = false),
+                activeId = entry.id,
+                fleetList = listOf(entry) + syncedFleet,
+                s = newState,
                 overlay = if (openEditor) ActiveOverlay.EDIT_VESSEL else ActiveOverlay.NONE,
-                statusBanner = "Created ${vessel.name} (${n}H)"
+                banner = "Created ${vessel.name} (${n}H)"
             )
         )
+    }
+
+    fun requestDeleteVessel(vesselId: String) {
+        val st = _ui.value
+        if (st.fleet.size <= 1) {
+            showBanner("Cannot delete the last vessel in fleet")
+            return
+        }
+        _ui.value = st.copy(pendingDeleteVesselId = vesselId)
+    }
+
+    fun cancelDeleteVessel() {
+        _ui.value = _ui.value.copy(pendingDeleteVesselId = null)
+    }
+
+    fun confirmDeleteVessel() {
+        val id = _ui.value.pendingDeleteVesselId ?: return
+        deleteVessel(id)
     }
 
     fun deleteVessel(vesselId: String) {
@@ -994,22 +1186,18 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
         val remaining = st.fleet.filterNot { it.id == vesselId }
         if (vesselId == st.activeVesselId) {
             val next = remaining.first()
-            val s = next.state
             recomputeAll(
-                st.copy(
-                    activeVesselId = next.id,
-                    fleet = remaining,
-                    vessel = s.vessel,
-                    surveys = ensure3Surveys(s.surveys),
-                    comparePair = s.comparePair,
-                    trimmingRequest = s.trimmingRequest,
-                    loadableRequest = s.loadableRequest,
-                    reportRemark = s.reportRemark,
-                    statusBanner = "Deleted vessel; switched to ${s.vessel.name}"
+                applyPersistedStateToUi(
+                    st = st,
+                    activeId = next.id,
+                    fleetList = remaining,
+                    s = next.state,
+                    overlay = ActiveOverlay.VESSEL_MANAGER,
+                    banner = "Deleted vessel; switched to ${next.state.vessel.name}"
                 )
             )
         } else {
-            val updated = st.copy(fleet = remaining, statusBanner = "Vessel deleted")
+            val updated = st.copy(fleet = remaining, pendingDeleteVesselId = null, statusBanner = "Vessel deleted")
             persistFleet(updated)
             _ui.value = updated
         }
@@ -1019,13 +1207,13 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
         val bundle = MaritimeEngine.loadVesselPreset(holdCount)
         val persisted = fromPreset(bundle, _ui.value.lang, _ui.value.isDark)
         recomputeAll(
-            _ui.value.copy(
-                vessel = persisted.vessel,
-                surveys = persisted.surveys,
-                comparePair = persisted.comparePair,
-                trimmingRequest = persisted.trimmingRequest,
-                loadableRequest = persisted.loadableRequest,
-                statusBanner = "Loaded ${bundle.vessel.name} (${holdCount}-Hold)"
+            applyPersistedStateToUi(
+                st = _ui.value,
+                activeId = _ui.value.activeVesselId,
+                fleetList = _ui.value.fleet,
+                s = persisted,
+                overlay = _ui.value.overlay,
+                banner = "Loaded ${bundle.vessel.name} (${holdCount}-Hold)"
             )
         )
     }
@@ -1044,74 +1232,100 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
             listOf(entry) + syncedFleet
         }
         recomputeAll(
-            st.copy(
-                activeVesselId = targetId,
-                fleet = nextFleet,
-                activeTab = 4,
+            applyPersistedStateToUi(
+                st = st.copy(activeTab = 4),
+                activeId = targetId,
+                fleetList = nextFleet,
+                s = persisted.copy(comparePair = "0-2", reportIsCompare = true),
                 overlay = ActiveOverlay.NONE,
-                vessel = persisted.vessel,
-                surveys = persisted.surveys,
-                comparePair = "0-2",
-                reportIsCompare = true,
-                trimmingRequest = persisted.trimmingRequest,
-                loadableRequest = persisted.loadableRequest,
-                statusBanner = "Loaded MV Meridian Demo (9,800.92 mt)"
+                banner = "Loaded MV Meridian Demo (9,800.92 mt)"
             )
         )
     }
 
-    fun exportVesselJson(): String = MaritimeEngine.gson.toJson(snapshotOf(_ui.value))
+    fun exportVesselJson(vesselId: String? = null): String {
+        val st = _ui.value
+        val synced = persistFleet(st)
+        val entry = if (vesselId != null) {
+            synced.find { it.id == vesselId }
+        } else {
+            synced.find { it.id == st.activeVesselId }
+        }
+        val parsed = if (entry != null) {
+            toParsedState(entry.id, entry.updatedAt, entry.state)
+        } else {
+            toParsedState(st.activeVesselId, nowIso(), snapshotOf(st))
+        }
+        return LegacyJsonCodec.exportVesselJson(parsed, nowIso())
+    }
 
     fun exportFleetJson(): String {
-        val synced = persistFleet(_ui.value)
-        return MaritimeEngine.gson.toJson(FleetStoragePayload(activeId = _ui.value.activeVesselId, vessels = synced))
+        val st = _ui.value
+        val synced = persistFleet(st)
+        val parsedList = synced.map { e -> toParsedState(e.id, e.updatedAt, e.state) }
+        return LegacyJsonCodec.exportFleetJson(
+            activeId = st.activeVesselId,
+            vessels = parsedList,
+            savedSurveys = st.savedSurveys,
+            exportedAtIso = nowIso()
+        )
     }
 
     fun importVesselOrFleetJson(rawJson: String): String {
         val st = _ui.value
-        // Try fleet payload first
-        runCatching {
-            val fleetPayload = MaritimeEngine.gson.fromJson(rawJson, FleetStoragePayload::class.java)
-            if (fleetPayload != null && fleetPayload.vessels.isNotEmpty() && fleetPayload.vessels.first().state.vessel.holds.size >= 2) {
-                val active = fleetPayload.vessels.find { it.id == fleetPayload.activeId } ?: fleetPayload.vessels.first()
-                val s = active.state
-                recomputeAll(
-                    st.copy(
-                        activeVesselId = active.id,
-                        fleet = fleetPayload.vessels,
-                        vessel = s.vessel,
-                        surveys = ensure3Surveys(s.surveys),
-                        comparePair = s.comparePair,
-                        trimmingRequest = s.trimmingRequest,
-                        loadableRequest = s.loadableRequest,
-                        reportRemark = s.reportRemark,
-                        statusBanner = "Imported fleet (${fleetPayload.vessels.size} vessels)"
-                    )
-                )
-                return "Imported ${fleetPayload.vessels.size} vessels"
-            }
-        }
-        // Single vessel JSON
         return runCatching {
-            val parsed = MaritimeEngine.gson.fromJson(rawJson, PersistedAppState::class.java)
-            require(parsed != null && parsed.vessel.holds.size >= 2) { "Invalid vessel JSON" }
+            val imported = LegacyJsonCodec.parseImportJson(rawJson)
             val synced = persistFleet(st)
-            val entry = FleetVesselEntry(updatedAt = nowIso(), state = parsed)
+
+            // Merge any saved surveys included in Fleet v2 JSON
+            var mergedSurveys = st.savedSurveys
+            var svAdded = 0
+            if (imported.savedSurveys.isNotEmpty()) {
+                val byId = mergedSurveys.associateBy { it.id }.toMutableMap()
+                val newOnes = mutableListOf<SavedSurveyRecord>()
+                imported.savedSurveys.forEach { rec ->
+                    if (byId.containsKey(rec.id)) {
+                        byId[rec.id] = rec
+                    } else {
+                        newOnes.add(rec)
+                    }
+                    svAdded++
+                }
+                mergedSurveys = newOnes + mergedSurveys.map { byId[it.id] ?: it }
+                persistSavedSurveys(mergedSurveys)
+            }
+
+            val newEntries = imported.vessels.map { parsed ->
+                val persisted = fromParsedState(parsed, st.lang, st.isDark)
+                val newId = UUID.randomUUID().toString()
+                Triple(parsed.id, newId, FleetVesselEntry(id = newId, updatedAt = parsed.updatedAt.ifBlank { nowIso() }, state = persisted))
+            }
+            val matched = imported.activeId?.let { aid -> newEntries.find { it.first == aid } } ?: newEntries.first()
+            val nextFleet = newEntries.map { it.third } + synced
+            val activeEntry = matched.third
+            val svMsg = if (svAdded > 0) " & $svAdded saved survey(s)" else ""
+            val msg = if (imported.isFleet) {
+                "Imported ${newEntries.size} vessel(s)$svMsg"
+            } else {
+                val v = activeEntry.state.vessel
+                "Imported ${v.name} (${v.holds.size}H, ${v.hydrostatics.size} hydro rows)$svMsg"
+            }
             recomputeAll(
-                st.copy(
-                    activeVesselId = entry.id,
-                    fleet = listOf(entry) + synced,
-                    vessel = parsed.vessel,
-                    surveys = ensure3Surveys(parsed.surveys),
-                    comparePair = parsed.comparePair,
-                    trimmingRequest = parsed.trimmingRequest,
-                    loadableRequest = parsed.loadableRequest,
-                    reportRemark = parsed.reportRemark,
-                    statusBanner = "Imported ${parsed.vessel.name}"
+                applyPersistedStateToUi(
+                    st = st.copy(savedSurveys = mergedSurveys),
+                    activeId = activeEntry.id,
+                    fleetList = nextFleet,
+                    s = activeEntry.state,
+                    overlay = ActiveOverlay.NONE,
+                    banner = msg
                 )
             )
-            "Imported ${parsed.vessel.name}"
-        }.getOrElse { "Import failed: ${it.message}" }
+            msg
+        }.getOrElse { err ->
+            val msg = "Import failed: ${err.message ?: "Invalid JSON"}"
+            showBanner(msg)
+            msg
+        }
     }
 
     fun generatePlainTextReport(): String =

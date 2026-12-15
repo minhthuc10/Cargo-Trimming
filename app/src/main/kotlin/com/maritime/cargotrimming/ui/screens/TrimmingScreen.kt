@@ -91,12 +91,7 @@ fun TrimmingScreen(
                 listOf("2" to strings.trimMode2H)
             },
             selectedKey = req.mode.toString(),
-            onSelect = { m ->
-                val modeInt = m.toInt()
-                val n = ui.vessel.holds.size
-                val defSel = if (modeInt == 3 && n >= 3) listOf(0, (n - 1) / 2, n - 1) else listOf(0, n - 1)
-                vm.updateTrimming { it.copy(mode = modeInt, selectedHolds = defSel, pouringSequence = defSel) }
-            }
+            onSelect = { m -> vm.setTrimMode(m.toInt()) }
         )
 
         // Bulk Carrier Side Profile + Stage Preview Bar + Hold Picker
@@ -265,6 +260,14 @@ fun TrimmingScreen(
                     if (v != null) vm.updateTrimming { it.copy(initialFwd = v) }
                 }, Modifier.weight(1f), 3)
             }
+            val initQmLive = (req.initialAft + req.initialFwd + 6.0 * req.initialMid) / 8.0
+            val initTrimLive = req.initialAft - req.initialFwd
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Init QM ${fmt(initQmLive, 3)}m • Trim ${fmtTrim(initTrimLive)} • ρ ${fmt(req.dockDens ?: ui.vessel.refDens, 4)} (${req.dockDensSource})",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
             Spacer(Modifier.height(8.dp))
             NumInputField(strings.requiredTrim, req.reqTrimValue, { v ->
                 if (v != null) vm.updateTrimming { it.copy(reqTrimValue = v) }
@@ -403,22 +406,19 @@ fun TrimmingScreen(
 
         // Pouring Sequence Simulator with ◀/▶ Reorder & Presets
         if (res.valid && stages.isNotEmpty()) {
-            MaritimeCard(
-                title = strings.pouringSequence,
-                trailing = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (req.mode == 2) {
-                            FilledTonalButton(onClick = { vm.applyPouringPreset("swap2") }) {
-                                Text(strings.swapOrder, fontSize = 10.sp)
-                            }
-                        } else {
-                            OutlinedButton(onClick = { vm.applyPouringPreset("fwd3") }) { Text("F→A", fontSize = 10.sp) }
-                            OutlinedButton(onClick = { vm.applyPouringPreset("aft3") }) { Text("A→F", fontSize = 10.sp) }
-                            OutlinedButton(onClick = { vm.applyPouringPreset("mid3") }) { Text("Mid", fontSize = 10.sp) }
+            MaritimeCard(title = strings.pouringSequence) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    if (req.mode == 2) {
+                        FilledTonalButton(onClick = { vm.applyPouringPreset("swap2") }) {
+                            Text(strings.swapOrder, fontSize = 11.sp)
                         }
+                    } else {
+                        OutlinedButton(onClick = { vm.applyPouringPreset("fwd3") }, modifier = Modifier.weight(1f)) { Text("F→A", fontSize = 11.sp) }
+                        OutlinedButton(onClick = { vm.applyPouringPreset("aft3") }, modifier = Modifier.weight(1f)) { Text("A→F", fontSize = 11.sp) }
+                        OutlinedButton(onClick = { vm.applyPouringPreset("mid3") }, modifier = Modifier.weight(1f)) { Text("Mid 1st", fontSize = 11.sp) }
                     }
                 }
-            ) {
+                Spacer(Modifier.height(6.dp))
                 // Reorder pills
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
