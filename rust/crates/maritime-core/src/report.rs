@@ -93,6 +93,21 @@ pub fn build_survey_pdf_report(
     }
     .to_string();
 
+    let port_val = if !vessel.pol.trim().is_empty() {
+        vessel.pol.trim().to_string()
+    } else if !vessel.pod.trim().is_empty() {
+        vessel.pod.trim().to_string()
+    } else {
+        "-".to_string()
+    };
+    let date_val = if !end_ref.date.trim().is_empty() {
+        end_ref.date.trim().to_string()
+    } else if !stage_ref.date.trim().is_empty() {
+        stage_ref.date.trim().to_string()
+    } else {
+        "-".to_string()
+    };
+
     let banner = vec![
         SurveyPdfBannerItem {
             label: if vi { "TEN TAU" } else { "VESSEL" }.to_string(),
@@ -111,20 +126,12 @@ pub fn build_survey_pdf_report(
             },
         },
         SurveyPdfBannerItem {
-            label: if vi { "CANG XEP" } else { "POL" }.to_string(),
-            value: if vessel.pol.is_empty() {
-                "-".to_string()
-            } else {
-                vessel.pol.clone()
-            },
+            label: if vi { "CANG" } else { "PORT" }.to_string(),
+            value: port_val,
         },
         SurveyPdfBannerItem {
-            label: if vi { "CANG DO" } else { "POD" }.to_string(),
-            value: if vessel.pod.is_empty() {
-                "-".to_string()
-            } else {
-                vessel.pod.clone()
-            },
+            label: if vi { "NGAY" } else { "DATE" }.to_string(),
+            value: date_val,
         },
     ];
 
@@ -257,14 +264,26 @@ pub fn build_survey_pdf_report(
             "none",
         ),
         row(
-            "TPC / LCF",
+            "TPC (t/cm)",
             val_or(stage_ref, |r| {
                 let h = r.hydro.as_ref().unwrap();
-                format!("{:.2} / {:+.2}m", h.tpc, h.lcf_survey)
+                format!("{:.2} t/cm", h.tpc)
             }),
             val_or(end_ref, |r| {
                 let h = r.hydro.as_ref().unwrap();
-                format!("{:.2} / {:+.2}m", h.tpc, h.lcf_survey)
+                format!("{:.2} t/cm", h.tpc)
+            }),
+            "none",
+        ),
+        row(
+            "LCF (m)",
+            val_or(stage_ref, |r| {
+                let h = r.hydro.as_ref().unwrap();
+                format!("{} m", fmt_signed(h.lcf_survey, 2))
+            }),
+            val_or(end_ref, |r| {
+                let h = r.hydro.as_ref().unwrap();
+                format!("{} m", fmt_signed(h.lcf_survey, 2))
             }),
             "none",
         ),

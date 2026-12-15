@@ -50,6 +50,11 @@ fun SurveyScreen(
     val stageIdx = ui.activeSurveyStage
     val sv = ui.surveys[stageIdx]
     val res = ui.surveyResult.stageAt(stageIdx)
+    val stageName = when (stageIdx) {
+        0 -> strings.stageInitial
+        1 -> strings.stageIntermediate
+        else -> strings.stageFinal
+    }
     var manualStep by remember { mutableStateOf<Double?>(1.0) }
 
     Column(
@@ -59,22 +64,6 @@ fun SurveyScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Sub-tab: Drafts | Deductibles + Quick Save/Archive
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            SegmentedBar(
-                options = listOf("0" to strings.tabSurvey, "1" to strings.tabDeductibles),
-                selectedKey = ui.surveySubTab.toString(),
-                onSelect = { vm.selectSurveySubTab(it.toInt()) },
-                modifier = Modifier.weight(1.3f)
-            )
-            OutlinedButton(onClick = { vm.setSaveSurveyDialogOpen(true) }) {
-                Text(strings.saveSurvey, fontSize = 11.sp)
-            }
-            FilledTonalButton(onClick = { vm.setOverlay(ActiveOverlay.SAVED_SURVEYS) }) {
-                Text("(${ui.savedSurveys.size})", fontSize = 11.sp)
-            }
-        }
-
         // Stage selector: Initial / Intermediate / Final
         SegmentedBar(
             options = listOf(
@@ -86,56 +75,17 @@ fun SurveyScreen(
             onSelect = { vm.selectSurveyStage(it.toInt()) }
         )
 
-        if (ui.surveySubTab == 1) {
-            // ==================== DEDICATED DEDUCTIBLES VIEW ====================
-            val d = sv.deductibles
-            MaritimeCard(title = strings.deductiblesTitle) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumInputField("Ballast Water (BW)", d.bw, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(bw = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                    NumInputField("Fresh Water (FW)", d.fw, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(fw = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                }
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumInputField("HSFO", d.hsfo, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(hsfo = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                    NumInputField("VLSFO", d.vlsfo, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(vlsfo = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                    NumInputField("LSMGO", d.lsmgo, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(lsmgo = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                }
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumInputField("Lube Oil (LO)", d.lo, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(lo = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                    NumInputField("Other / Slops", d.other, { v ->
-                        vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(other = v ?: 0.0)) }
-                    }, Modifier.weight(1f), 1)
-                    NumInputField("Vessel Constant", ui.vessel.constant, { v ->
-                        vm.updateVessel { it.copy(constant = v ?: 0.0) }
-                    }, Modifier.weight(1f), 1)
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                KeyValueRow("Total Deductibles", "${fmtComma(res.deductiblesTotal, 2)} mt", highlight = true)
-                if (res.valid) {
-                    KeyValueRow(strings.correctedDisp, "${fmtComma(res.correctedDisp, 2)} mt")
-                    KeyValueRow(strings.netDisp, "${fmtComma(res.netDisp, 2)} mt", highlight = true)
-                    res.dwt?.let { KeyValueRow(strings.dwtLabel, "${fmtComma(it, 2)} mt") }
-                    res.cargoOnBoard?.let { KeyValueRow(strings.cargoOnBoard, "${fmtComma(it, 2)} mt", highlight = true) }
-                }
+        // Quick Save / Saved Surveys Archive
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { vm.setSaveSurveyDialogOpen(true) }, modifier = Modifier.weight(1f)) {
+                Text(strings.saveSurvey, fontSize = 11.sp)
             }
-            Spacer(Modifier.height(16.dp))
-            return
+            FilledTonalButton(onClick = { vm.setOverlay(ActiveOverlay.SAVED_SURVEYS) }, modifier = Modifier.weight(1f)) {
+                Text("${strings.savedSurveys} (${ui.savedSurveys.size})", fontSize = 11.sp)
+            }
         }
 
-        // ==================== TAB 1: DRAFT SURVEY ====================
+        // ==================== DRAFT SURVEY INPUTS ====================
         MaritimeCard(title = strings.observedDrafts) {
             androidx.compose.material3.OutlinedTextField(
                 value = sv.date,
@@ -384,20 +334,52 @@ fun SurveyScreen(
             }
         }
 
-        // Live Draft Survey Result Card
-        MaritimeCard(title = strings.liveSurveyResult) {
-            SegmentedBar(
-                options = listOf("0-2" to strings.compareInitFinal, "0-1" to strings.compareInitInter),
-                selectedKey = ui.comparePair,
-                onSelect = { vm.updateComparePair(it) }
-            )
-            Spacer(Modifier.height(8.dp))
+        // Deductibles (Merged Directly Into Survey Tab for Active Stage)
+        val d = sv.deductibles
+        MaritimeCard(title = "${strings.deductiblesTitle} — $stageName") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumInputField("Ballast Water (BW)", d.bw, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(bw = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+                NumInputField("Fresh Water (FW)", d.fw, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(fw = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumInputField("HSFO", d.hsfo, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(hsfo = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+                NumInputField("VLSFO", d.vlsfo, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(vlsfo = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+                NumInputField("LSMGO", d.lsmgo, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(lsmgo = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumInputField("Lube Oil (LO)", d.lo, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(lo = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+                NumInputField("Other / Slops", d.other, { v ->
+                    vm.updateSurveyStage(stageIdx) { it.copy(deductibles = d.copy(other = v ?: 0.0)) }
+                }, Modifier.weight(1f), 1)
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            KeyValueRow("Total Deductibles", "${fmtComma(res.deductiblesTotal, 2)} mt", highlight = true)
+        }
+
+        // Live Draft Survey Result Card (Strictly for Active Stage: Initial / Interm. / Final)
+        MaritimeCard(title = "${strings.liveSurveyResult} — $stageName") {
             if (!res.valid) {
                 AlertBanner(res.error ?: "Incomplete survey inputs", isError = true)
             } else {
                 val h = res.hydro!!
                 KeyValueRow("Table Disp (${h.note})", "${fmtComma(h.disp, 2)} mt")
-                KeyValueRow("TPC / LCF / dM/dZ", "${fmt(h.tpc, 2)} / ${fmtSigned(h.lcfSurvey, 2)}m / ${fmt(h.dmz, 2)}")
+                KeyValueRow("TPC", "${fmt(h.tpc, 2)} t/cm")
+                KeyValueRow("LCF", "${fmtSigned(h.lcfSurvey, 2)} m")
+                KeyValueRow("dM/dZ", "${fmt(h.dmz, 2)} t·m/cm")
                 KeyValueRow(strings.firstTrimCorr, "${fmtSigned(res.firstTrimCorr, 2)} mt")
                 KeyValueRow(strings.secondTrimCorr, "${fmtSigned(res.secondTrimCorr, 2)} mt")
                 KeyValueRow(strings.densityCorr, "${fmtSigned(res.densityCorr, 2)} mt")
@@ -406,14 +388,7 @@ fun SurveyScreen(
                 KeyValueRow(strings.correctedDisp, "${fmtComma(res.correctedDisp, 2)} mt", highlight = true)
                 KeyValueRow(strings.netDisp, "${fmtComma(res.netDisp, 2)} mt", highlight = true)
                 res.dwt?.let { KeyValueRow(strings.dwtLabel, "${fmtComma(it, 2)} mt") }
-                res.cargoOnBoard?.let { KeyValueRow(strings.cargoOnBoard, "${fmtComma(it, 2)} mt") }
-                ui.surveyResult.loadedCargo?.let { cargo ->
-                    val lbl = if (ui.surveyResult.isDischarging) strings.cargoDischarged else strings.cargoLoaded
-                    KeyValueRow("$lbl (${ui.surveyResult.sourceLabel})", "${fmtComma(cargo, 2)} mt", highlight = true)
-                }
-                ui.surveyResult.remainingCargo?.let { rem ->
-                    KeyValueRow(strings.remainingBl, "${fmtComma(rem, 1)} mt")
-                }
+                res.cargoOnBoard?.let { KeyValueRow(strings.cargoOnBoard, "${fmtComma(it, 2)} mt", highlight = true) }
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { vm.sendCurrentSurveyToTrimming() },

@@ -187,8 +187,6 @@ struct TrimmingTableView: View {
 struct EditVesselView: View {
     @EnvironmentObject var store: MaritimeStore
     @State private var csvImporterPresented = false
-    @State private var jsonImporterPresented = false
-    @State private var shareUrl: URL? = nil
     @State private var showSetB = false
     @State private var showPasteCsv = false
     @State private var pasteCsvText = ""
@@ -200,55 +198,12 @@ struct EditVesselView: View {
     @State private var newMtc: Double? = nil
     @State private var newLcf: Double? = 0
     @State private var editingRowIdx: Int? = nil
-    @State private var showNewVessel = false
 
     var body: some View {
         let s = store.strings
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    // Fleet & Presets
-                    MaritimeCard(title: s.vesselManagement) {
-                        HStack(spacing: 8) {
-                            Button("\(s.vesselManagement) (\(store.fleet.count)) →") {
-                                store.editVesselPresented = false
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                                    store.vesselManagerPresented = true
-                                }
-                            }
-                            .font(.caption.bold())
-                            .maritimeGlassButton(prominent: true)
-                            .frame(maxWidth: .infinity)
-
-                            Button(s.newVessel) {
-                                showNewVessel = true
-                            }
-                            .font(.caption.bold())
-                            .maritimeGlassButton()
-                            .frame(maxWidth: .infinity)
-                        }
-                        HStack(spacing: 6) {
-                            Button("5H Supra") { store.loadPreset(holdCount: 5) }.font(.caption2.bold()).maritimeGlassButton().frame(maxWidth: .infinity)
-                            Button("7H Pana") { store.loadPreset(holdCount: 7) }.font(.caption2.bold()).maritimeGlassButton().frame(maxWidth: .infinity)
-                            Button("9H Cape") { store.loadPreset(holdCount: 9) }.font(.caption2.bold()).maritimeGlassButton().frame(maxWidth: .infinity)
-                        }
-                        HStack(spacing: 8) {
-                            Button(s.loadMeridianDemo) { store.loadMeridianDemo() }.font(.caption.bold()).maritimeGlassButton().frame(maxWidth: .infinity)
-                            Button(s.importJson) { jsonImporterPresented = true }.font(.caption.bold()).maritimeGlassButton().frame(maxWidth: .infinity)
-                        }
-                        Button(s.exportJson) {
-                            if let data = store.exportVesselJsonData() {
-                                let safe = store.vessel.name.replacingOccurrences(of: #"[^A-Za-z0-9_-]"#, with: "-", options: .regularExpression)
-                                if let url = TempFileWriter.writeTempFile(data: data, fileName: "\(safe.isEmpty ? "vessel" : safe)-vessel.json") {
-                                    shareUrl = url
-                                }
-                            }
-                        }
-                        .font(.caption.bold())
-                        .maritimeGlassButton()
-                        .frame(maxWidth: .infinity)
-                    }
-
                     // Vessel Particulars
                     MaritimeCard(title: s.vesselParticulars) {
                         TextField("Vessel Name", text: $store.vessel.name)
@@ -262,17 +217,6 @@ struct EditVesselView: View {
                                 .textFieldStyle(.roundedBorder)
                                 .onChange(of: store.vessel.flag) { _ in store.recomputeAll() }
                         }
-                        HStack(spacing: 8) {
-                            TextField("POL", text: $store.vessel.pol)
-                                .textFieldStyle(.roundedBorder)
-                                .onChange(of: store.vessel.pol) { _ in store.recomputeAll() }
-                            TextField("POD", text: $store.vessel.pod)
-                                .textFieldStyle(.roundedBorder)
-                                .onChange(of: store.vessel.pod) { _ in store.recomputeAll() }
-                        }
-                        TextField("Cargo Description", text: $store.vessel.cargoDesc)
-                            .textFieldStyle(.roundedBorder)
-                            .onChange(of: store.vessel.cargoDesc) { _ in store.recomputeAll() }
 
                         HStack(spacing: 8) {
                             DoubleField(title: "LBP (m)", value: $store.vessel.lbp, decimals: 2) { store.recomputeAll() }
@@ -282,12 +226,11 @@ struct EditVesselView: View {
                         HStack(spacing: 8) {
                             DoubleField(title: "Ref Dens", value: $store.vessel.refDens, decimals: 4) { store.recomputeAll() }
                             DoubleField(title: "Keel (m)", value: $store.vessel.keelThickness, decimals: 3) { store.recomputeAll() }
-                            OptDoubleField(title: "Target B/L", value: $store.vessel.targetCargo, decimals: 1) { store.recomputeAll() }
+                            DoubleField(title: "Tbl Unit MT", value: $store.vessel.tableUnitMt, decimals: 0) { store.recomputeAll() }
                         }
                         HStack(spacing: 8) {
                             OptDoubleField(title: "Max FW (m³)", value: $store.vessel.maxFwCap, decimals: 0) { store.recomputeAll() }
                             OptDoubleField(title: "FWA (mm)", value: $store.vessel.fwaMm, decimals: 0) { store.recomputeAll() }
-                            DoubleField(title: "Tbl Unit MT", value: $store.vessel.tableUnitMt, decimals: 0) { store.recomputeAll() }
                         }
                         Text("Loadline Marks (m)").font(.caption2.bold()).foregroundStyle(.secondary)
                         HStack(spacing: 8) {
@@ -321,7 +264,7 @@ struct EditVesselView: View {
                         .font(.caption.bold())
                     }
 
-                    // Cargo Holds (Stepper preserves LCG/Cap + Auto-Space LCG)
+                    // Cargo Holds (Stepper preserves LCG/Cap)
                     MaritimeCard(title: "\(s.holdParticulars) (\(store.vessel.holds.count))") {
                         Stepper(
                             "\(s.holdCountLabel): \(store.vessel.holds.count)",
@@ -332,14 +275,6 @@ struct EditVesselView: View {
                             in: 2...12
                         )
                         .font(.caption.bold())
-
-                        HStack(spacing: 8) {
-                            Button(s.autoSpaceLcg) { store.autoSpaceHoldLcgs() }.font(.caption.bold()).maritimeGlassButton(prominent: true).frame(maxWidth: .infinity)
-                            Button("\(s.loadDefaultPreset) (\(store.vessel.holds.count)H)") { store.loadPreset(holdCount: store.vessel.holds.count) }
-                                .font(.caption.bold())
-                                .maritimeGlassButton()
-                                .frame(maxWidth: .infinity)
-                        }
 
                         ForEach(store.vessel.holds.indices, id: \.self) { idx in
                             HStack(spacing: 8) {
@@ -465,25 +400,9 @@ struct EditVesselView: View {
                     }
                 }
             }
-            .fileImporter(isPresented: $jsonImporterPresented, allowedContentTypes: [.json, .plainText, .data]) { result in
-                if case .success(let url) = result {
-                    let ok = url.startAccessingSecurityScopedResource()
-                    defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                    if let data = try? Data(contentsOf: url) {
-                        _ = store.importVesselOrFleetJsonData(data)
-                    }
-                }
-            }
-            .sheet(isPresented: $showNewVessel) {
-                NewVesselSheet(onDismiss: { showNewVessel = false })
-                    .environmentObject(store)
-            }
             .sheet(item: $store.csvMapper) { mapperState in
                 CsvMapperSheet(state: mapperState)
                     .environmentObject(store)
-            }
-            .sheet(isPresented: Binding(get: { shareUrl != nil }, set: { if !$0 { shareUrl = nil } })) {
-                if let url = shareUrl { ShareSheet(items: [url]) }
             }
             .sheet(isPresented: Binding(get: { editingRowIdx != nil }, set: { if !$0 { editingRowIdx = nil } })) {
                 if let idx = editingRowIdx, store.vessel.hydrostatics.indices.contains(idx) {

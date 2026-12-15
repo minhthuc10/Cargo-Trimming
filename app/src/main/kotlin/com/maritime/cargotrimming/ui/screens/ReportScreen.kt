@@ -146,38 +146,30 @@ fun ReportScreen(
             }
         }
 
-        // Inline Editable Voyage & Survey Header
+        // Inline Editable Survey Details (Single Port Name)
         MaritimeCard(
-            title = "Voyage & Survey Details",
+            title = if (ui.lang.code == "vi") "Thông tin Giám định" else "Survey Details",
             trailing = {
                 TextButton(onClick = { showVoyageEditor = !showVoyageEditor }) {
                     Text(if (showVoyageEditor) "▾ Hide" else "▸ Edit", fontSize = 11.sp)
                 }
             }
         ) {
+            val portText = v.pol.ifBlank { if (ui.lang.code == "vi") "Tên cảng —" else "Port —" }
             Text(
-                "${v.pol.ifBlank { "POL —" }} → ${v.pod.ifBlank { "POD —" }} • ${v.cargoDesc.ifBlank { "Bulk Cargo" }} • Date: ${ui.surveys[activeDateStageIdx].date.ifBlank { "—" }}",
+                "$portText • ${v.cargoDesc.ifBlank { "Bulk Cargo" }} • Date: ${ui.surveys[activeDateStageIdx].date.ifBlank { "—" }}",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (showVoyageEditor) {
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = v.pol,
-                        onValueChange = { s -> vm.updateVessel { it.copy(pol = s) } },
-                        label = { Text("POL") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = v.pod,
-                        onValueChange = { s -> vm.updateVessel { it.copy(pod = s) } },
-                        label = { Text("POD") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                OutlinedTextField(
+                    value = v.pol,
+                    onValueChange = { s -> vm.updateVessel { it.copy(pol = s) } },
+                    label = { Text(if (ui.lang.code == "vi") "Tên cảng (Port)" else "Port Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

@@ -100,21 +100,17 @@ struct ReportView: View {
                         .frame(maxWidth: .infinity)
                 }
 
-                // Inline Editable Voyage & Survey Details
-                MaritimeCard(title: "Voyage & Survey Details") {
+                // Inline Editable Survey Details (Single Port Name)
+                MaritimeCard(title: store.lang == .vi ? "Thông tin Giám định" : "Survey Details") {
+                    let portDisplay = store.vessel.pol.isEmpty ? (store.lang == .vi ? "Tên cảng —" : "Port —") : store.vessel.pol
                     DisclosureGroup(
-                        "\(store.vessel.pol.isEmpty ? "POL —" : store.vessel.pol) → \(store.vessel.pod.isEmpty ? "POD —" : store.vessel.pod) • \(store.vessel.cargoDesc.isEmpty ? "Bulk Cargo" : store.vessel.cargoDesc)",
+                        "\(portDisplay) • \(store.vessel.cargoDesc.isEmpty ? "Bulk Cargo" : store.vessel.cargoDesc)",
                         isExpanded: $showVoyageEditor
                     ) {
                         VStack(spacing: 6) {
-                            HStack(spacing: 8) {
-                                TextField("POL", text: $store.vessel.pol)
-                                    .textFieldStyle(.roundedBorder)
-                                    .onChange(of: store.vessel.pol) { _ in store.recomputeAll() }
-                                TextField("POD", text: $store.vessel.pod)
-                                    .textFieldStyle(.roundedBorder)
-                                    .onChange(of: store.vessel.pod) { _ in store.recomputeAll() }
-                            }
+                            TextField(store.lang == .vi ? "Tên cảng (Port)" : "Port Name", text: $store.vessel.pol)
+                                .textFieldStyle(.roundedBorder)
+                                .onChange(of: store.vessel.pol) { _ in store.recomputeAll() }
                             HStack(spacing: 8) {
                                 TextField("Date (YYYY-MM-DD)", text: $store.surveys[dateStageIdx].date)
                                     .textFieldStyle(.roundedBorder)

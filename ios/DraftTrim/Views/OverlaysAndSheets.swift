@@ -170,7 +170,7 @@ struct SavedSurveysView: View {
                         ForEach(store.savedSurveys) { rec in
                             MaritimeCard(title: rec.name) {
                                 HStack {
-                                    Text("\(rec.vesselName) • \(rec.pol.isEmpty ? "—" : rec.pol) → \(rec.pod.isEmpty ? "—" : rec.pod)")
+                                    Text("\(rec.vesselName)\(rec.pol.isEmpty ? "" : " • \(rec.pol)")")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     Spacer()

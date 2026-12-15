@@ -333,7 +333,7 @@ fun SavedSurveysScreen(
                     }
                 ) {
                     Text(
-                        "${rec.vesselName} • ${rec.pol.ifBlank { "—" }} → ${rec.pod.ifBlank { "—" }} • ${rec.savedAt}",
+                        "${rec.vesselName}${if (rec.pol.isNotBlank()) " • ${rec.pol}" else ""} • ${rec.savedAt}",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

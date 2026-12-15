@@ -299,46 +299,6 @@ fun EditVesselScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Fleet & Presets
-        MaritimeCard(
-            title = strings.vesselManagement,
-            trailing = {
-                TextButton(onClick = { vm.setOverlay(ActiveOverlay.VESSEL_MANAGER) }) {
-                    Text("${strings.vesselManagement} (${ui.fleet.size}) →", fontSize = 11.sp)
-                }
-            }
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = { vm.loadPreset(5) }, modifier = Modifier.weight(1f)) {
-                    Text("5H Supra", fontSize = 11.sp)
-                }
-                FilledTonalButton(onClick = { vm.loadPreset(7) }, modifier = Modifier.weight(1f)) {
-                    Text("7H Pana", fontSize = 11.sp)
-                }
-                FilledTonalButton(onClick = { vm.loadPreset(9) }, modifier = Modifier.weight(1f)) {
-                    Text("9H Cape", fontSize = 11.sp)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { vm.loadMvMeridianDemo() }, modifier = Modifier.weight(1f)) {
-                    Text(strings.loadMeridianDemo, fontSize = 11.sp)
-                }
-                OutlinedButton(onClick = { vm.setNewVesselDialogOpen(true) }, modifier = Modifier.weight(1f)) {
-                    Text(strings.newVessel, fontSize = 11.sp)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onExportJsonClick, modifier = Modifier.weight(1f)) {
-                    Text(strings.exportJson, fontSize = 11.sp)
-                }
-                OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
-                    Text(strings.importJson, fontSize = 11.sp)
-                }
-            }
-        }
-
         // Vessel Particulars
         MaritimeCard(title = strings.vesselParticulars) {
             OutlinedTextField(
@@ -367,31 +327,6 @@ fun EditVesselScreen(
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = v.pol,
-                    onValueChange = { s -> vm.updateVessel { it.copy(pol = s) } },
-                    label = { Text("POL") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-                OutlinedTextField(
-                    value = v.pod,
-                    onValueChange = { s -> vm.updateVessel { it.copy(pod = s) } },
-                    label = { Text("POD") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            OutlinedTextField(
-                value = v.cargoDesc,
-                onValueChange = { s -> vm.updateVessel { it.copy(cargoDesc = s) } },
-                label = { Text("Cargo Description") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumInputField("LBP (m)", v.lbp, { x -> if (x != null && x > 0) vm.updateVessel { it.copy(lbp = x) } }, Modifier.weight(1f), 2)
                 NumInputField("Lightship", v.lightship, { x -> if (x != null) vm.updateVessel { it.copy(lightship = x) } }, Modifier.weight(1f), 1)
                 NumInputField("Constant", v.constant, { x -> if (x != null) vm.updateVessel { it.copy(constant = x) } }, Modifier.weight(1f), 1)
@@ -400,13 +335,12 @@ fun EditVesselScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumInputField("Ref Dens", v.refDens, { x -> if (x != null && x > 0) vm.updateVessel { it.copy(refDens = x) } }, Modifier.weight(1f), 4)
                 NumInputField("Keel (m)", v.keelThickness, { x -> vm.updateVessel { it.copy(keelThickness = x ?: 0.0) } }, Modifier.weight(1f), 3)
-                NumInputField("Target B/L", v.targetCargo, { x -> vm.updateVessel { it.copy(targetCargo = x) } }, Modifier.weight(1f), 1)
+                NumInputField("Tbl Unit MT", v.tableUnitMt, { x -> if (x != null && x > 0) vm.updateVessel { it.copy(tableUnitMt = x) } }, Modifier.weight(1f), 0)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumInputField("Max FW (m³)", v.maxFwCap, { x -> vm.updateVessel { it.copy(maxFwCap = x) } }, Modifier.weight(1f), 0)
                 NumInputField("FWA (mm)", v.fwaMm, { x -> vm.updateVessel { it.copy(fwaMm = x) } }, Modifier.weight(1f), 0)
-                NumInputField("Tbl Unit MT", v.tableUnitMt, { x -> if (x != null && x > 0) vm.updateVessel { it.copy(tableUnitMt = x) } }, Modifier.weight(1f), 0)
             }
             Spacer(Modifier.height(6.dp))
             Text("Loadline Marks (m)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -468,15 +402,6 @@ fun EditVesselScreen(
                 }
             }
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = { vm.autoSpaceHoldLcgs() }, modifier = Modifier.weight(1f)) {
-                    Text(strings.autoSpaceLcg, fontSize = 11.sp)
-                }
-                OutlinedButton(onClick = { vm.loadPreset(v.holds.size) }, modifier = Modifier.weight(1f)) {
-                    Text("${strings.loadDefaultPreset} (${v.holds.size}H)", fontSize = 11.sp)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
             v.holds.forEachIndexed { idx, h ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
