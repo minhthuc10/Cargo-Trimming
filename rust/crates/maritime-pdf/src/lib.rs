@@ -330,11 +330,11 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
         y += strip_h + 8.0;
     }
 
-    // 3. Observed & Corrected Drafts Table
+    // 3. Observed Drafts & Perpendicular Correction Table
     let sec_h = 16.0;
     c.rect_fill(LEFT, y, CONTENT_W, sec_h, STEEL_BLUE);
     c.text(
-        "OBSERVED & PERPENDICULAR CORRECTED DRAFTS (m)",
+        "OBSERVED DRAFTS & PERPENDICULAR CORRECTION (m)",
         LEFT + 4.0,
         RIGHT - 4.0,
         y,
@@ -357,11 +357,11 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
             "INIT PORT",
             "INIT STBD",
             "INIT MEAN",
-            "INIT CORR",
+            "INIT dCORR",
             "END PORT",
             "END STBD",
             "END MEAN",
-            "END CORR",
+            "END dCORR",
         ];
         let mut x = LEFT;
         for (idx, (&w, hdr)) in cols.iter().zip(headers.iter()).enumerate() {
@@ -403,7 +403,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
         }
     } else {
         let cols = [95.0, 115.0, 115.0, 115.0, 115.0];
-        let headers = ["STATION", "PORT (m)", "STBD (m)", "MEAN (m)", "CORRECTED (m)"];
+        let headers = ["STATION", "PORT (m)", "STBD (m)", "MEAN (m)", "CORR d (m)"];
         let mut x = LEFT;
         for (&w, hdr) in cols.iter().zip(headers.iter()) {
             c.text(hdr, x, x + w, y, th_h, 7.0, SUB_BAND_TEXT, true, Align::Center);
@@ -451,6 +451,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
     let left_x = LEFT;
     let right_x = LEFT + col_w + gap;
 
+    let end_hdr = report.end_col_label.as_str();
     let draw_ledger = |canvas: &mut Canvas,
                        items: &[maritime_core::SurveyPdfLedgerItem],
                        x0: f64,
@@ -458,26 +459,35 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
                        w: f64,
                        is_cmp: bool|
      -> f64 {
-        let row_h = 16.5;
+        let row_h = 15.5;
         let lbl_w = if is_cmp { w * 0.46 } else { w * 0.58 };
         let val_w = if is_cmp { (w - lbl_w) / 2.0 } else { w - lbl_w };
 
+        if is_cmp {
+            canvas.rect_fill(x0, cy, w, 13.5, TH_BG);
+            canvas.rect_stroke(x0, cy, w, 13.5, BORDER, 0.4);
+            canvas.text("ITEM", x0 + 2.0, x0 + lbl_w, cy, 13.5, 6.4, MUTED, true, Align::Left);
+            canvas.text("INITIAL", x0 + lbl_w, x0 + lbl_w + val_w, cy, 13.5, 6.4, SUB_BAND_TEXT, true, Align::Right);
+            canvas.text(&end_hdr.to_uppercase(), x0 + lbl_w + val_w, x0 + w - 2.0, cy, 13.5, 6.4, SUB_BAND_TEXT, true, Align::Right);
+            cy += 13.5;
+        }
+
         for item in items {
             if item.item_type == "band" {
-                canvas.rect_fill(x0, cy, w, 15.0, SUB_BAND_BG);
-                canvas.rect_stroke(x0, cy, w, 15.0, BORDER, 0.5);
+                canvas.rect_fill(x0, cy, w, 14.5, SUB_BAND_BG);
+                canvas.rect_stroke(x0, cy, w, 14.5, BORDER, 0.5);
                 canvas.text(
                     &item.label,
                     x0 + 2.0,
                     x0 + w - 2.0,
                     cy,
-                    15.0,
-                    7.2,
+                    14.5,
+                    7.0,
                     SUB_BAND_TEXT,
                     true,
                     Align::Left,
                 );
-                cy += 15.0;
+                cy += 14.5;
             } else {
                 let (bg, txt_c, bold) = match item.tone.as_str() {
                     "strong" => (Some(STRONG_BLUE_BG), STRONG_BLUE_TEXT, true),
@@ -494,7 +504,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
                     x0 + lbl_w,
                     cy,
                     row_h,
-                    7.4,
+                    7.2,
                     txt_c,
                     bold,
                     Align::Left,
@@ -506,7 +516,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
                         x0 + lbl_w + val_w,
                         cy,
                         row_h,
-                        7.4,
+                        7.2,
                         txt_c,
                         bold,
                         Align::Right,
@@ -517,7 +527,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
                         x0 + w - 2.0,
                         cy,
                         row_h,
-                        7.4,
+                        7.2,
                         txt_c,
                         bold,
                         Align::Right,
@@ -529,7 +539,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
                         x0 + w - 2.0,
                         cy,
                         row_h,
-                        if item.tone == "strong" { 8.4 } else { 7.6 },
+                        if item.tone == "strong" { 8.2 } else { 7.4 },
                         txt_c,
                         bold,
                         Align::Right,
@@ -554,12 +564,12 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
         &mut c,
         &report.result_rows,
         right_x,
-        y_right_mid + 8.0,
+        y_right_mid + 6.0,
         col_w,
         report.is_compare,
     );
 
-    y = y_left_end.max(y_right_end) + 12.0;
+    y = y_left_end.max(y_right_end) + 10.0;
 
     // 5. Remarks Box
     let rem_h = 52.0;

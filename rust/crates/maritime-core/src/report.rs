@@ -158,24 +158,31 @@ pub fn build_survey_pdf_report(
         },
     ];
 
+    let fmt_opt_signed = |v: Option<f64>, dec: usize| -> String {
+        match v {
+            Some(x) if x.is_finite() => fmt_signed(x, dec),
+            _ => "-".to_string(),
+        }
+    };
+
     let obs_row = |station: &str,
                    i_p: Option<f64>,
                    i_s: Option<f64>,
                    i_m: Option<f64>,
-                   i_c: Option<f64>,
+                   i_dc: Option<f64>,
                    e_p: Option<f64>,
                    e_s: Option<f64>,
                    e_m: Option<f64>,
-                   e_c: Option<f64>| SurveyPdfObservedRow {
+                   e_dc: Option<f64>| SurveyPdfObservedRow {
         station: station.to_string(),
         init_port: fmt_opt(i_p, 3),
         init_stbd: fmt_opt(i_s, 3),
         init_mean: fmt_opt(i_m, 3),
-        init_corr: fmt_opt(i_c, 3),
+        init_corr: fmt_opt_signed(i_dc, 4),
         end_port: fmt_opt(e_p, 3),
         end_stbd: fmt_opt(e_s, 3),
         end_mean: fmt_opt(e_m, 3),
-        end_corr: fmt_opt(e_c, 3),
+        end_corr: fmt_opt_signed(e_dc, 4),
     };
 
     let g0 = stage_ref.geom.as_ref();
@@ -187,33 +194,33 @@ pub fn build_survey_pdf_report(
             init_in.fp,
             init_in.fs,
             g0.map(|g| g.fwd_obs),
-            g0.map(|g| g.fwd),
+            g0.map(|g| g.fwd_corr),
             end_in.fp,
             end_in.fs,
             ge.map(|g| g.fwd_obs),
-            ge.map(|g| g.fwd),
+            ge.map(|g| g.fwd_corr),
         ),
         obs_row(
             "MID",
             init_in.mp,
             init_in.ms,
             g0.map(|g| g.mid_obs),
-            g0.map(|g| g.mid),
+            g0.map(|g| g.mid_corr),
             end_in.mp,
             end_in.ms,
             ge.map(|g| g.mid_obs),
-            ge.map(|g| g.mid),
+            ge.map(|g| g.mid_corr),
         ),
         obs_row(
             "AFT",
             init_in.ap,
             init_in.as_,
             g0.map(|g| g.aft_obs),
-            g0.map(|g| g.aft),
+            g0.map(|g| g.aft_corr),
             end_in.ap,
             end_in.as_,
             ge.map(|g| g.aft_obs),
-            ge.map(|g| g.aft),
+            ge.map(|g| g.aft_corr),
         ),
     ];
 
@@ -237,7 +244,25 @@ pub fn build_survey_pdf_report(
     };
 
     let calc_rows = vec![
-        band(if vi { "HINH HOC & MON NUOC" } else { "DRAFT GEOMETRY" }),
+        band(if vi { "HINH HOC & MON NUOC HIEU CHINH" } else { "DRAFT GEOMETRY (CORRECTED)" }),
+        row(
+            if vi { "Mon mui hieu chinh (FWD)" } else { "Corrected FWD" },
+            val_or(stage_ref, |r| format!("{:.3} m", r.geom.as_ref().unwrap().fwd)),
+            val_or(end_ref, |r| format!("{:.3} m", r.geom.as_ref().unwrap().fwd)),
+            "none",
+        ),
+        row(
+            if vi { "Mon giua hieu chinh (MID)" } else { "Corrected MID" },
+            val_or(stage_ref, |r| format!("{:.3} m", r.geom.as_ref().unwrap().mid)),
+            val_or(end_ref, |r| format!("{:.3} m", r.geom.as_ref().unwrap().mid)),
+            "none",
+        ),
+        row(
+            if vi { "Mon lai hieu chinh (AFT)" } else { "Corrected AFT" },
+            val_or(stage_ref, |r| format!("{:.3} m", r.geom.as_ref().unwrap().aft)),
+            val_or(end_ref, |r| format!("{:.3} m", r.geom.as_ref().unwrap().aft)),
+            "none",
+        ),
         row(
             "Quarter Mean (QM)",
             val_or(stage_ref, |r| format!("{:.4} m", r.geom.as_ref().unwrap().quarter_mean)),
@@ -334,23 +359,33 @@ pub fn build_survey_pdf_report(
             "none",
         ),
         row(
-            "HSFO / VLSFO",
-            fmt_comma(stage_ref.deductibles.hsfo + stage_ref.deductibles.vlsfo, 1),
-            fmt_comma(end_ref.deductibles.hsfo + end_ref.deductibles.vlsfo, 1),
+            "HSFO",
+            fmt_comma(stage_ref.deductibles.hsfo, 1),
+            fmt_comma(end_ref.deductibles.hsfo, 1),
             "none",
         ),
         row(
-            "LSMGO / LO / Other",
-            fmt_comma(
-                stage_ref.deductibles.lsmgo
-                    + stage_ref.deductibles.lo
-                    + stage_ref.deductibles.other,
-                1,
-            ),
-            fmt_comma(
-                end_ref.deductibles.lsmgo + end_ref.deductibles.lo + end_ref.deductibles.other,
-                1,
-            ),
+            "VLSFO",
+            fmt_comma(stage_ref.deductibles.vlsfo, 1),
+            fmt_comma(end_ref.deductibles.vlsfo, 1),
+            "none",
+        ),
+        row(
+            "LSMGO",
+            fmt_comma(stage_ref.deductibles.lsmgo, 1),
+            fmt_comma(end_ref.deductibles.lsmgo, 1),
+            "none",
+        ),
+        row(
+            "Lube Oil (LO)",
+            fmt_comma(stage_ref.deductibles.lo, 1),
+            fmt_comma(end_ref.deductibles.lo, 1),
+            "none",
+        ),
+        row(
+            "Other / Slops",
+            fmt_comma(stage_ref.deductibles.other, 1),
+            fmt_comma(end_ref.deductibles.other, 1),
             "none",
         ),
         row(
@@ -369,6 +404,22 @@ pub fn build_survey_pdf_report(
         Some(r) if r.is_finite() => format!("{} mt", fmt_comma(r, 2)),
         _ => "-".to_string(),
     };
+    let ls_str = if vessel.lightship.is_finite() && vessel.lightship > 0.0 {
+        format!("{} mt", fmt_comma(vessel.lightship, 2))
+    } else {
+        "-".to_string()
+    };
+    let const_str = if vessel.constant.is_finite() {
+        format!("{} mt", fmt_comma(vessel.constant, 2))
+    } else {
+        "-".to_string()
+    };
+    let fmt_opt_mt = |v: Option<f64>| -> String {
+        match v {
+            Some(x) if x.is_finite() => format!("{} mt", fmt_comma(x, 2)),
+            _ => "-".to_string(),
+        }
+    };
 
     let result_rows = vec![
         band(if vi { "KET QUA GIAM DINH" } else { "SURVEY SUMMARY" }),
@@ -376,6 +427,30 @@ pub fn build_survey_pdf_report(
             "Net Displacement",
             val_or(stage_ref, |r| format!("{} mt", fmt_comma(r.net_disp, 2))),
             val_or(end_ref, |r| format!("{} mt", fmt_comma(r.net_disp, 2))),
+            "subtle",
+        ),
+        row(
+            if vi { "Tau khong (Light Weight)" } else { "Light Weight (Lightship)" },
+            ls_str.clone(),
+            if is_compare { ls_str } else { String::new() },
+            "none",
+        ),
+        row(
+            if vi { "Trong tai (DW / DWT)" } else { "Deadweight (DW / DWT)" },
+            if stage_ref.valid { fmt_opt_mt(stage_ref.dwt) } else { "-".to_string() },
+            if end_ref.valid { fmt_opt_mt(end_ref.dwt) } else { "-".to_string() },
+            "none",
+        ),
+        row(
+            if vi { "Hang so (Constant)" } else { "Constant (Const)" },
+            const_str.clone(),
+            if is_compare { const_str } else { String::new() },
+            "none",
+        ),
+        row(
+            if vi { "Hang tren tau (Cargo on Board)" } else { "Cargo on Board" },
+            if stage_ref.valid { fmt_opt_mt(stage_ref.cargo_on_board) } else { "-".to_string() },
+            if end_ref.valid { fmt_opt_mt(end_ref.cargo_on_board) } else { "-".to_string() },
             "subtle",
         ),
         row(
@@ -446,23 +521,25 @@ pub fn format_survey_text_report(report: &SurveyPdfReport) -> String {
         .collect();
     lines.push(inf.join(" | "));
     lines.push(String::new());
-    lines.push("--- OBSERVED & CORRECTED DRAFTS ---".to_string());
+    lines.push("--- OBSERVED DRAFTS & PERP. CORRECTION ---".to_string());
     for r in &report.observed_rows {
         if report.is_compare {
             lines.push(format!(
-                "{}: Init P {} / S {} -> Corr {} | {} P {} / S {} -> Corr {}",
+                "{}: Init P {} / S {} / M {} (ΔCorr {}) | {} P {} / S {} / M {} (ΔCorr {})",
                 r.station,
                 r.init_port,
                 r.init_stbd,
+                r.init_mean,
                 r.init_corr,
                 report.end_col_label,
                 r.end_port,
                 r.end_stbd,
+                r.end_mean,
                 r.end_corr
             ));
         } else {
             lines.push(format!(
-                "{}: P {} / S {} | Mean {} -> Corr {}",
+                "{}: P {} / S {} | Mean {} | ΔCorr {}",
                 r.station, r.init_port, r.init_stbd, r.init_mean, r.init_corr
             ));
         }

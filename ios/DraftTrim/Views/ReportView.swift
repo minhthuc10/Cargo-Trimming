@@ -152,7 +152,7 @@ struct ReportView: View {
                     in: RoundedRectangle(cornerRadius: 18, style: .continuous)
                 )
 
-                // Full 4-Column Observed & Corrected Drafts Table (Port / Stbd / Mean / Corr)
+                // Full 4-Column Observed Drafts & Perpendicular Correction Table (Port / Stbd / Mean / ΔCorr)
                 MaritimeCard(title: s.observedDrafts) {
                     ScrollView(.horizontal, showsIndicators: true) {
                         VStack(alignment: .leading, spacing: 0) {
@@ -162,12 +162,12 @@ struct ReportView: View {
                                 rCell("\(pfx)\(s.portLabel)", 60, true)
                                 rCell("\(pfx)\(s.stbdLabel)", 60, true)
                                 rCell("\(pfx)\(s.meanLabel)", 60, true)
-                                rCell("\(pfx)\(s.corrLabel)", 64, true)
+                                rCell("\(pfx)ΔCorr", 68, true)
                                 if rpt.isCompare {
                                     rCell("\(rpt.endColLabel) P", 60, true)
                                     rCell("\(rpt.endColLabel) S", 60, true)
                                     rCell("\(rpt.endColLabel) M", 60, true)
-                                    rCell("\(rpt.endColLabel) C", 64, true)
+                                    rCell("\(rpt.endColLabel) ΔCorr", 68, true)
                                 }
                             }
                             .padding(.vertical, 6)
@@ -180,12 +180,12 @@ struct ReportView: View {
                                     rCell(r.initPort, 60)
                                     rCell(r.initStbd, 60)
                                     rCell(r.initMean, 60)
-                                    rCell(r.initCorr, 64, true)
+                                    rCell(r.initCorr, 68, true)
                                     if rpt.isCompare {
                                         rCell(r.endPort, 60)
                                         rCell(r.endStbd, 60)
                                         rCell(r.endMean, 60)
-                                        rCell(r.endCorr, 64, true)
+                                        rCell(r.endCorr, 68, true)
                                     }
                                 }
                                 .padding(.vertical, 5)
@@ -201,9 +201,9 @@ struct ReportView: View {
                 }
 
                 // Ledgers
-                LedgerSectionCard(title: s.liveSurveyResult, items: rpt.calcRows, isCompare: rpt.isCompare)
-                LedgerSectionCard(title: s.deductiblesTitle, items: rpt.deductRows, isCompare: rpt.isCompare)
-                LedgerSectionCard(title: s.reportTitle, items: rpt.resultRows, isCompare: rpt.isCompare, glass: true)
+                LedgerSectionCard(title: s.liveSurveyResult, items: rpt.calcRows, isCompare: rpt.isCompare, endColLabel: rpt.endColLabel)
+                LedgerSectionCard(title: s.deductiblesTitle, items: rpt.deductRows, isCompare: rpt.isCompare, endColLabel: rpt.endColLabel)
+                LedgerSectionCard(title: s.reportTitle, items: rpt.resultRows, isCompare: rpt.isCompare, endColLabel: rpt.endColLabel, glass: true)
 
                 // Editable 3-Slot Signatures (Fed into Rust A4 PDF!)
                 MaritimeCard(title: "Signatures (A4 PDF)") {
@@ -254,10 +254,29 @@ private struct LedgerSectionCard: View {
     let title: String
     let items: [SurveyPdfLedgerItem]
     let isCompare: Bool
+    let endColLabel: String
     var glass: Bool = false
 
     var body: some View {
         MaritimeCard(title: title, glass: glass) {
+            if isCompare {
+                HStack(spacing: 6) {
+                    Text("Item")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Initial")
+                        .font(.caption2.bold())
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 88, alignment: .trailing)
+                    Text(endColLabel)
+                        .font(.caption2.bold())
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 88, alignment: .trailing)
+                }
+                .padding(.bottom, 2)
+                Divider()
+            }
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 if item.itemType == "band" {
                     Text(item.label)
@@ -266,7 +285,7 @@ private struct LedgerSectionCard: View {
                         .padding(.top, 4)
                 } else {
                     let strong = item.tone == "strong"
-                    HStack {
+                    HStack(spacing: 6) {
                         Text(item.label)
                             .font(.caption)
                             .fontWeight(strong ? .bold : .regular)
@@ -274,12 +293,16 @@ private struct LedgerSectionCard: View {
                         Text(item.col1)
                             .font(.caption.monospacedDigit())
                             .fontWeight(strong ? .bold : .semibold)
-                            .frame(width: 96, alignment: .trailing)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(width: isCompare && !item.col2.isEmpty ? 88 : 112, alignment: .trailing)
                         if isCompare && !item.col2.isEmpty {
                             Text(item.col2)
                                 .font(.caption.monospacedDigit())
                                 .fontWeight(strong ? .bold : .semibold)
-                                .frame(width: 96, alignment: .trailing)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(width: 88, alignment: .trailing)
                         }
                     }
                     .padding(.vertical, 3)

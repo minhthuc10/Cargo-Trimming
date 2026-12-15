@@ -223,7 +223,7 @@ fun ReportScreen(
             }
         }
 
-        // Observed & Corrected Drafts Table (Full Port / Stbd / Mean / Corr)
+        // Observed Drafts & Perpendicular Correction Table (Full Port / Stbd / Mean / ΔCorr)
         MaritimeCard(title = strings.observedDrafts) {
             Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 Row(
@@ -236,12 +236,12 @@ fun ReportScreen(
                     RptCell("${col1Prefix}${strings.portLabel}", 64, true)
                     RptCell("${col1Prefix}${strings.stbdLabel}", 64, true)
                     RptCell("${col1Prefix}${strings.meanLabel}", 64, true)
-                    RptCell("${col1Prefix}${strings.corrLabel}", 68, true)
+                    RptCell("${col1Prefix}ΔCorr", 72, true)
                     if (rpt.isCompare) {
                         RptCell("${rpt.endColLabel} P", 64, true)
                         RptCell("${rpt.endColLabel} S", 64, true)
                         RptCell("${rpt.endColLabel} M", 64, true)
-                        RptCell("${rpt.endColLabel} C", 68, true)
+                        RptCell("${rpt.endColLabel} ΔCorr", 72, true)
                     }
                 }
                 rpt.observedRows.forEachIndexed { idx, r ->
@@ -257,12 +257,12 @@ fun ReportScreen(
                         RptCell(r.initPort, 64)
                         RptCell(r.initStbd, 64)
                         RptCell(r.initMean, 64)
-                        RptCell(r.initCorr, 68, true)
+                        RptCell(r.initCorr, 72, true)
                         if (rpt.isCompare) {
                             RptCell(r.endPort, 64)
                             RptCell(r.endStbd, 64)
                             RptCell(r.endMean, 64)
-                            RptCell(r.endCorr, 68, true)
+                            RptCell(r.endCorr, 72, true)
                         }
                     }
                     HorizontalDivider()
@@ -275,9 +275,9 @@ fun ReportScreen(
         }
 
         // Ledger Cards (Calculations, Deductibles, Summary)
-        LedgerCard(title = strings.liveSurveyResult, items = rpt.calcRows, isCompare = rpt.isCompare)
-        LedgerCard(title = strings.deductiblesTitle, items = rpt.deductRows, isCompare = rpt.isCompare)
-        LedgerCard(title = strings.reportTitle, items = rpt.resultRows, isCompare = rpt.isCompare)
+        LedgerCard(title = strings.liveSurveyResult, items = rpt.calcRows, isCompare = rpt.isCompare, endColLabel = rpt.endColLabel)
+        LedgerCard(title = strings.deductiblesTitle, items = rpt.deductRows, isCompare = rpt.isCompare, endColLabel = rpt.endColLabel)
+        LedgerCard(title = strings.reportTitle, items = rpt.resultRows, isCompare = rpt.isCompare, endColLabel = rpt.endColLabel)
 
         // Editable Report Signatures (rendered in A4 PDF & Plain-Text Report)
         MaritimeCard(title = "Signatures (A4 PDF)") {
@@ -336,8 +336,19 @@ private fun RptCell(text: String, widthDp: Int, bold: Boolean = false) {
 }
 
 @Composable
-private fun LedgerCard(title: String, items: List<SurveyPdfLedgerItem>, isCompare: Boolean) {
+private fun LedgerCard(title: String, items: List<SurveyPdfLedgerItem>, isCompare: Boolean, endColLabel: String) {
     MaritimeCard(title = title) {
+        if (isCompare) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Item", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1.3f))
+                Text("Initial", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(0.9f))
+                Text(endColLabel, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(0.9f))
+            }
+            HorizontalDivider()
+        }
         items.forEach { item ->
             if (item.itemType == "band") {
                 Text(
