@@ -338,11 +338,7 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
             MaritimeEngine.computeLoadable(base.vessel, base.loadableRequest)
         }.getOrElse { LoadableResult(valid = false, error = it.message) }
 
-        val endDateIdx = if (base.reportIsCompare) {
-            if (base.comparePair == "0-1") 1 else 2
-        } else {
-            base.reportSingleStageIdx.coerceIn(0, 2)
-        }
+        val endDateIdx = if (base.comparePair == "0-1") 1 else 2
         val sigDate = base.surveys.getOrNull(endDateIdx)?.date ?: ""
         val enabledSigs = base.signatures.filter { it.enabled }.map { slot ->
             SurveyPdfSignature(label = slot.label.ifBlank { slot.pos }, name = slot.name, date = sigDate)
@@ -353,8 +349,8 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
                 vessel = base.vessel,
                 surveys = base.surveys,
                 comparePair = base.comparePair,
-                isCompare = base.reportIsCompare,
-                singleStageIdx = base.reportSingleStageIdx,
+                isCompare = true,
+                singleStageIdx = endDateIdx,
                 remark = base.reportRemark,
                 langCode = base.lang.code,
                 signatures = enabledSigs
@@ -363,6 +359,7 @@ class MaritimeViewModel(application: Application) : AndroidViewModel(application
 
         val maxStage = (trimRes.pouringStages.size - 1).coerceAtLeast(0)
         var updated = base.copy(
+            reportIsCompare = true,
             surveyResult = surveyRes,
             trimmingRequest = trimReq,
             trimmingResult = trimRes,

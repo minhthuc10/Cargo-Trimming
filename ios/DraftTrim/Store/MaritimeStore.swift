@@ -256,7 +256,7 @@ final class MaritimeStore: ObservableObject {
         tableLookupDraft = st.tableLookupDraft
         tableDimUnit = st.tableDimUnit == "cm" ? "cm" : "m"
         loadableRequest = st.loadableRequest
-        reportIsCompare = st.reportIsCompare
+        reportIsCompare = true
         reportSingleStageIdx = st.reportSingleStageIdx
         reportRemark = st.reportRemark
         signatures = st.signatures.isEmpty ? ReportSignatureSlot.defaults() : st.signatures
@@ -276,6 +276,7 @@ final class MaritimeStore: ObservableObject {
     }
 
     func recomputeAll(persist: Bool = true) {
+        reportIsCompare = true
         if let sRes = try? MaritimeEngine.computeAllSurveys(vessel: vessel, surveys: surveys, comparePair: comparePair) {
             surveyResult = sRes
         }
@@ -301,7 +302,7 @@ final class MaritimeStore: ObservableObject {
             loadableResult = lRes
         }
 
-        let endIdx = reportIsCompare ? (comparePair == "0-1" ? 1 : 2) : max(0, min(2, reportSingleStageIdx))
+        let endIdx = comparePair == "0-1" ? 1 : 2
         let sigDate = endIdx < surveys.count ? surveys[endIdx].date : ""
         let enabledSigs = signatures.filter { $0.enabled }.map { slot in
             SurveyPdfSignature(label: slot.label.isEmpty ? slot.pos : slot.label, name: slot.name, date: sigDate)
@@ -310,8 +311,8 @@ final class MaritimeStore: ObservableObject {
             vessel: vessel,
             surveys: surveys,
             comparePair: comparePair,
-            isCompare: reportIsCompare,
-            singleStageIdx: reportSingleStageIdx,
+            isCompare: true,
+            singleStageIdx: endIdx,
             remark: reportRemark,
             langCode: lang.rawValue,
             signatures: enabledSigs

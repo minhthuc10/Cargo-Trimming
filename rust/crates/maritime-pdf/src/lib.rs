@@ -459,7 +459,7 @@ pub fn render_survey_pdf_bytes(report: &SurveyPdfReport) -> Vec<u8> {
                        w: f64,
                        is_cmp: bool|
      -> f64 {
-        let row_h = 15.5;
+        let row_h = 14.5;
         let lbl_w = if is_cmp { w * 0.46 } else { w * 0.58 };
         let val_w = if is_cmp { (w - lbl_w) / 2.0 } else { w - lbl_w };
 

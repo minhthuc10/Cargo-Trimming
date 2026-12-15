@@ -313,6 +313,24 @@ pub fn build_survey_pdf_report(
             "none",
         ),
         row(
+            "MTC +0.5m (t·m/cm)",
+            val_or(stage_ref, |r| fmt_comma(r.hydro.as_ref().unwrap().mct_p, 1)),
+            val_or(end_ref, |r| fmt_comma(r.hydro.as_ref().unwrap().mct_p, 1)),
+            "none",
+        ),
+        row(
+            "MTC -0.5m (t·m/cm)",
+            val_or(stage_ref, |r| fmt_comma(r.hydro.as_ref().unwrap().mct_m, 1)),
+            val_or(end_ref, |r| fmt_comma(r.hydro.as_ref().unwrap().mct_m, 1)),
+            "none",
+        ),
+        row(
+            "Diff of MTC (±0.50m)",
+            val_or(stage_ref, |r| format!("{:.2}", r.hydro.as_ref().unwrap().dmz)),
+            val_or(end_ref, |r| format!("{:.2}", r.hydro.as_ref().unwrap().dmz)),
+            "none",
+        ),
+        row(
             "1st Trim Corr (FTC)",
             val_or(stage_ref, |r| format!("{} mt", fmt_signed(r.first_trim_corr, 2))),
             val_or(end_ref, |r| format!("{} mt", fmt_signed(r.first_trim_corr, 2))),
@@ -322,6 +340,12 @@ pub fn build_survey_pdf_report(
             "2nd Trim Corr (STC)",
             val_or(stage_ref, |r| format!("{} mt", fmt_signed(r.second_trim_corr, 2))),
             val_or(end_ref, |r| format!("{} mt", fmt_signed(r.second_trim_corr, 2))),
+            "none",
+        ),
+        row(
+            "Trim-Corr Disp",
+            val_or(stage_ref, |r| format!("{} mt", fmt_comma(r.trim_corr_disp, 2))),
+            val_or(end_ref, |r| format!("{} mt", fmt_comma(r.trim_corr_disp, 2))),
             "none",
         ),
         row(
@@ -337,7 +361,7 @@ pub fn build_survey_pdf_report(
             "none",
         ),
         row(
-            "Corrected Displacement",
+            "Final Displacement",
             val_or(stage_ref, |r| format!("{} mt", fmt_comma(r.corrected_disp, 2))),
             val_or(end_ref, |r| format!("{} mt", fmt_comma(r.corrected_disp, 2))),
             "strong",

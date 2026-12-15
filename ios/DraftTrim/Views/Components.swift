@@ -208,6 +208,120 @@ struct DoubleField: View {
     }
 }
 
+struct InlineOptDoubleBox: View {
+    @Binding var value: Double?
+    var placeholder: String = "0.0"
+    var unit: String? = nil
+    var decimals: Int = 3
+    var accentBorder: Bool = false
+    var onCommit: () -> Void
+
+    @State private var text: String = ""
+    @FocusState private var isFocused: Bool
+
+    private func formatVal(_ v: Double?) -> String {
+        guard let v, v.isFinite else { return "" }
+        let s = String(format: "%.\(decimals)f", v)
+        guard decimals > 0 else { return s }
+        return s
+            .replacingOccurrences(of: #"0+$"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"\.$"#, with: "", options: .regularExpression)
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            TextField(placeholder, text: $text)
+                .keyboardType(.numbersAndPunctuation)
+                .multilineTextAlignment(.trailing)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .focused($isFocused)
+                .onAppear { text = formatVal(value) }
+                .onChange(of: isFocused) { focused in
+                    if !focused {
+                        let formatted = formatVal(value)
+                        if text != formatted { text = formatted }
+                    }
+                }
+                .onChange(of: value) { newVal in
+                    syncFromExternal(newVal)
+                }
+                .onChange(of: text) { newText in
+                    let sanitized = newText.replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "–", with: "-")
+                    let trimmed = sanitized.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if trimmed.isEmpty {
+                        if value != nil { value = nil; onCommit() }
+                    } else if let d = LegacyJsonCodec.parseFlexDoubleString(trimmed) {
+                        if value == nil || abs((value ?? 0) - d) > 1e-9 {
+                            value = d
+                            onCommit()
+                        }
+                    }
+                }
+            if let unit {
+                Text(unit)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(accentBorder ? Color.orange : Color.secondary)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(
+                    isFocused ? Color.accentColor : (accentBorder ? Color.orange.opacity(0.65) : Color.primary.opacity(0.12)),
+                    lineWidth: isFocused ? 1.5 : 1.0
+                )
+        )
+    }
+
+    private func syncFromExternal(_ ext: Double?) {
+        if !isFocused {
+            let formatted = formatVal(ext)
+            if text != formatted { text = formatted }
+            return
+        }
+        let curParsed = LegacyJsonCodec.parseFlexDoubleString(text)
+        let extNil = ext == nil || !(ext?.isFinite ?? false)
+        let curNil = curParsed == nil
+        let differs: Bool
+        if extNil && curNil {
+            differs = false
+        } else if extNil != curNil {
+            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            differs = !(t.isEmpty || t == "-" || t == "." || t == "-." || t == "+" || t == "+.")
+        } else {
+            differs = abs((curParsed ?? 0) - (ext ?? 0)) > 1e-6
+        }
+        if differs {
+            text = formatVal(ext)
+        }
+    }
+}
+
+struct InlineDoubleBox: View {
+    @Binding var value: Double
+    var placeholder: String = "0.0"
+    var unit: String? = nil
+    var decimals: Int = 1
+    var accentBorder: Bool = false
+    var onCommit: () -> Void
+
+    var body: some View {
+        InlineOptDoubleBox(
+            value: Binding<Double?>(
+                get: { value },
+                set: { value = $0 ?? 0.0 }
+            ),
+            placeholder: placeholder,
+            unit: unit,
+            decimals: decimals,
+            accentBorder: accentBorder,
+            onCommit: onCommit
+        )
+    }
+}
+
 struct KeyValRow: View {
     let label: String
     let value: String
