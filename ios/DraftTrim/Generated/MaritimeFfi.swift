@@ -416,6 +416,22 @@ fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterDouble: FfiConverterPrimitive {
+    typealias FfiType = Double
+    typealias SwiftType = Double
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Double {
+        return try lift(readDouble(&buf))
+    }
+
+    public static func write(_ value: Double, into buf: inout [UInt8]) {
+        writeDouble(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterString: FfiConverter {
     typealias SwiftType = String
     typealias FfiType = RustBuffer
@@ -628,6 +644,18 @@ public func formatSurveyReportText(reportJson: String)throws  -> String  {
 })
 }
 /**
+ * Generates evenly spaced holds (2..=12) across -34%..+34% LBP for Auto-Space LCG or new vessels.
+ */
+public func generateHoldsJson(holdCount: UInt32, lbp: Double, defaultCapM3: Double)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeMaritimeFfiError_lift) {
+    uniffi_maritime_ffi_fn_func_generate_holds_json(
+        FfiConverterUInt32.lower(holdCount),
+        FfiConverterDouble.lower(lbp),
+        FfiConverterDouble.lower(defaultCapM3),$0
+    )
+})
+}
+/**
  * Returns the built-in MV Meridian demo survey bundle (9,800.92 t) as JSON.
  */
 public func getMvMeridianDemoJson()throws  -> String  {
@@ -643,6 +671,17 @@ public func getVesselPresetJson(holdCount: UInt32)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeMaritimeFfiError_lift) {
     uniffi_maritime_ffi_fn_func_get_vessel_preset_json(
         FfiConverterUInt32.lower(holdCount),$0
+    )
+})
+}
+/**
+ * Live QM Draft lookup returning full-resolution hydrostatics + per-hold ΔdA/ΔdF/ΔTrim.
+ */
+public func lookupTrimTableAtDraftJson(vesselJson: String, targetDraft: Double)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeMaritimeFfiError_lift) {
+    uniffi_maritime_ffi_fn_func_lookup_trim_table_at_draft_json(
+        FfiConverterString.lower(vesselJson),
+        FfiConverterDouble.lower(targetDraft),$0
     )
 })
 }
@@ -719,10 +758,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_maritime_ffi_checksum_func_format_survey_report_text() != 6660) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_maritime_ffi_checksum_func_generate_holds_json() != 19363) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_maritime_ffi_checksum_func_get_mv_meridian_demo_json() != 51532) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_maritime_ffi_checksum_func_get_vessel_preset_json() != 6356) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_maritime_ffi_checksum_func_lookup_trim_table_at_draft_json() != 61952) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_maritime_ffi_checksum_func_maritime_engine_version() != 23724) {

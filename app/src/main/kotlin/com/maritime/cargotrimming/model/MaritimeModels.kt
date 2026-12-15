@@ -534,3 +534,41 @@ data class SurveyPdfReport(
     val signatures: List<SurveyPdfSignature> = emptyList(),
     @SerializedName("page_footer") val pageFooter: String = ""
 )
+
+data class TrimLookupResult(
+    @SerializedName("qm_draft") val qmDraft: Double = 0.0,
+    @SerializedName("unit_w") val unitW: Double = 100.0,
+    val disp: Double? = null,
+    val tpc: Double = 0.0,
+    val mtc: Double = 0.0,
+    val lcf: Double = 0.0,
+    val holds: List<HoldDelta> = emptyList(),
+    val clamped: Boolean = false
+)
+
+data class SavedSurveyRecord(
+    val id: String = "",
+    val name: String = "",
+    val savedAt: String = "",
+    val vesselName: String = "",
+    val imo: String = "",
+    val pol: String = "",
+    val pod: String = "",
+    val cargoDesc: String = "",
+    val targetCargo: Double? = null,
+    val loadedCargoMt: Double? = null,
+    val comparePair: String = "0-2",
+    val reportRemark: String = "",
+    val surveys: List<SurveyStageInput> = listOf(SurveyStageInput(), SurveyStageInput(), SurveyStageInput())
+)
+
+data class CsvMapperModalState(
+    val rawText: String = "",
+    val sourceLabel: String = "CSV",
+    val preview: CsvParsePreview = CsvParsePreview(),
+    val hasHeader: Boolean = true,
+    val mapping: CsvMapping = CsvMapping(),
+    val analysis: CsvImportAnalysis = CsvImportAnalysis(),
+    val awaitingLcfConfirm: Boolean = false
+)
+

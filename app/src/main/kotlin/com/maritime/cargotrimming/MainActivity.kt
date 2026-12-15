@@ -4,8 +4,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,16 +29,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DirectionsBoat
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -40,11 +52,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -52,14 +66,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maritime.cargotrimming.i18n.stringsFor
+import com.maritime.cargotrimming.ui.screens.CsvMapperDialog
 import com.maritime.cargotrimming.ui.screens.EditVesselScreen
 import com.maritime.cargotrimming.ui.screens.LoadableScreen
+import com.maritime.cargotrimming.ui.screens.MaritimeDrawerContent
+import com.maritime.cargotrimming.ui.screens.NewVesselDialog
 import com.maritime.cargotrimming.ui.screens.ReportScreen
+import com.maritime.cargotrimming.ui.screens.ResetConfirmDialog
+import com.maritime.cargotrimming.ui.screens.SaveSurveyDialog
+import com.maritime.cargotrimming.ui.screens.SavedSurveysScreen
 import com.maritime.cargotrimming.ui.screens.SurveyScreen
 import com.maritime.cargotrimming.ui.screens.TrimmingScreen
 import com.maritime.cargotrimming.ui.screens.TrimmingTableScreen
+import com.maritime.cargotrimming.ui.screens.VesselManagementScreen
 import com.maritime.cargotrimming.ui.theme.MaritimeTheme
+import com.maritime.cargotrimming.viewmodel.ActiveOverlay
 import com.maritime.cargotrimming.viewmodel.MaritimeViewModel
+import kotlinx.coroutines.launch
+import java.io.FileOutputStream
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MaritimeViewModel by viewModels()
@@ -73,6 +97,63 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun copyTextToClipboard(context: Context, label: String, text: String, toastMsg: String) {
+    val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    cb?.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, toastMsg, Toast.LENGTH_SHORT).show()
+}
+
+private fun printPdfBytes(context: Context, jobName: String, pdfBytes: ByteArray) {
+    val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: run {
+        Toast.makeText(context, "Print service unavailable", Toast.LENGTH_SHORT).show()
+        return
+    }
+    val adapter = object : PrintDocumentAdapter() {
+        override fun onLayout(
+            oldAttributes: PrintAttributes?,
+            newAttributes: PrintAttributes,
+            cancellationSignal: CancellationSignal?,
+            callback: LayoutResultCallback,
+            extras: Bundle?
+        ) {
+            if (cancellationSignal?.isCanceled == true) {
+                callback.onLayoutCancelled()
+                return
+            }
+            val info = PrintDocumentInfo.Builder("$jobName.pdf")
+                .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
+                .build()
+            callback.onLayoutFinished(info, true)
+        }
+
+        override fun onWrite(
+            pages: Array<out PageRange>?,
+            destination: ParcelFileDescriptor,
+            cancellationSignal: CancellationSignal?,
+            callback: WriteResultCallback
+        ) {
+            if (cancellationSignal?.isCanceled == true) {
+                callback.onWriteCancelled()
+                return
+            }
+            try {
+                FileOutputStream(destination.fileDescriptor).use { out ->
+                    out.write(pdfBytes)
+                    out.flush()
+                }
+                callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+            } catch (e: Exception) {
+                callback.onWriteFailed(e.message)
+            }
+        }
+    }
+    val attrs = PrintAttributes.Builder()
+        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+        .build()
+    printManager.print(jobName, adapter, attrs)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
@@ -80,11 +161,21 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
     val strings = stringsFor(ui.lang)
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(ui.statusBanner) {
         ui.statusBanner?.let { msg ->
             snackbarHostState.showSnackbar(msg)
             viewModel.clearStatusBanner()
+        }
+    }
+
+    BackHandler(enabled = ui.csvMapper != null || drawerState.isOpen || ui.overlay != ActiveOverlay.NONE) {
+        when {
+            ui.csvMapper != null -> viewModel.closeCsvMapper()
+            drawerState.isOpen -> scope.launch { drawerState.close() }
+            ui.overlay != ActiveOverlay.NONE -> viewModel.setOverlay(ActiveOverlay.NONE)
         }
     }
 
@@ -106,7 +197,7 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
         }
     }
 
-    val jsonExportLauncher = rememberLauncherForActivityResult(
+    val vesselJsonExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
@@ -124,13 +215,31 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
         }
     }
 
+    val fleetJsonExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val json = viewModel.exportFleetJson()
+                context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                    out.flush()
+                }
+            }.onSuccess {
+                Toast.makeText(context, "Fleet JSON saved", Toast.LENGTH_SHORT).show()
+            }.onFailure { err ->
+                Toast.makeText(context, "Fleet export failed: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     val jsonImportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
             runCatching {
                 val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
-                val msg = viewModel.importVesselJson(text)
+                val msg = viewModel.importVesselOrFleetJson(text)
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             }.onFailure { err ->
                 Toast.makeText(context, "Import failed: ${err.message}", Toast.LENGTH_LONG).show()
@@ -144,122 +253,192 @@ private fun MaritimeAppRoot(viewModel: MaritimeViewModel) {
         if (uri != null) {
             runCatching {
                 val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
-                val msg = viewModel.importHydroCsv(text)
-                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                viewModel.openCsvMapper(text, "Imported CSV")
             }.onFailure { err ->
-                Toast.makeText(context, "CSV import failed: ${err.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "CSV read failed: ${err.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
 
+    val topTitle = when (ui.overlay) {
+        ActiveOverlay.EDIT_VESSEL -> strings.editVessel
+        ActiveOverlay.VESSEL_MANAGER -> strings.vesselManagement
+        ActiveOverlay.SAVED_SURVEYS -> strings.savedSurveys
+        ActiveOverlay.NONE -> ui.vessel.name
+    }
+
     MaritimeTheme(darkTheme = ui.isDark) {
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    title = {
-                        Column {
-                            Text(
-                                text = if (ui.editVesselOpen) strings.editVessel else ui.vessel.name,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "${strings.rustEngineBadge} v${ui.engineVersion} • ${ui.vessel.holds.size}H",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    actions = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            TextButton(onClick = { viewModel.toggleLanguage() }) {
-                                Text(ui.lang.badge, fontWeight = FontWeight.ExtraBold)
-                            }
-                            IconButton(onClick = { viewModel.toggleTheme() }) {
-                                Icon(
-                                    imageVector = if (ui.isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                    contentDescription = if (ui.isDark) strings.dayMode else strings.nightBridge
-                                )
-                            }
-                            IconButton(onClick = { viewModel.setEditVesselOpen(!ui.editVesselOpen) }) {
-                                Icon(
-                                    imageVector = if (ui.editVesselOpen) Icons.Default.DirectionsBoat else Icons.Default.Tune,
-                                    contentDescription = strings.editVessel
-                                )
-                            }
-                        }
-                    }
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                MaritimeDrawerContent(
+                    ui = ui,
+                    strings = strings,
+                    vm = viewModel,
+                    closeDrawer = { scope.launch { drawerState.close() } }
                 )
-            },
-            bottomBar = {
-                if (!ui.editVesselOpen) {
-                    NavigationBar {
-                        val tabs = listOf(
-                            Triple(0, strings.tabSurvey, Icons.Default.Anchor),
-                            Triple(1, strings.tabTrimming, Icons.Default.Balance),
-                            Triple(2, strings.tabLoadable, Icons.Default.Assessment),
-                            Triple(3, strings.tabTable, Icons.Default.TableChart),
-                            Triple(4, strings.tabReport, Icons.Default.Description)
-                        )
-                        tabs.forEach { (idx, label, icon) ->
-                            NavigationBarItem(
-                                selected = ui.activeTab == idx,
-                                onClick = { viewModel.selectTab(idx) },
-                                icon = { Icon(icon, contentDescription = label) },
-                                label = { Text(label, fontSize = 10.sp, maxLines = 1) }
+            }
+        ) {
+            Scaffold(
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                topBar = {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        navigationIcon = {
+                            if (ui.overlay != ActiveOverlay.NONE) {
+                                IconButton(onClick = { viewModel.setOverlay(ActiveOverlay.NONE) }) {
+                                    Icon(Icons.Default.Close, contentDescription = strings.saveClose)
+                                }
+                            } else {
+                                IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                    Icon(Icons.Default.Menu, contentDescription = "Menu")
+                                }
+                            }
+                        },
+                        title = {
+                            Column {
+                                Text(
+                                    text = topTitle,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${strings.rustEngineBadge} v${ui.engineVersion} • ${ui.vessel.holds.size}H • ${ui.fleet.size} Fleet",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        },
+                        actions = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                TextButton(onClick = { viewModel.toggleLanguage() }) {
+                                    Text(ui.lang.badge, fontWeight = FontWeight.ExtraBold)
+                                }
+                                IconButton(onClick = { viewModel.toggleTheme() }) {
+                                    Icon(
+                                        imageVector = if (ui.isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                        contentDescription = if (ui.isDark) strings.dayMode else strings.nightBridge
+                                    )
+                                }
+                                IconButton(onClick = {
+                                    val next = if (ui.overlay == ActiveOverlay.EDIT_VESSEL) ActiveOverlay.NONE else ActiveOverlay.EDIT_VESSEL
+                                    viewModel.setOverlay(next)
+                                }) {
+                                    Icon(
+                                        imageVector = if (ui.overlay == ActiveOverlay.EDIT_VESSEL) Icons.Default.DirectionsBoat else Icons.Default.Tune,
+                                        contentDescription = strings.editVessel
+                                    )
+                                }
+                            }
+                        }
+                    )
+                },
+                bottomBar = {
+                    if (ui.overlay == ActiveOverlay.NONE) {
+                        NavigationBar {
+                            val tabs = listOf(
+                                Triple(0, strings.tabSurvey, Icons.Default.Anchor),
+                                Triple(1, strings.tabTrimming, Icons.Default.Balance),
+                                Triple(2, strings.tabLoadable, Icons.Default.Assessment),
+                                Triple(3, strings.tabTable, Icons.Default.TableChart),
+                                Triple(4, strings.tabReport, Icons.Default.Description)
                             )
+                            tabs.forEach { (idx, label, icon) ->
+                                NavigationBarItem(
+                                    selected = ui.activeTab == idx,
+                                    onClick = { viewModel.selectTab(idx) },
+                                    icon = { Icon(icon, contentDescription = label) },
+                                    label = { Text(label, fontSize = 10.sp, maxLines = 1) }
+                                )
+                            }
                         }
                     }
                 }
-            }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                if (ui.editVesselOpen) {
-                    EditVesselScreen(
-                        ui = ui,
-                        strings = strings,
-                        vm = viewModel,
-                        onImportCsvClick = { csvImportLauncher.launch(arrayOf("text/*", "application/csv", "*/*")) },
-                        onExportJsonClick = {
-                            val safe = ui.vessel.name.replace(Regex("[^A-Za-z0-9_-]"), "_")
-                            jsonExportLauncher.launch("${safe.ifBlank { "vessel" }}-backup.json")
-                        },
-                        onImportJsonClick = { jsonImportLauncher.launch(arrayOf("application/json", "text/*", "*/*")) }
-                    )
-                } else {
-                    when (ui.activeTab) {
-                        0 -> SurveyScreen(ui = ui, strings = strings, vm = viewModel)
-                        1 -> TrimmingScreen(ui = ui, strings = strings, vm = viewModel)
-                        2 -> LoadableScreen(ui = ui, strings = strings, vm = viewModel)
-                        3 -> TrimmingTableScreen(ui = ui, strings = strings)
-                        else -> ReportScreen(
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    when (ui.overlay) {
+                        ActiveOverlay.EDIT_VESSEL -> EditVesselScreen(
                             ui = ui,
                             strings = strings,
                             vm = viewModel,
-                            onCopyText = { txt ->
-                                val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                cb?.setPrimaryClip(ClipData.newPlainText("Draft Survey Report", txt))
-                                Toast.makeText(context, "Report copied", Toast.LENGTH_SHORT).show()
-                            },
-                            onExportPdf = {
+                            onImportCsvClick = { csvImportLauncher.launch(arrayOf("text/*", "application/csv", "*/*")) },
+                            onCopyCsvClick = { csv -> copyTextToClipboard(context, "Hydrostatic CSV", csv, "CSV copied") },
+                            onExportJsonClick = {
                                 val safe = ui.vessel.name.replace(Regex("[^A-Za-z0-9_-]"), "_")
-                                pdfExportLauncher.launch("${safe.ifBlank { "Draft-Survey" }}-Report.pdf")
-                            }
+                                vesselJsonExportLauncher.launch("${safe.ifBlank { "vessel" }}-backup.json")
+                            },
+                            onImportJsonClick = { jsonImportLauncher.launch(arrayOf("application/json", "text/*", "*/*")) }
                         )
+
+                        ActiveOverlay.VESSEL_MANAGER -> VesselManagementScreen(
+                            ui = ui,
+                            strings = strings,
+                            vm = viewModel,
+                            onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
+                            onExportFleetJson = { fleetJsonExportLauncher.launch("maritime-fleet-backup.json") }
+                        )
+
+                        ActiveOverlay.SAVED_SURVEYS -> SavedSurveysScreen(
+                            ui = ui,
+                            strings = strings,
+                            vm = viewModel
+                        )
+
+                        ActiveOverlay.NONE -> when (ui.activeTab) {
+                            0 -> SurveyScreen(ui = ui, strings = strings, vm = viewModel)
+                            1 -> TrimmingScreen(
+                                ui = ui,
+                                strings = strings,
+                                vm = viewModel,
+                                onCopyReport = { txt -> copyTextToClipboard(context, "Trimming Plan", txt, "Trimming report copied") }
+                            )
+                            2 -> LoadableScreen(
+                                ui = ui,
+                                strings = strings,
+                                vm = viewModel,
+                                onCopyReport = { txt -> copyTextToClipboard(context, "Loadable Report", txt, "Loadable report copied") }
+                            )
+                            3 -> TrimmingTableScreen(ui = ui, strings = strings, vm = viewModel)
+                            else -> ReportScreen(
+                                ui = ui,
+                                strings = strings,
+                                vm = viewModel,
+                                onCopyText = { txt -> copyTextToClipboard(context, "Draft Survey Report", txt, "Report copied") },
+                                onExportPdf = {
+                                    val safe = ui.vessel.name.replace(Regex("[^A-Za-z0-9_-]"), "_")
+                                    pdfExportLauncher.launch("${safe.ifBlank { "Draft-Survey" }}-Report.pdf")
+                                },
+                                onPrintPdf = {
+                                    runCatching {
+                                        val bytes = viewModel.generatePdfBytes()
+                                        val safe = ui.vessel.name.replace(Regex("[^A-Za-z0-9_-]"), "_")
+                                        printPdfBytes(context, "${safe.ifBlank { "Draft-Survey" }}-Report", bytes)
+                                    }.onFailure { err ->
+                                        Toast.makeText(context, "Print failed: ${err.message}", Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
+        }
+
+        // Global Modals & Interactive CSV Mapper
+        SaveSurveyDialog(ui = ui, strings = strings, vm = viewModel)
+        NewVesselDialog(ui = ui, strings = strings, vm = viewModel)
+        ResetConfirmDialog(ui = ui, strings = strings, vm = viewModel)
+        ui.csvMapper?.let { state ->
+            CsvMapperDialog(state = state, strings = strings, vm = viewModel)
         }
     }
 }

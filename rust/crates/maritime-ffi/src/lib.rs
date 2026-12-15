@@ -1,8 +1,9 @@
 use maritime_core::{
-    build_survey_pdf_report, build_trimming_table, compute_loadable, format_survey_text_report,
-    mv_meridian_demo, parse_and_analyze_hydro_csv, preview_hydro_csv, recompute_all_surveys,
-    solve_cargo_trimming, vessel_preset, AllSurveysResult, ComparePair, CsvMapping, Language,
-    LoadableRequest, SurveyPdfReport, SurveyStageInput, TrimmingRequest, VesselParticulars,
+    build_generated_holds, build_survey_pdf_report, build_trimming_table, compute_loadable,
+    format_survey_text_report, lookup_trim_table, mv_meridian_demo, parse_and_analyze_hydro_csv,
+    preview_hydro_csv, recompute_all_surveys, solve_cargo_trimming, vessel_preset,
+    AllSurveysResult, ComparePair, CsvMapping, HydroTable, Language, LoadableRequest,
+    SurveyPdfReport, SurveyStageInput, TrimmingRequest, VesselParticulars,
 };
 use maritime_pdf::render_survey_pdf_bytes;
 use serde::{Deserialize, Serialize};
@@ -135,6 +136,43 @@ pub fn build_trimming_table_json(vessel_json: String) -> Result<String, Maritime
         reason: "Insufficient hydrostatic data or invalid LBP to build Trimming Table.".to_string(),
     })?;
     to_json(&table)
+}
+
+/// Live QM Draft lookup returning full-resolution hydrostatics + per-hold ΔdA/ΔdF/ΔTrim.
+#[uniffi::export]
+pub fn lookup_trim_table_at_draft_json(
+    vessel_json: String,
+    target_draft: f64,
+) -> Result<String, MaritimeFfiError> {
+    let vessel: VesselParticulars = parse_json(&vessel_json)?;
+    let table = HydroTable::from_rows(&vessel.hydrostatics).ok_or_else(|| {
+        MaritimeFfiError::Calculation {
+            reason: "No valid hydrostatic rows available.".to_string(),
+        }
+    })?;
+    let res = lookup_trim_table(
+        &table,
+        vessel.lbp,
+        vessel.table_unit_mt,
+        &vessel.holds,
+        vessel.lcf_keep_ap,
+        target_draft,
+    )
+    .ok_or_else(|| MaritimeFfiError::Calculation {
+        reason: "Unable to interpolate trimming table at requested draft.".to_string(),
+    })?;
+    to_json(&res)
+}
+
+/// Generates evenly spaced holds (2..=12) across -34%..+34% LBP for Auto-Space LCG or new vessels.
+#[uniffi::export]
+pub fn generate_holds_json(
+    hold_count: u32,
+    lbp: f64,
+    default_cap_m3: f64,
+) -> Result<String, MaritimeFfiError> {
+    let holds = build_generated_holds(hold_count as usize, lbp, default_cap_m3);
+    to_json(&holds)
 }
 
 /// Solves 2-Hold or 3-Hold Cargo Trimming (Auto / Manual / Max Draft) + 16-step pouring simulation.

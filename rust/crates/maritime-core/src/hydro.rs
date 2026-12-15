@@ -266,7 +266,7 @@ pub fn compute_hold_deltas(
         .collect()
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct TrimLookupResult {
     pub qm_draft: f64,
     pub unit_w: f64,

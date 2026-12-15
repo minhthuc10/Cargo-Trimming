@@ -1,6 +1,7 @@
 package com.maritime.cargotrimming.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -16,20 +18,29 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maritime.cargotrimming.i18n.MaritimeStrings
 import com.maritime.cargotrimming.model.SurveyPdfLedgerItem
 import com.maritime.cargotrimming.ui.components.MaritimeCard
+import com.maritime.cargotrimming.ui.components.NumInputField
 import com.maritime.cargotrimming.ui.components.SegmentedBar
 import com.maritime.cargotrimming.ui.theme.NavyDark
 import com.maritime.cargotrimming.ui.theme.SkyTint
+import com.maritime.cargotrimming.viewmodel.ActiveOverlay
 import com.maritime.cargotrimming.viewmodel.AppUiState
 import com.maritime.cargotrimming.viewmodel.MaritimeViewModel
 
@@ -39,13 +50,21 @@ fun ReportScreen(
     strings: MaritimeStrings,
     vm: MaritimeViewModel,
     onCopyText: (String) -> Unit,
-    onExportPdf: () -> Unit
+    onExportPdf: () -> Unit,
+    onPrintPdf: () -> Unit
 ) {
     val rpt = ui.reportModel
+    val v = ui.vessel
     val modeKey = when {
         ui.reportIsCompare && ui.comparePair == "0-2" -> "cmp_fin"
         ui.reportIsCompare && ui.comparePair == "0-1" -> "cmp_int"
         else -> "single"
+    }
+    var showVoyageEditor by remember { mutableStateOf(false) }
+    val activeDateStageIdx = if (ui.reportIsCompare) {
+        if (ui.comparePair == "0-1") 1 else 2
+    } else {
+        ui.reportSingleStageIdx.coerceIn(0, 2)
     }
 
     Column(
@@ -77,19 +96,113 @@ fun ReportScreen(
             }
         )
 
-        // Export Actions (Rust PDF + Plain Text)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        if (!ui.reportIsCompare) {
+            SegmentedBar(
+                options = listOf(
+                    "0" to strings.stageInitial,
+                    "1" to strings.stageIntermediate,
+                    "2" to strings.stageFinal
+                ),
+                selectedKey = ui.reportSingleStageIdx.toString(),
+                onSelect = { k -> vm.updateReportSettings(isCompare = false, singleIdx = k.toIntOrNull() ?: 2) }
+            )
+        }
+
+        // Export & Print Actions (Rust PDF + A4 Print + Plain Text)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             FilledTonalButton(
                 onClick = { onCopyText(vm.generatePlainTextReport()) },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(strings.copyTextReport)
+                Text(strings.copyTextReport, fontSize = 11.sp)
+            }
+            FilledTonalButton(
+                onClick = onPrintPdf,
+                modifier = Modifier.weight(0.95f)
+            ) {
+                Text(strings.printA4, fontSize = 11.sp)
             }
             Button(
                 onClick = onExportPdf,
+                modifier = Modifier.weight(1.1f)
+            ) {
+                Text(strings.exportPdfA4, fontSize = 11.sp)
+            }
+        }
+
+        // Save Survey Archive Actions
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { vm.setSaveSurveyDialogOpen(true) },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(strings.exportPdfA4)
+                Text("💾 ${strings.saveSurvey}", fontSize = 12.sp)
+            }
+            OutlinedButton(
+                onClick = { vm.setOverlay(ActiveOverlay.SAVED_SURVEYS) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("${strings.savedSurveys} (${ui.savedSurveys.size})", fontSize = 12.sp)
+            }
+        }
+
+        // Inline Editable Voyage & Survey Header
+        MaritimeCard(
+            title = "Voyage & Survey Details",
+            trailing = {
+                TextButton(onClick = { showVoyageEditor = !showVoyageEditor }) {
+                    Text(if (showVoyageEditor) "▾ Hide" else "▸ Edit", fontSize = 11.sp)
+                }
+            }
+        ) {
+            Text(
+                "${v.pol.ifBlank { "POL —" }} → ${v.pod.ifBlank { "POD —" }} • ${v.cargoDesc.ifBlank { "Bulk Cargo" }} • Date: ${ui.surveys[activeDateStageIdx].date.ifBlank { "—" }}",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (showVoyageEditor) {
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = v.pol,
+                        onValueChange = { s -> vm.updateVessel { it.copy(pol = s) } },
+                        label = { Text("POL") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = v.pod,
+                        onValueChange = { s -> vm.updateVessel { it.copy(pod = s) } },
+                        label = { Text("POD") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = ui.surveys[activeDateStageIdx].date,
+                        onValueChange = { s -> vm.updateSurveyStage(activeDateStageIdx) { it.copy(date = s) } },
+                        label = { Text("Survey Date") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    NumInputField(
+                        label = "Target B/L (mt)",
+                        value = v.targetCargo,
+                        onValueChange = { x -> vm.updateVessel { it.copy(targetCargo = x) } },
+                        modifier = Modifier.weight(1f),
+                        decimals = 1
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = v.cargoDesc,
+                    onValueChange = { s -> vm.updateVessel { it.copy(cargoDesc = s) } },
+                    label = { Text("Cargo Description") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
@@ -103,7 +216,7 @@ fun ReportScreen(
         ) {
             Text(
                 text = rpt.title,
-                color = androidx.compose.ui.graphics.Color.White,
+                color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 16.sp
             )
@@ -112,29 +225,59 @@ fun ReportScreen(
                 rpt.banner.forEach { b ->
                     Column(modifier = Modifier.weight(1f)) {
                         Text(b.label, color = SkyTint, fontSize = 10.sp)
-                        Text(b.value, color = androidx.compose.ui.graphics.Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(b.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
 
-        // Observed Drafts Table
+        // Observed & Corrected Drafts Table (Full Port / Stbd / Mean / Corr)
         MaritimeCard(title = strings.observedDrafts) {
-            rpt.observedRows.forEach { r ->
+            Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(vertical = 6.dp, horizontal = 6.dp)
                 ) {
-                    Text(r.station, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(0.6f))
-                    Text("Init: ${r.initCorr}m", fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    RptCell("Stn", 44, true)
+                    val col1Prefix = if (rpt.isCompare) "Init " else ""
+                    RptCell("${col1Prefix}${strings.portLabel}", 64, true)
+                    RptCell("${col1Prefix}${strings.stbdLabel}", 64, true)
+                    RptCell("${col1Prefix}${strings.meanLabel}", 64, true)
+                    RptCell("${col1Prefix}${strings.corrLabel}", 68, true)
                     if (rpt.isCompare) {
-                        Text("${rpt.endColLabel}: ${r.endCorr}m", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        RptCell("${rpt.endColLabel} P", 64, true)
+                        RptCell("${rpt.endColLabel} S", 64, true)
+                        RptCell("${rpt.endColLabel} M", 64, true)
+                        RptCell("${rpt.endColLabel} C", 68, true)
                     }
                 }
-                HorizontalDivider()
+                rpt.observedRows.forEachIndexed { idx, r ->
+                    Row(
+                        modifier = Modifier
+                            .background(
+                                if (idx % 2 == 1) MaterialTheme.colorScheme.surfaceVariant
+                                else MaterialTheme.colorScheme.surface
+                            )
+                            .padding(vertical = 5.dp, horizontal = 6.dp)
+                    ) {
+                        RptCell(r.station, 44, true)
+                        RptCell(r.initPort, 64)
+                        RptCell(r.initStbd, 64)
+                        RptCell(r.initMean, 64)
+                        RptCell(r.initCorr, 68, true)
+                        if (rpt.isCompare) {
+                            RptCell(r.endPort, 64)
+                            RptCell(r.endStbd, 64)
+                            RptCell(r.endMean, 64)
+                            RptCell(r.endCorr, 68, true)
+                        }
+                    }
+                    HorizontalDivider()
+                }
             }
             if (rpt.observedNote.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(rpt.observedNote, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -159,6 +302,16 @@ fun ReportScreen(
 }
 
 @Composable
+private fun RptCell(text: String, widthDp: Int, bold: Boolean = false) {
+    Text(
+        text = text,
+        fontSize = 11.sp,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+        modifier = Modifier.width(widthDp.dp)
+    )
+}
+
+@Composable
 private fun LedgerCard(title: String, items: List<SurveyPdfLedgerItem>, isCompare: Boolean) {
     MaritimeCard(title = title) {
         items.forEach { item ->
@@ -178,7 +331,7 @@ private fun LedgerCard(title: String, items: List<SurveyPdfLedgerItem>, isCompar
                         .clip(RoundedCornerShape(6.dp))
                         .background(
                             if (strong) MaterialTheme.colorScheme.primaryContainer
-                            else androidx.compose.ui.graphics.Color.Transparent
+                            else Color.Transparent
                         )
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween

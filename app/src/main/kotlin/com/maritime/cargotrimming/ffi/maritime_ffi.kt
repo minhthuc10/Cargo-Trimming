@@ -735,6 +735,10 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
 // For large crates we prevent `MethodTooLargeException` (see #2340)
 // N.B. the name of the extension is very misleading, since it is 
 // rather `InterfaceTooLargeException`, caused by too many methods 
@@ -762,9 +766,13 @@ fun uniffi_maritime_ffi_checksum_func_compute_loadable_json(
 ): Short
 fun uniffi_maritime_ffi_checksum_func_format_survey_report_text(
 ): Short
+fun uniffi_maritime_ffi_checksum_func_generate_holds_json(
+): Short
 fun uniffi_maritime_ffi_checksum_func_get_mv_meridian_demo_json(
 ): Short
 fun uniffi_maritime_ffi_checksum_func_get_vessel_preset_json(
+): Short
+fun uniffi_maritime_ffi_checksum_func_lookup_trim_table_at_draft_json(
 ): Short
 fun uniffi_maritime_ffi_checksum_func_maritime_engine_version(
 ): Short
@@ -831,9 +839,13 @@ fun uniffi_maritime_ffi_fn_func_compute_loadable_json(`inputJson`: RustBuffer.By
 ): RustBuffer.ByValue
 fun uniffi_maritime_ffi_fn_func_format_survey_report_text(`reportJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+fun uniffi_maritime_ffi_fn_func_generate_holds_json(`holdCount`: Int,`lbp`: Double,`defaultCapM3`: Double,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 fun uniffi_maritime_ffi_fn_func_get_mv_meridian_demo_json(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_maritime_ffi_fn_func_get_vessel_preset_json(`holdCount`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_maritime_ffi_fn_func_lookup_trim_table_at_draft_json(`vesselJson`: RustBuffer.ByValue,`targetDraft`: Double,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_maritime_ffi_fn_func_maritime_engine_version(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -987,10 +999,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_maritime_ffi_checksum_func_format_survey_report_text() != 6660.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_maritime_ffi_checksum_func_generate_holds_json() != 19363.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_maritime_ffi_checksum_func_get_mv_meridian_demo_json() != 51532.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_maritime_ffi_checksum_func_get_vessel_preset_json() != 6356.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_maritime_ffi_checksum_func_lookup_trim_table_at_draft_json() != 61952.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_maritime_ffi_checksum_func_maritime_engine_version() != 23724.toShort()) {
@@ -1104,6 +1122,29 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 
     override fun write(value: UInt, buf: ByteBuffer) {
         buf.putInt(value.toInt())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterDouble: FfiConverter<Double, Double> {
+    override fun lift(value: Double): Double {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Double {
+        return buf.getDouble()
+    }
+
+    override fun lower(value: Double): Double {
+        return value
+    }
+
+    override fun allocationSize(value: Double) = 8UL
+
+    override fun write(value: Double, buf: ByteBuffer) {
+        buf.putDouble(value)
     }
 }
 
@@ -1362,6 +1403,19 @@ public object FfiConverterTypeMaritimeFfiError : FfiConverterRustBuffer<Maritime
     
 
         /**
+         * Generates evenly spaced holds (2..=12) across -34%..+34% LBP for Auto-Space LCG or new vessels.
+         */
+    @Throws(MaritimeFfiException::class) fun `generateHoldsJson`(`holdCount`: kotlin.UInt, `lbp`: kotlin.Double, `defaultCapM3`: kotlin.Double): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MaritimeFfiException) { _status ->
+    UniffiLib.INSTANCE.uniffi_maritime_ffi_fn_func_generate_holds_json(
+        FfiConverterUInt.lower(`holdCount`),FfiConverterDouble.lower(`lbp`),FfiConverterDouble.lower(`defaultCapM3`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Returns the built-in MV Meridian demo survey bundle (9,800.92 t) as JSON.
          */
     @Throws(MaritimeFfiException::class) fun `getMvMeridianDemoJson`(): kotlin.String {
@@ -1382,6 +1436,19 @@ public object FfiConverterTypeMaritimeFfiError : FfiConverterRustBuffer<Maritime
     uniffiRustCallWithError(MaritimeFfiException) { _status ->
     UniffiLib.INSTANCE.uniffi_maritime_ffi_fn_func_get_vessel_preset_json(
         FfiConverterUInt.lower(`holdCount`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Live QM Draft lookup returning full-resolution hydrostatics + per-hold ΔdA/ΔdF/ΔTrim.
+         */
+    @Throws(MaritimeFfiException::class) fun `lookupTrimTableAtDraftJson`(`vesselJson`: kotlin.String, `targetDraft`: kotlin.Double): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MaritimeFfiException) { _status ->
+    UniffiLib.INSTANCE.uniffi_maritime_ffi_fn_func_lookup_trim_table_at_draft_json(
+        FfiConverterString.lower(`vesselJson`),FfiConverterDouble.lower(`targetDraft`),_status)
 }
     )
     }
