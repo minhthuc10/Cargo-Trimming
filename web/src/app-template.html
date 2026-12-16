@@ -2124,7 +2124,99 @@
     padding: 2px 4px;
   }
 
-  /* ==================== TAB 2: DEDUCTIBLES (SCREENSHOT 2) ==================== */
+  /* ==================== SURVEY ENTRY SPLIT (OBSERVED DRAFTS + DEDUCTIBLES) ==================== */
+  .sv-entry-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 4px 0 12px;
+  }
+  .sv-drafts-pane {
+    min-width: 0;
+  }
+  .sv-drafts-pane .sv-pane-head {
+    display: none;
+  }
+  .sv-deduct-card {
+    min-width: 0;
+    margin: 0 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .sv-pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--surface-band);
+    border-bottom: 1px solid var(--border);
+  }
+  .sv-pane-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.85px;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .sv-stage-chip {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--surface-blue);
+    border: 1px solid var(--perp-border);
+    border-radius: 999px;
+    padding: 2px 9px;
+    line-height: 1.3;
+  }
+  .sv-deduct-card .deduct-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .sv-deduct-card .deduct-row {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .sv-deduct-card .deduct-row:last-child {
+    border-bottom: none;
+  }
+  .sv-deduct-card .deduct-bar {
+    min-height: 28px;
+  }
+  .sv-deduct-card .deduct-title {
+    font-size: 14px;
+  }
+  .sv-deduct-card .deduct-sub {
+    font-size: 11px;
+  }
+  .sv-deduct-card .deduct-input-box {
+    width: 104px;
+    padding: 6px 9px;
+  }
+  .sv-deduct-card .deduct-input-box input {
+    font-size: 14.5px;
+  }
+  .sv-deduct-total-bar {
+    margin-top: auto;
+    padding: 11px 14px;
+    background: var(--surface-band);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sv-deduct-total-bar .deduct-tot-val {
+    font-size: 18px;
+  }
+
+  /* ==================== TAB 2: DEDUCTIBLES ==================== */
   .deduct-list {
     display: flex;
     flex-direction: column;
@@ -2985,22 +3077,18 @@
     margin: 0 auto;
     height: var(--nav-h);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     align-items: center;
   }
-  body.nav-trim .bottom-nav-inner,
-  body.nav-loadable .bottom-nav-inner { grid-template-columns: repeat(2, 1fr); }
   body.nav-survey #tabBtnTrim,
   body.nav-survey #tabBtnTable,
   body.nav-survey #tabBtnLoadable,
   body.nav-survey #tabBtnLoadableRob { display: none; }
   body.nav-trim #tabBtnSurvey,
-  body.nav-trim #tabBtnDeductibles,
   body.nav-trim #tabBtnReport,
   body.nav-trim #tabBtnLoadable,
   body.nav-trim #tabBtnLoadableRob { display: none; }
   body.nav-loadable #tabBtnSurvey,
-  body.nav-loadable #tabBtnDeductibles,
   body.nav-loadable #tabBtnReport,
   body.nav-loadable #tabBtnTrim,
   body.nav-loadable #tabBtnTable { display: none; }
@@ -3636,11 +3724,10 @@
     margin-top: 6px;
   }
 
-  /* iPadOS / Tablet Responsive Layout */
-  @media (min-width: 820px) {
+  /* iPadOS / Tablet & Desktop Responsive Layout */
+  @media (min-width: 768px) {
     .header-inner,
-    .container,
-    .deduct-sticky-inner {
+    .container {
       max-width: 960px;
     }
     .bottom-nav-inner {
@@ -3649,6 +3736,69 @@
     .container {
       padding-left: max(12px, var(--safe-left));
       padding-right: max(12px, var(--safe-right));
+    }
+    .sv-entry-grid {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 12px;
+      padding: 6px 16px 12px;
+      align-items: stretch;
+    }
+    .sv-drafts-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .sv-drafts-pane .sv-pane-head {
+      display: flex;
+    }
+    .sv-drafts-pane .hull-diagram-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 8px 14px;
+    }
+    .sv-drafts-pane .hull-headers-row,
+    .sv-drafts-pane .hull-diagram-grid {
+      grid-template-columns: minmax(0, 1fr) 138px minmax(0, 1fr);
+    }
+    .sv-drafts-pane .hull-svg-wrap {
+      width: 138px;
+      height: 300px;
+    }
+    .sv-drafts-pane .hull-station-item {
+      left: 17px;
+      right: 17px;
+    }
+    .sv-drafts-pane .draft-pill-connector {
+      flex: 0 0 6px;
+    }
+    .sv-deduct-card {
+      margin: 0;
+    }
+    .sv-deduct-card .deduct-row {
+      padding: 7px 12px;
+      gap: 8px;
+    }
+    .sv-deduct-card .deduct-bar {
+      min-height: 24px;
+    }
+    .sv-deduct-card .deduct-title {
+      font-size: 13.5px;
+    }
+    .sv-deduct-card .deduct-input-box {
+      width: 94px;
+      padding: 5px 8px;
+    }
+    .sv-deduct-card .deduct-input-box input {
+      font-size: 14px;
+    }
+    .sv-deduct-total-bar {
+      padding: 10px 12px;
     }
     .bnav-btn {
       gap: 3px;
@@ -3661,6 +3811,52 @@
     }
     .modal-box.wide {
       max-width: 680px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .header-inner,
+    .container {
+      max-width: 1080px;
+    }
+    .sv-entry-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+    .sv-drafts-pane .hull-diagram-wrap {
+      padding: 12px 14px 16px;
+    }
+    .sv-drafts-pane .hull-headers-row,
+    .sv-drafts-pane .hull-diagram-grid {
+      grid-template-columns: minmax(0, 1fr) 156px minmax(0, 1fr);
+    }
+    .sv-drafts-pane .hull-svg-wrap {
+      width: 156px;
+      height: 300px;
+    }
+    .sv-drafts-pane .hull-station-item {
+      left: 22px;
+      right: 22px;
+    }
+    .sv-drafts-pane .draft-pill-connector {
+      flex: 0 0 10px;
+    }
+    .sv-deduct-card .deduct-row {
+      padding: 8px 14px;
+      gap: 10px;
+    }
+    .sv-deduct-card .deduct-title {
+      font-size: 14px;
+    }
+    .sv-deduct-card .deduct-input-box {
+      width: 108px;
+      padding: 6px 10px;
+    }
+    .sv-deduct-card .deduct-input-box input {
+      font-size: 14.5px;
+    }
+    .sv-deduct-total-bar {
+      padding: 11px 14px;
     }
   }
 
@@ -3679,6 +3875,36 @@
     .draft-summary, .seq-draft-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   }
 
+}
+
+@layer lg-theme {
+  .sv-deduct-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    border-radius: 16px;
+    contain: layout style;
+  }
+  @media (min-width: 768px) {
+    main.container {
+      max-width: 960px !important;
+    }
+    .bottom-nav-shell {
+      max-width: 440px;
+    }
+    .sv-drafts-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 16px;
+      contain: layout style;
+    }
+  }
+  @media (min-width: 960px) {
+    main.container {
+      max-width: 1080px !important;
+    }
+  }
 }
 
   @media print {
@@ -3805,7 +4031,7 @@
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer-panel" id="drawerPanel" aria-label="Navigation menu" inert>
   <div class="drawer-head">
-    <div class="drawer-app-name">Mariner's Draft &amp; Trim <span id="appVersionBadge" style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.16);margin-left:6px;vertical-align:middle;letter-spacing:0.3px">v4.0.1</span></div>
+    <div class="drawer-app-name">Mariner's Draft &amp; Trim <span id="appVersionBadge" style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.16);margin-left:6px;vertical-align:middle;letter-spacing:0.3px">v4.0.2</span></div>
     <div class="drawer-vessel-name" id="drawerVesselName">MV SAKURA QUEEN</div>
     <div class="drawer-vessel-meta" id="drawerVesselMeta">Capesize 9-Hold • LBP 285.0 m</div>
   </div>
@@ -3962,7 +4188,7 @@
     </button>
   </div>
   <div class="drawer-foot">
-    <div>Draft Survey &amp; Cargo Trimming • <span id="appVersionFoot">v4.0.1</span><br/>2/OFF DANG MINH THUC-PROMOS</div>
+    <div>Draft Survey &amp; Cargo Trimming • <span id="appVersionFoot">v4.0.2</span><br/>2/OFF DANG MINH THUC-PROMOS</div>
     <div id="pwaOfflineBadge"></div>
   </div>
 </aside>
@@ -4040,130 +4266,259 @@
       <div class="offset-pill-sub" id="sv_offsetSub" style="display:none"></div>
     </div>
 
-    <!-- Top-Down Interactive Ship Hull Diagram -->
-    <div class="hull-diagram-wrap">
-      <div class="hull-headers-row">
-        <div class="hull-side-hdr">‹ PORT</div>
-        <div></div>
-        <div class="hull-side-hdr">STBD ›</div>
+    <!-- Responsive Observed Drafts + Deductibles Grid (Side-by-side on Desktop/iPad, Stacked on Mobile) -->
+    <div class="sv-entry-grid">
+      <!-- Left (Desktop/iPad) / Top (Mobile): Observed Drafts Hull Diagram -->
+      <div class="sv-drafts-pane">
+        <div class="sv-pane-head">
+          <span class="sv-pane-title">OBSERVED DRAFTS</span>
+          <span class="sv-stage-chip" id="svDraftsStageBadge">Initial</span>
+        </div>
+        <div class="hull-diagram-wrap">
+          <div class="hull-headers-row">
+            <div class="hull-side-hdr">‹ PORT</div>
+            <div></div>
+            <div class="hull-side-hdr">STBD ›</div>
+          </div>
+          <div class="hull-diagram-grid">
+            <!-- PORT Column -->
+            <div class="hull-side-col">
+              <div class="hull-inputs-stack">
+                <div class="draft-pill-row pos-fwd">
+                  <div class="draft-pill-box">
+                    <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fp" placeholder="0.000" aria-label="Forward Port Draft" />
+                    <span class="draft-pill-unit">m</span>
+                  </div>
+                  <span class="draft-pill-connector"></span>
+                </div>
+                <div class="draft-pill-row pos-mid">
+                  <div class="draft-pill-box">
+                    <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mp" placeholder="0.000" aria-label="Midship Port Draft" />
+                    <span class="draft-pill-unit">m</span>
+                  </div>
+                  <span class="draft-pill-connector"></span>
+                </div>
+                <div class="draft-pill-row pos-aft">
+                  <div class="draft-pill-box">
+                    <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ap" placeholder="0.000" aria-label="Aft Port Draft" />
+                    <span class="draft-pill-unit">m</span>
+                  </div>
+                  <span class="draft-pill-connector"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Top-Down Curved Ship Hull SVG + Station Readouts -->
+            <div class="hull-center-col">
+              <div class="hull-svg-wrap">
+                <svg class="hull-svg" viewBox="0 0 156 300" preserveAspectRatio="none" aria-hidden="true">
+                  <!-- Connector stems from hull edges to side boxes (exact y=78 [26%], 153 [51%], 228 [76%]) -->
+                  <line x1="0" y1="78" x2="18" y2="78" stroke="var(--amber-border)" stroke-width="1.6"/>
+                  <line x1="138" y1="78" x2="156" y2="78" stroke="var(--amber-border)" stroke-width="1.6"/>
+                  <line x1="0" y1="153" x2="18" y2="153" stroke="var(--amber-border)" stroke-width="1.6"/>
+                  <line x1="138" y1="153" x2="156" y2="153" stroke="var(--amber-border)" stroke-width="1.6"/>
+                  <line x1="0" y1="228" x2="18" y2="228" stroke="var(--amber-border)" stroke-width="1.6"/>
+                  <line x1="138" y1="228" x2="156" y2="228" stroke="var(--amber-border)" stroke-width="1.6"/>
+
+                  <!-- Curved Top-Down Hull Silhouette -->
+                  <path d="M78 8 C96 13 136 42 138 66 L138 232 C138 250 130 272 122 286 L34 286 C26 272 18 250 18 232 L18 66 C20 42 60 13 78 8 Z"
+                        fill="var(--hull-fill)" stroke="var(--navy)" stroke-width="2.2" stroke-linejoin="round"/>
+                  <!-- Bow small deck hatch -->
+                  <rect x="69" y="38" width="18" height="7" rx="2.5" fill="none" stroke="var(--hull-dash)" stroke-width="1.3"/>
+                  <!-- Forecastle arc line -->
+                  <line x1="20" y1="54" x2="136" y2="54" stroke="var(--hull-dash)" stroke-width="1" opacity="0.55"/>
+                  <!-- Dashed station lines -->
+                  <line x1="18" y1="78" x2="138" y2="78" stroke="var(--hull-dash)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <line x1="18" y1="153" x2="138" y2="153" stroke="var(--hull-dash)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <line x1="18" y1="228" x2="138" y2="228" stroke="var(--hull-dash)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <!-- Rudder stern centerline tick -->
+                  <line x1="78" y1="291" x2="78" y2="299" stroke="var(--navy)" stroke-width="1.6" stroke-linecap="round"/>
+
+                  <!-- Crisp Station Dots on Hull Outline -->
+                  <circle cx="18" cy="78" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
+                  <circle cx="138" cy="78" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
+                  <circle cx="18" cy="153" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
+                  <circle cx="138" cy="153" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
+                  <circle cx="18" cy="228" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
+                  <circle cx="138" cy="228" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
+                </svg>
+
+                <div class="hull-stations-overlay">
+                  <div class="hull-station-item st-fwd">
+                    <span class="hull-st-name">FWD</span>
+                    <span class="hull-st-mean" id="sv_mean_fwd">—</span>
+                    <div class="hull-st-inset" id="sv_ab_fwd">
+                      <button type="button" data-st="fwd" data-val="A" class="active">A</button>
+                      <button type="button" data-st="fwd" data-val="B">B</button>
+                    </div>
+                  </div>
+                  <div class="hull-station-item st-mid">
+                    <span class="hull-st-name">MID</span>
+                    <span class="hull-st-mean" id="sv_mean_mid">—</span>
+                    <div class="hull-st-inset" id="sv_ab_mid">
+                      <button type="button" data-st="mid" data-val="A" class="active">A</button>
+                      <button type="button" data-st="mid" data-val="B">B</button>
+                    </div>
+                  </div>
+                  <div class="hull-station-item st-aft">
+                    <span class="hull-st-name">AFT</span>
+                    <span class="hull-st-mean" id="sv_mean_aft">—</span>
+                    <div class="hull-st-inset" id="sv_ab_aft">
+                      <button type="button" data-st="aft" data-val="A" class="active">A</button>
+                      <button type="button" data-st="aft" data-val="B">B</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STBD Column -->
+            <div class="hull-side-col">
+              <div class="hull-inputs-stack">
+                <div class="draft-pill-row pos-fwd">
+                  <span class="draft-pill-connector"></span>
+                  <div class="draft-pill-box">
+                    <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fs" placeholder="0.000" aria-label="Forward Starboard Draft" />
+                    <span class="draft-pill-unit">m</span>
+                  </div>
+                </div>
+                <div class="draft-pill-row pos-mid">
+                  <span class="draft-pill-connector"></span>
+                  <div class="draft-pill-box">
+                    <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ms" placeholder="0.000" aria-label="Midship Starboard Draft" />
+                    <span class="draft-pill-unit">m</span>
+                  </div>
+                </div>
+                <div class="draft-pill-row pos-aft">
+                  <span class="draft-pill-connector"></span>
+                  <div class="draft-pill-box">
+                    <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_as" placeholder="0.000" aria-label="Aft Starboard Draft" />
+                    <span class="draft-pill-unit">m</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="hull-diagram-grid">
-        <!-- PORT Column -->
-        <div class="hull-side-col">
-          <div class="hull-inputs-stack">
-            <div class="draft-pill-row pos-fwd">
-              <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fp" placeholder="0.000" aria-label="Forward Port Draft" />
-                <span class="draft-pill-unit">m</span>
+
+      <!-- Right (Desktop/iPad) / Below (Mobile): Deductibles Input Card -->
+      <div class="sv-deduct-card" id="svDeductSection">
+        <div class="sv-pane-head">
+          <span class="sv-pane-title">DEDUCTIBLES</span>
+          <span class="sv-stage-chip" id="svDeductStageBadge">Initial</span>
+        </div>
+        <div class="deduct-list">
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar navy"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Ballast Water</span>
+                <span class="deduct-sub">Total ballast onboard for selected survey</span>
               </div>
-              <span class="draft-pill-connector"></span>
             </div>
-            <div class="draft-pill-row pos-mid">
-              <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mp" placeholder="0.000" aria-label="Midship Port Draft" />
-                <span class="draft-pill-unit">m</span>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_bw" aria-label="Ballast Water (mt)" placeholder="0.0" />
               </div>
-              <span class="draft-pill-connector"></span>
+              <span class="deduct-unit">mt</span>
             </div>
-            <div class="draft-pill-row pos-aft">
-              <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ap" placeholder="0.000" aria-label="Aft Port Draft" />
-                <span class="draft-pill-unit">m</span>
+          </div>
+
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Fresh Water</span>
               </div>
-              <span class="draft-pill-connector"></span>
+            </div>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fw" aria-label="Fresh Water (mt)" placeholder="0.0" />
+              </div>
+              <span class="deduct-unit">mt</span>
+            </div>
+          </div>
+
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Heavy Fuel Oil (HSFO)</span>
+              </div>
+            </div>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_hsfo" aria-label="Heavy Fuel Oil HSFO (mt)" placeholder="0.0" />
+              </div>
+              <span class="deduct-unit">mt</span>
+            </div>
+          </div>
+
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Very Low Sulfur Fuel Oil (VLSFO)</span>
+              </div>
+            </div>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_vlsfo" aria-label="Very Low Sulfur Fuel Oil VLSFO (mt)" placeholder="0.0" />
+              </div>
+              <span class="deduct-unit">mt</span>
+            </div>
+          </div>
+
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Diesel Oil (LSMGO)</span>
+              </div>
+            </div>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_lsmgo" aria-label="Diesel Oil LSMGO (mt)" placeholder="0.0" />
+              </div>
+              <span class="deduct-unit">mt</span>
+            </div>
+          </div>
+
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Lubricating Oil</span>
+              </div>
+            </div>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_lo" aria-label="Lubricating Oil (mt)" placeholder="0.0" />
+              </div>
+              <span class="deduct-unit">mt</span>
+            </div>
+          </div>
+
+          <div class="deduct-row">
+            <div class="deduct-left">
+              <span class="deduct-bar"></span>
+              <div class="deduct-meta">
+                <span class="deduct-title">Other Deductions</span>
+                <span class="deduct-sub">Slops, bilge, stores, etc.</span>
+              </div>
+            </div>
+            <div class="deduct-right">
+              <div class="deduct-input-box">
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_other" aria-label="Other Deductions (mt)" placeholder="0.0" />
+              </div>
+              <span class="deduct-unit">mt</span>
             </div>
           </div>
         </div>
-
-        <!-- Center Top-Down Curved Ship Hull SVG + Station Readouts -->
-        <div class="hull-center-col">
-          <div class="hull-svg-wrap">
-            <svg class="hull-svg" viewBox="0 0 156 300" preserveAspectRatio="none" aria-hidden="true">
-              <!-- Connector stems from hull edges to side boxes (exact y=78 [26%], 153 [51%], 228 [76%]) -->
-              <line x1="0" y1="78" x2="18" y2="78" stroke="var(--amber-border)" stroke-width="1.6"/>
-              <line x1="138" y1="78" x2="156" y2="78" stroke="var(--amber-border)" stroke-width="1.6"/>
-              <line x1="0" y1="153" x2="18" y2="153" stroke="var(--amber-border)" stroke-width="1.6"/>
-              <line x1="138" y1="153" x2="156" y2="153" stroke="var(--amber-border)" stroke-width="1.6"/>
-              <line x1="0" y1="228" x2="18" y2="228" stroke="var(--amber-border)" stroke-width="1.6"/>
-              <line x1="138" y1="228" x2="156" y2="228" stroke="var(--amber-border)" stroke-width="1.6"/>
-
-              <!-- Curved Top-Down Hull Silhouette -->
-              <path d="M78 8 C96 13 136 42 138 66 L138 232 C138 250 130 272 122 286 L34 286 C26 272 18 250 18 232 L18 66 C20 42 60 13 78 8 Z"
-                    fill="var(--hull-fill)" stroke="var(--navy)" stroke-width="2.2" stroke-linejoin="round"/>
-              <!-- Bow small deck hatch -->
-              <rect x="69" y="38" width="18" height="7" rx="2.5" fill="none" stroke="var(--hull-dash)" stroke-width="1.3"/>
-              <!-- Forecastle arc line -->
-              <line x1="20" y1="54" x2="136" y2="54" stroke="var(--hull-dash)" stroke-width="1" opacity="0.55"/>
-              <!-- Dashed station lines -->
-              <line x1="18" y1="78" x2="138" y2="78" stroke="var(--hull-dash)" stroke-width="1.2" stroke-dasharray="4 3"/>
-              <line x1="18" y1="153" x2="138" y2="153" stroke="var(--hull-dash)" stroke-width="1.2" stroke-dasharray="4 3"/>
-              <line x1="18" y1="228" x2="138" y2="228" stroke="var(--hull-dash)" stroke-width="1.2" stroke-dasharray="4 3"/>
-              <!-- Rudder stern centerline tick -->
-              <line x1="78" y1="291" x2="78" y2="299" stroke="var(--navy)" stroke-width="1.6" stroke-linecap="round"/>
-
-              <!-- Crisp Station Dots on Hull Outline -->
-              <circle cx="18" cy="78" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
-              <circle cx="138" cy="78" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
-              <circle cx="18" cy="153" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
-              <circle cx="138" cy="153" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
-              <circle cx="18" cy="228" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
-              <circle cx="138" cy="228" r="4" fill="var(--bg)" stroke="var(--navy)" stroke-width="2"/>
-            </svg>
-
-            <div class="hull-stations-overlay">
-              <div class="hull-station-item st-fwd">
-                <span class="hull-st-name">FWD</span>
-                <span class="hull-st-mean" id="sv_mean_fwd">—</span>
-                <div class="hull-st-inset" id="sv_ab_fwd">
-                  <button type="button" data-st="fwd" data-val="A" class="active">A</button>
-                  <button type="button" data-st="fwd" data-val="B">B</button>
-                </div>
-              </div>
-              <div class="hull-station-item st-mid">
-                <span class="hull-st-name">MID</span>
-                <span class="hull-st-mean" id="sv_mean_mid">—</span>
-                <div class="hull-st-inset" id="sv_ab_mid">
-                  <button type="button" data-st="mid" data-val="A" class="active">A</button>
-                  <button type="button" data-st="mid" data-val="B">B</button>
-                </div>
-              </div>
-              <div class="hull-station-item st-aft">
-                <span class="hull-st-name">AFT</span>
-                <span class="hull-st-mean" id="sv_mean_aft">—</span>
-                <div class="hull-st-inset" id="sv_ab_aft">
-                  <button type="button" data-st="aft" data-val="A" class="active">A</button>
-                  <button type="button" data-st="aft" data-val="B">B</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- STBD Column -->
-        <div class="hull-side-col">
-          <div class="hull-inputs-stack">
-            <div class="draft-pill-row pos-fwd">
-              <span class="draft-pill-connector"></span>
-              <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fs" placeholder="0.000" aria-label="Forward Starboard Draft" />
-                <span class="draft-pill-unit">m</span>
-              </div>
-            </div>
-            <div class="draft-pill-row pos-mid">
-              <span class="draft-pill-connector"></span>
-              <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ms" placeholder="0.000" aria-label="Midship Starboard Draft" />
-                <span class="draft-pill-unit">m</span>
-              </div>
-            </div>
-            <div class="draft-pill-row pos-aft">
-              <span class="draft-pill-connector"></span>
-              <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_as" placeholder="0.000" aria-label="Aft Starboard Draft" />
-                <span class="draft-pill-unit">m</span>
-              </div>
-            </div>
-          </div>
+        <div class="sv-deduct-total-bar">
+          <span class="deduct-tot-lbl">TOTAL DEDUCTIBLES</span>
+          <span class="deduct-tot-val" id="svDeductTotal">0.0 mt</span>
         </div>
       </div>
     </div>
@@ -4343,7 +4698,7 @@
     <!-- Live Flat Survey Calculation Ledger -->
     <div id="svLedgerTop"></div>
     <div class="ledger-row" id="svConstantRow" style="display:none">
-      <span class="ledger-lbl">Constant <span style="font-size:11px;color:var(--text-soft)">(linked to Deductibles)</span></span>
+      <span class="ledger-lbl">Constant</span>
       <span class="ledger-val-wrap" style="align-items:center">
         <span class="ledger-const-box">
           <span class="sign-prefix" style="font-size:12px">±</span>
@@ -4362,152 +4717,6 @@
       </button>
     </div>
 
-  </section>
-
-  <!-- ==================== TAB 2: DEDUCTIBLES (EXACT SCREENSHOT 2) ==================== -->
-  <section id="panelDeductibles" class="tab-panel" style="padding-bottom:64px">
-    <div class="pad-x" style="padding-top:4px;padding-bottom:10px">
-      <div class="pill-seg compact" id="deductStagePill">
-        <button type="button" class="pill-seg-btn active" data-val="0">
-          <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Initial</span>
-        </button>
-        <button type="button" class="pill-seg-btn" data-val="1">
-          <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Intermediate</span>
-        </button>
-        <button type="button" class="pill-seg-btn" data-val="2">
-          <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Final</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="deduct-list">
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar navy"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Ballast Water</span>
-            <span class="deduct-sub">Total ballast onboard for selected survey</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_bw" aria-label="Ballast Water (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Fresh Water</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fw" aria-label="Fresh Water (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Heavy Fuel Oil (HSFO)</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_hsfo" aria-label="Heavy Fuel Oil HSFO (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Very Low Sulfur Fuel Oil (VLSFO)</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_vlsfo" aria-label="Very Low Sulfur Fuel Oil VLSFO (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Diesel Oil (LSMGO)</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_lsmgo" aria-label="Diesel Oil LSMGO (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Lubricating Oil</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_lo" aria-label="Lubricating Oil (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Other Deductions</span>
-            <span class="deduct-sub">Slops, bilge, stores, etc.</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_other" aria-label="Other Deductions (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-
-      <div class="deduct-row">
-        <div class="deduct-left">
-          <span class="deduct-bar"></span>
-          <div class="deduct-meta">
-            <span class="deduct-title">Constant</span>
-            <span class="deduct-sub">Linked with Survey tab (± mt)</span>
-          </div>
-        </div>
-        <div class="deduct-right">
-          <div class="deduct-input-box">
-            <span class="sign-prefix">±</span>
-            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_constant" aria-label="Vessel Constant (mt)" placeholder="0.0" />
-          </div>
-          <span class="deduct-unit">mt</span>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- ==================== TAB 3: CARGO TRIMMING ==================== -->
@@ -5385,14 +5594,6 @@
 
 </main>
 
-<!-- Sticky Total Deductibles Footer (Visible only on Deductibles Tab) -->
-<div class="deduct-sticky-total" id="deductStickyBar">
-  <div class="deduct-sticky-inner">
-    <span class="deduct-tot-lbl">TOTAL DEDUCTIBLES</span>
-    <span class="deduct-tot-val" id="svDeductTotal">0.0 mt</span>
-  </div>
-</div>
-
 <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
 <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
   <div class="bottom-nav-shell">
@@ -5405,19 +5606,6 @@
         <line x1="8" y1="11" x2="16" y2="11"/>
       </svg>
       <span>Survey</span>
-    </button>
-
-    <button type="button" class="bnav-btn" id="tabBtnDeductibles" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4" y="3" width="16" height="18" rx="2"/>
-        <line x1="8" y1="8" x2="8.01" y2="8"/>
-        <line x1="12" y1="8" x2="16" y2="8"/>
-        <line x1="8" y1="12" x2="8.01" y2="12"/>
-        <line x1="12" y1="12" x2="16" y2="12"/>
-        <line x1="8" y1="16" x2="8.01" y2="16"/>
-        <line x1="12" y1="16" x2="16" y2="16"/>
-      </svg>
-      <span>Deduct</span>
     </button>
 
     <button type="button" class="bnav-btn" id="tabBtnTrim" role="tab">
@@ -5757,7 +5945,7 @@
           <div class="ob-chip-row">
             <span class="ob-chip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span id="appVersionOb">v4.0.1</span> • 100% Offline at Sea
+              <span id="appVersionOb">v4.0.2</span> • 100% Offline at Sea
             </span>
             <span class="ob-chip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -6456,7 +6644,7 @@
     };
   }
 
-  const APP_VERSION = "4.0.1";
+  const APP_VERSION = "4.0.2";
   let storageCorruptWarn = false;
   let saveStateTimer = null;
   let lastQuotaToastAt = 0;
@@ -6582,11 +6770,11 @@
         if (parsed.v_maxFwCap === undefined) merged.v_maxFwCap = "";
         if (parsed.v_fwa === undefined) merged.v_fwa = "";
         // Migrate old tab/sub values gracefully
-        if (merged.activeTab === "vessel") {
+        if (merged.activeTab === "vessel" || merged.activeTab === "deductibles") {
           merged.activeTab = "survey";
           merged.editVesselOpen = false;
         }
-        if (!["survey", "deductibles", "trim", "loadable", "loadable_rob", "table", "report"].includes(merged.activeTab)) {
+        if (!["survey", "trim", "loadable", "loadable_rob", "table", "report"].includes(merged.activeTab)) {
           merged.activeTab = "survey";
         }
         if (merged.surveySub === "results") merged.surveySub = "0";
@@ -6782,7 +6970,7 @@
   const IS_STANDALONE = IS_IOS_APP || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
 
   const SIGNED_NUM_IDS = new Set([
-    "sv_mLcfLo", "sv_mLcfHi", "sv_constant", "v_constant", "tr_reqTrim",
+    "sv_mLcfLo", "sv_mLcfHi", "sv_constant", "tr_reqTrim",
     "m_aA", "m_mA", "m_fA", "m_aB", "m_mB", "m_fB"
   ]);
 
@@ -8756,7 +8944,9 @@
     const res = calc.stages[idx];
 
     setSegActive("surveyStagePill", String(idx));
-    setSegActive("deductStagePill", String(idx));
+    const stageLbl = ["Initial", "Intermediate", "Final"][idx] || "Initial";
+    if ($("svDraftsStageBadge")) $("svDraftsStageBadge").textContent = stageLbl;
+    if ($("svDeductStageBadge")) $("svDeductStageBadge").textContent = stageLbl;
 
     // Sync inputs without disrupting focused field
     const map = {
@@ -8772,7 +8962,7 @@
       sv_mMctM_dLo: sv.mMctM_dLo, sv_mMctM_vLo: sv.mMctM_vLo,
       sv_mMctM_dHi: sv.mMctM_dHi, sv_mMctM_vHi: sv.mMctM_vHi,
       sv_bw: sv.bw, sv_fw: sv.fw, sv_hsfo: sv.hsfo, sv_vlsfo: sv.vlsfo, sv_lsmgo: sv.lsmgo, sv_lo: sv.lo, sv_other: sv.other,
-      v_constant: state.v_constant, sv_constant: state.v_constant
+      sv_constant: state.v_constant
     };
     Object.keys(map).forEach((id) => {
       const el = $(id);
@@ -9049,7 +9239,12 @@
       $("svLedgerBottom").innerHTML = row("Cargo on Board (Est.)", fmtComma(res.cargoOnBoard, 1), "mt", "highlight-amber");
 
       const jumpBtn = $("btnJumpDeduct");
-      if (jumpBtn) jumpBtn.onclick = () => { state.activeTab = "deductibles"; saveState(); renderAll(); };
+      if (jumpBtn) jumpBtn.onclick = () => {
+        const sec = $("svDeductSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+        const bw = $("sv_bw");
+        if (bw) setTimeout(() => { bw.focus(); if (typeof bw.select === "function") bw.select(); }, 220);
+      };
     }
   }
 
@@ -11781,10 +11976,10 @@
     $("editVesselHeaderBar").style.display = editOpen ? "flex" : "none";
     $("vesselMgrHeaderBar").style.display = mgrOpen ? "flex" : "none";
 
-    const tab = state.activeTab;
+    const tab = state.activeTab === "deductibles" ? "survey" : state.activeTab;
+    if (state.activeTab === "deductibles") state.activeTab = "survey";
     const panelMap = {
       survey: "panelSurvey",
-      deductibles: "panelDeductibles",
       trim: "panelTrim",
       loadable: "panelLoadable",
       loadable_rob: "panelLoadableRob",
@@ -11793,7 +11988,6 @@
     };
     const btnMap = {
       survey: "tabBtnSurvey",
-      deductibles: "tabBtnDeductibles",
       trim: "tabBtnTrim",
       loadable: "tabBtnLoadable",
       loadable_rob: "tabBtnLoadableRob",
@@ -11817,12 +12011,11 @@
     });
     $("panelVessel").classList.toggle("active", editOpen);
     $("panelVesselManager").classList.toggle("active", mgrOpen);
-    $("deductStickyBar").classList.toggle("show", !overlayOpen && tab === "deductibles");
 
     syncHoldCountWidgets(state.holdCount);
 
     const scalarKeys = [
-      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant",
+      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship",
       "v_llSummer", "v_llTropical", "v_llWinter", "v_fwa", "v_maxFwCap",
       "s_tableUnit", "lu_draft", "tr_manualW", "tr_maxDm", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
       "h3_fixedW", "h3_ratioA", "h3_ratioB"
@@ -13149,16 +13342,25 @@
 
     // Bottom Navigation Tabs & Slide-Out Drawer Module Navigation
     const goToTab = (tabKey) => {
+      const jumpToDeduct = tabKey === "deductibles";
       state.editVesselOpen = false;
       state.vesselMgrOpen = false;
-      state.activeTab = tabKey;
+      state.activeTab = jumpToDeduct ? "survey" : tabKey;
       closeDrawer();
       saveState(); renderAll();
-      window.scrollTo({ top: 0, behavior: "instant" });
+      if (jumpToDeduct) {
+        requestAnimationFrame(() => {
+          const sec = $("svDeductSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+          const bw = $("sv_bw");
+          if (bw) setTimeout(() => { bw.focus(); if (typeof bw.select === "function") bw.select(); }, 220);
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     };
     const navTabs = {
       tabBtnSurvey: "survey",
-      tabBtnDeductibles: "deductibles",
       tabBtnTrim: "trim",
       tabBtnLoadable: "loadable",
       tabBtnLoadableRob: "loadable_rob",
@@ -13188,14 +13390,12 @@
       el.addEventListener("click", () => goToTab(el.dataset.navtab));
     });
 
-    // Survey Stage Pills (Survey tab & Deductibles tab stay synced)
-    ["surveyStagePill", "deductStagePill"].forEach((id) => {
-      $(id).addEventListener("click", (e) => {
-        const b = e.target.closest("button");
-        if (!b) return;
-        state.surveySub = b.dataset.val;
-        saveState(); renderSurveyAndDeductibles();
-      });
+    // Survey Stage Pill (controls both Observed Drafts & inline Deductibles)
+    $("surveyStagePill").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.surveySub = b.dataset.val;
+      saveState(); renderSurveyAndDeductibles();
     });
 
     // Report Type Pill (Initial-Final / Initial-Interm)
@@ -13403,8 +13603,12 @@
     });
 
     // Custom Tab / Shift+Tab navigation order in Survey tab:
-    // 1: Dock water density -> 2: FWD Port -> 3: FWD Stbd -> 4: MID Port -> 5: MID Stbd -> 6: AFT Port -> 7: AFT Stbd
-    const SURVEY_TAB_ORDER = ["sv_dens", "sv_fp", "sv_fs", "sv_mp", "sv_ms", "sv_ap", "sv_as"];
+    // Density -> Observed Drafts (FWD P/S, MID P/S, AFT P/S) -> Deductibles (BW..Other)
+    const SURVEY_TAB_ORDER = [
+      "sv_dens",
+      "sv_fp", "sv_fs", "sv_mp", "sv_ms", "sv_ap", "sv_as",
+      "sv_bw", "sv_fw", "sv_hsfo", "sv_vlsfo", "sv_lsmgo", "sv_lo", "sv_other"
+    ];
     SURVEY_TAB_ORDER.forEach((id, pos) => {
       const el = $(id);
       if (!el) return;
@@ -13518,10 +13722,10 @@
       saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
     });
 
-    // Constant input in Survey tab (bi-directionally linked to Deductibles tab #v_constant)
+    // Constant input in Survey ledger
     $("sv_constant").addEventListener("input", (e) => {
       state.v_constant = e.target.value;
-      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab(); renderLoadableTab();
     });
 
     $("sv_ab_all").addEventListener("click", (e) => {
@@ -13879,7 +14083,7 @@
 
     // Scalar inputs
     const scalarIds = [
-      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant",
+      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship",
       "v_llSummer", "v_llTropical", "v_llWinter", "v_fwa", "v_maxFwCap",
       "s_tableUnit", "lu_draft", "tr_manualW", "tr_maxDm", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
       "h3_fixedW", "h3_ratioA", "h3_ratioB"

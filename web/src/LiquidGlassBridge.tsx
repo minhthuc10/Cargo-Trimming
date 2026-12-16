@@ -172,7 +172,6 @@ const BUTTON_SELECTOR = [
 const SURFACE_SELECTOR = [
   '.bottom-nav-shell',
   '.density-float-card',
-  '.deduct-sticky-inner',
   '.ld-hero',
   '.modal-box',
 ].join(', ')
@@ -244,7 +243,7 @@ function classifyButton(el: HTMLElement): {
 
 function classifySurface(el: HTMLElement): Omit<LayerHostEntry, 'id' | 'el'> {
   // Fixed scroll-over bars use tinted WebGL2 glass: zero drawDom() per scroll frame -> locked 60fps scroll!
-  if (el.classList.contains('bottom-nav-shell') || el.classList.contains('deduct-sticky-inner')) {
+  if (el.classList.contains('bottom-nav-shell')) {
     return { material: 'tinted', swell: false, pull: false, optics: DOCK_SURFACE_OPTICS }
   }
   if (el.classList.contains('ld-hero')) {
@@ -268,7 +267,7 @@ function classifySurface(el: HTMLElement): Omit<LayerHostEntry, 'id' | 'el'> {
     pull: false,
     blur: 3,
     tint: 0.84,
-    except: '.app-header, .bottom-nav, .deduct-sticky-total',
+    except: '.app-header, .bottom-nav',
     optics: CARD_OPTICS,
   }
 }

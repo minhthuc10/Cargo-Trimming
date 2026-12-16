@@ -169,9 +169,14 @@
     padding-top: calc(var(--hdr-h) + var(--safe-top) + 8px);
     padding-bottom: calc(var(--nav-h) + 46px + var(--safe-bottom));
   }
-  @media (min-width: 820px) {
+  @media (min-width: 768px) {
     main.container {
       max-width: 960px !important;
+    }
+  }
+  @media (min-width: 960px) {
+    main.container {
+      max-width: 1080px !important;
     }
   }
   body.edit-vessel-open main.container,
@@ -325,9 +330,9 @@
     border-color: rgba(255, 255, 255, 0.18);
     box-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
   }
-  @media (min-width: 820px) {
+  @media (min-width: 768px) {
     .bottom-nav-shell {
-      max-width: 540px;
+      max-width: 440px;
     }
   }
   .bottom-nav-inner {
@@ -656,6 +661,7 @@
   .vm-card,
   .ld-port-card,
   .perp-card,
+  .sv-deduct-card,
   .hydro-status-card,
   .seq-step-card,
   .step-item,
@@ -669,6 +675,15 @@
     box-shadow: var(--shadow-sm);
     border-radius: 16px;
     contain: layout style;
+  }
+  @media (min-width: 768px) {
+    .sv-drafts-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 16px;
+      contain: layout style;
+    }
   }
   .perp-card,
   .draft-summary {

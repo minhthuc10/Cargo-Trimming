@@ -9,8 +9,8 @@ android {
     applicationId = "com.maritime.cargotrimming"
     minSdk = 24
     targetSdk = 36
-    versionCode = 19
-    versionName = "4.0.1"
+    versionCode = 20
+    versionName = "4.0.2"
   }
 
   signingConfigs {
