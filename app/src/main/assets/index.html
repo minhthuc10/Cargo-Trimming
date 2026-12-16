@@ -4948,39 +4948,25 @@
   <section id="panelReport" class="tab-panel">
     <div class="pad-x stack-12" style="padding-top:4px">
 
-      <!-- Survey Type Pill (Initial / Intermediate / Final / Comparison) -->
+      <!-- Survey Type Pill (Initial-Final / Initial-Interm) -->
       <div>
         <div class="sec-kicker">SURVEY TYPE</div>
-        <div class="pill-seg quad" id="reportTypePill">
-          <button type="button" class="pill-seg-btn" data-val="0">
+        <div class="pill-seg compact" id="reportTypePill">
+          <button type="button" class="pill-seg-btn active" data-val="0-2">
             <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Initial</span>
+            <span>Initial-Final</span>
           </button>
-          <button type="button" class="pill-seg-btn" data-val="1">
+          <button type="button" class="pill-seg-btn" data-val="0-1">
             <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Intermediate</span>
-          </button>
-          <button type="button" class="pill-seg-btn" data-val="2">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Final</span>
-          </button>
-          <button type="button" class="pill-seg-btn active" data-val="compare">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Comparison</span>
+            <span>Initial-Interm</span>
           </button>
         </div>
       </div>
 
       <!-- Port -->
-      <div class="grid-2">
-        <div class="field-group">
-          <label class="field-lbl" for="rep_pol">PORT OF LOADING</label>
-          <input type="text" class="sand-input" id="rep_pol" placeholder="e.g. Port Hedland" />
-        </div>
-        <div class="field-group">
-          <label class="field-lbl" for="rep_pod">PORT OF DISCHARGE</label>
-          <input type="text" class="sand-input" id="rep_pod" placeholder="e.g. Qingdao" />
-        </div>
+      <div class="field-group">
+        <label class="field-lbl" for="rep_port">PORT</label>
+        <input type="text" class="sand-input" id="rep_port" placeholder="e.g. Port Hedland" />
       </div>
 
       <!-- Report Date -->
@@ -6010,8 +5996,7 @@
       name: "MV Supramax Spirit",
       imo: "9684312",
       flag: "Panama",
-      pol: "Port Hedland",
-      pod: "Qingdao",
+      port: "Port Hedland",
       cargoDesc: "Steam Coal",
       label: "Handymax / Supramax 5-Hold",
       lbp: "185.0",
@@ -6077,8 +6062,7 @@
       name: "MV Panamax Star",
       imo: "9742108",
       flag: "Panama",
-      pol: "Port Hedland",
-      pod: "Qingdao",
+      port: "Port Hedland",
       cargoDesc: "Iron Ore Fines",
       label: "Panamax 7-Hold Bulk Carrier",
       lbp: "220.0",
@@ -6146,8 +6130,7 @@
       name: "MV Sakura Queen",
       imo: "9816542",
       flag: "Panama",
-      pol: "Port Hedland",
-      pod: "Qingdao",
+      port: "Port Hedland",
       cargoDesc: "Iron Ore Fines",
       label: "Capesize 9-Hold Bulk Carrier",
       lbp: "285.0",
@@ -6410,16 +6393,15 @@
       editVesselOpen: false,
       vesselMgrOpen: false,
       surveySub: "0",           // "0"=Initial, "1"=Intermediate, "2"=Final
-      reportView: "compare",    // "0" | "1" | "2" | "compare"
-      comparePair: "0-2",       // "0-2" (Initial -> Final) | "0-1" (Initial -> Intermediate)
+      reportView: "compare",    // comparison mode ("0-2" Initial-Final | "0-1" Initial-Interm)
+      comparePair: "0-2",       // "0-2" (Initial-Final) | "0-1" (Initial-Interm)
       lcfKeepAp: false,
       trimMode: 2,
       holdCount: n,
       v_name: p.name,
       v_imo: p.imo || "",
       v_flag: p.flag,
-      v_pol: p.pol,
-      v_pod: p.pod,
+      v_port: p.port || p.pol || "",
       v_cargoDesc: p.cargoDesc || "",
       s_lbp: p.lbp,
       v_refDens: p.refDens,
@@ -6612,8 +6594,13 @@
         }
         if (merged.surveySub === "results") merged.surveySub = "0";
         if (!["0", "1", "2"].includes(String(merged.surveySub))) merged.surveySub = "0";
-        if (!["0", "1", "2", "compare"].includes(String(merged.reportView))) merged.reportView = "compare";
+        merged.reportView = "compare";
         if (!["0-2", "0-1"].includes(String(merged.comparePair))) merged.comparePair = "0-2";
+        if (parsed.v_port === undefined && (parsed.v_pol !== undefined || parsed.v_pod !== undefined)) {
+          merged.v_port = String(parsed.v_pol || parsed.v_pod || "");
+        }
+        delete merged.v_pol;
+        delete merged.v_pod;
         if (!["auto", "manual", "maxdraft"].includes(merged.cargoSource)) merged.cargoSource = "auto";
         if (!["maxdraft", "bl"].includes(merged.tr_maxCap)) merged.tr_maxCap = "maxdraft";
         if (merged.s_tableDimUnit !== "m" && merged.s_tableDimUnit !== "cm") merged.s_tableDimUnit = "m";
@@ -9069,20 +9056,18 @@
     }
   }
 
-  // ==================== RENDER TAB 5: REPORT (INITIAL / INTERMEDIATE / FINAL / COMPARISON) ====================
+  // ==================== RENDER TAB 5: REPORT (INITIAL-FINAL / INITIAL-INTERM) ====================
   function getActiveReportDateIdx() {
-    const rv = String(state.reportView);
-    if (rv === "0") return 0;
-    if (rv === "1") return 1;
-    if (rv === "compare" && state.comparePair === "0-1") return 1;
-    return 2;
+    return state.comparePair === "0-1" ? 1 : 2;
   }
 
   function renderReportTab() {
     const calc = recomputeAllSurveys();
-    const { s0, s1, s2, stages, loadedCargo, sourceLabel, targetCargo, remainingCargo } = calc;
-    const rv = state.reportView; // "0" | "1" | "2" | "compare"
-    setSegActive("reportTypePill", rv);
+    const { s0, stages, loadedCargo, sourceLabel, targetCargo, remainingCargo } = calc;
+    const activePair = state.comparePair === "0-1" ? "0-1" : "0-2";
+    state.reportView = "compare";
+    state.comparePair = activePair;
+    setSegActive("reportTypePill", activePair);
 
     const activeDateIdx = getActiveReportDateIdx();
     const dateLabels = ["REPORT DATE (INITIAL SURVEY)", "REPORT DATE (INTERMEDIATE SURVEY)", "REPORT DATE (FINAL SURVEY)"];
@@ -9092,8 +9077,7 @@
       const el = $(id);
       if (el && document.activeElement !== el && el.value !== String(val || "")) el.value = String(val || "");
     };
-    syncField("rep_pol", state.v_pol);
-    syncField("rep_pod", state.v_pod);
+    syncField("rep_port", state.v_port);
     const svDateVal = state.surveys[activeDateIdx].date || "";
     syncField("sv_date", svDateVal);
     const svDateNiceEl = $("svDateNice");
@@ -9128,7 +9112,7 @@
       `).join("");
     }
 
-    const pairEndIdx = state.comparePair === "0-1" ? 1 : 2;
+    const pairEndIdx = activePair === "0-1" ? 1 : 2;
     const endStage = stages[pairEndIdx];
     const endName = pairEndIdx === 1 ? "Intermediate" : "Final";
     const cargoDiff = (s0 && s0.valid && endStage && endStage.valid) ? (endStage.netDisp - s0.netDisp) : NaN;
@@ -9140,98 +9124,57 @@
     const remLbl = calc.isDischarging ? "Remaining to Discharge" : "Remaining to Load";
     const doneLbl = calc.isDischarging ? "Discharged" : "Loaded";
 
-    if (rv === "compare") {
-      const val = (st, fn) => (st && st.valid ? fn(st) : "—");
-      const endColHdr = pairEndIdx === 1 ? "INTERM." : "FINAL";
-      const rows = [
-        ["Survey Date", val(s0, (s) => s.date || "—"), val(endStage, (s) => s.date || "—")],
-        ["Draft at FP (m)", val(s0, (s) => fmt(s.geom.fwd, 4)), val(endStage, (s) => fmt(s.geom.fwd, 4))],
-        ["Draft at MP (m)", val(s0, (s) => fmt(s.geom.mid, 4)), val(endStage, (s) => fmt(s.geom.mid, 4))],
-        ["Draft at AP (m)", val(s0, (s) => fmt(s.geom.aft, 4)), val(endStage, (s) => fmt(s.geom.aft, 4))],
-        ["Quarter Mean (m)", val(s0, (s) => fmt(s.geom.quarterMean, 4)), val(endStage, (s) => fmt(s.geom.quarterMean, 4))],
-        ...(hasKeelReport ? [["Lookup Draft (QM − Keel, m)", val(s0, (s) => fmt(s.geom.lookupDraft, 4)), val(endStage, (s) => fmt(s.geom.lookupDraft, 4))]] : []),
-        ["Actual Trim (m)", val(s0, (s) => fmtSigned(s.geom.trueTrim, 4)), val(endStage, (s) => fmtSigned(s.geom.trueTrim, 4))],
-        ["Mean Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 1)), val(endStage, (s) => fmtComma(s.hydro.disp, 1))],
-        ["LCF ⊗ +Aft (m)", val(s0, (s) => fmtSigned(s.hydro.lcfSurvey, 2)), val(endStage, (s) => fmtSigned(s.hydro.lcfSurvey, 2))],
-        ["TPC (t/cm)", val(s0, (s) => fmt(s.hydro.tpc, 2)), val(endStage, (s) => fmt(s.hydro.tpc, 2))],
-        ["MTC +0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctP, 1)), val(endStage, (s) => fmtComma(s.hydro.mctP, 1))],
-        ["MTC -0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctM, 1)), val(endStage, (s) => fmtComma(s.hydro.mctM, 1))],
-        ["Diff of MTC (±0.5)", val(s0, (s) => fmt(s.hydro.dmz, 1)), val(endStage, (s) => fmt(s.hydro.dmz, 1))],
-        ["1st Trim Corr (mt)", val(s0, (s) => fmtSigned(s.firstTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.firstTrimCorr, 1))],
-        ["2nd Trim Corr (mt)", val(s0, (s) => fmtSigned(s.secondTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.secondTrimCorr, 1))],
-        ["Trim-Corr Disp (mt)", val(s0, (s) => fmtComma(s.trimCorrDisp, 1)), val(endStage, (s) => fmtComma(s.trimCorrDisp, 1))],
-        ["Density Corr (mt)", val(s0, (s) => fmtSigned(s.densityCorr, 1)), val(endStage, (s) => fmtSigned(s.densityCorr, 1))],
-        ["Final Disp (mt)", val(s0, (s) => fmtComma(s.correctedDisp, 1)), val(endStage, (s) => fmtComma(s.correctedDisp, 1))],
-        ["Deductibles (mt)", val(s0, (s) => fmtComma(s.deductions.total, 1)), val(endStage, (s) => fmtComma(s.deductions.total, 1))],
-        ["Net Disp (mt)", val(s0, (s) => fmtComma(s.netDisp, 1)), val(endStage, (s) => fmtComma(s.netDisp, 1)), true],
-        ["Deadweight (mt)", val(s0, (s) => fmtComma(s.dwt, 1)), val(endStage, (s) => fmtComma(s.dwt, 1))],
-        ["Cargo Est. (mt)", val(s0, (s) => fmtComma(s.cargoOnBoard, 1)), val(endStage, (s) => fmtComma(s.cargoOnBoard, 1))]
-      ];
+    const val = (st, fn) => (st && st.valid ? fn(st) : "—");
+    const endColHdr = pairEndIdx === 1 ? "INTERM." : "FINAL";
+    const rows = [
+      ["Survey Date", val(s0, (s) => s.date || "—"), val(endStage, (s) => s.date || "—")],
+      ["Draft at FP (m)", val(s0, (s) => fmt(s.geom.fwd, 4)), val(endStage, (s) => fmt(s.geom.fwd, 4))],
+      ["Draft at MP (m)", val(s0, (s) => fmt(s.geom.mid, 4)), val(endStage, (s) => fmt(s.geom.mid, 4))],
+      ["Draft at AP (m)", val(s0, (s) => fmt(s.geom.aft, 4)), val(endStage, (s) => fmt(s.geom.aft, 4))],
+      ["Quarter Mean (m)", val(s0, (s) => fmt(s.geom.quarterMean, 4)), val(endStage, (s) => fmt(s.geom.quarterMean, 4))],
+      ...(hasKeelReport ? [["Lookup Draft (QM − Keel, m)", val(s0, (s) => fmt(s.geom.lookupDraft, 4)), val(endStage, (s) => fmt(s.geom.lookupDraft, 4))]] : []),
+      ["Actual Trim (m)", val(s0, (s) => fmtSigned(s.geom.trueTrim, 4)), val(endStage, (s) => fmtSigned(s.geom.trueTrim, 4))],
+      ["Mean Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 1)), val(endStage, (s) => fmtComma(s.hydro.disp, 1))],
+      ["LCF ⊗ +Aft (m)", val(s0, (s) => fmtSigned(s.hydro.lcfSurvey, 2)), val(endStage, (s) => fmtSigned(s.hydro.lcfSurvey, 2))],
+      ["TPC (t/cm)", val(s0, (s) => fmt(s.hydro.tpc, 2)), val(endStage, (s) => fmt(s.hydro.tpc, 2))],
+      ["MTC +0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctP, 1)), val(endStage, (s) => fmtComma(s.hydro.mctP, 1))],
+      ["MTC -0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctM, 1)), val(endStage, (s) => fmtComma(s.hydro.mctM, 1))],
+      ["Diff of MTC (±0.5)", val(s0, (s) => fmt(s.hydro.dmz, 1)), val(endStage, (s) => fmt(s.hydro.dmz, 1))],
+      ["1st Trim Corr (mt)", val(s0, (s) => fmtSigned(s.firstTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.firstTrimCorr, 1))],
+      ["2nd Trim Corr (mt)", val(s0, (s) => fmtSigned(s.secondTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.secondTrimCorr, 1))],
+      ["Trim-Corr Disp (mt)", val(s0, (s) => fmtComma(s.trimCorrDisp, 1)), val(endStage, (s) => fmtComma(s.trimCorrDisp, 1))],
+      ["Density Corr (mt)", val(s0, (s) => fmtSigned(s.densityCorr, 1)), val(endStage, (s) => fmtSigned(s.densityCorr, 1))],
+      ["Final Disp (mt)", val(s0, (s) => fmtComma(s.correctedDisp, 1)), val(endStage, (s) => fmtComma(s.correctedDisp, 1))],
+      ["Deductibles (mt)", val(s0, (s) => fmtComma(s.deductions.total, 1)), val(endStage, (s) => fmtComma(s.deductions.total, 1))],
+      ["Net Disp (mt)", val(s0, (s) => fmtComma(s.netDisp, 1)), val(endStage, (s) => fmtComma(s.netDisp, 1)), true],
+      ["Deadweight (mt)", val(s0, (s) => fmtComma(s.dwt, 1)), val(endStage, (s) => fmtComma(s.dwt, 1))],
+      ["Cargo Est. (mt)", val(s0, (s) => fmtComma(s.cargoOnBoard, 1)), val(endStage, (s) => fmtComma(s.cargoOnBoard, 1))]
+    ];
 
-      $("reportSummaryWrap").innerHTML = `
-        <div class="pad-x stack-8" style="margin-bottom:8px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <span class="helper-note" style="font-weight:700">Compare / PDF pair:</span>
-            <div class="mini-mode-toggle" id="comparePairToggle">
-              <button type="button" data-cpair="0-2" class="${state.comparePair === "0-2" ? "active" : ""}">Initial → Final</button>
-              <button type="button" data-cpair="0-1" class="${state.comparePair === "0-1" ? "active" : ""}">Initial → Interm.</button>
-            </div>
+    $("reportSummaryWrap").innerHTML = `
+      <div class="pad-x stack-8" style="margin-bottom:8px">
+        <div class="kpi-grid" style="margin-bottom:0">
+          <div class="kpi-box">
+            <div class="kpi-lbl">${cargoLabel}</div>
+            <div class="kpi-val">${Number.isFinite(cargoDiff) ? fmtComma(Math.abs(cargoDiff), 2) + " mt" : "—"}</div>
+            <div class="kpi-sub">${endName} Net − Initial Net</div>
           </div>
-          <div class="kpi-grid" style="margin-bottom:0">
-            <div class="kpi-box">
-              <div class="kpi-lbl">${cargoLabel}</div>
-              <div class="kpi-val">${Number.isFinite(cargoDiff) ? fmtComma(Math.abs(cargoDiff), 2) + " mt" : "—"}</div>
-              <div class="kpi-sub">${endName} Net − Initial Net</div>
-            </div>
-            <div class="kpi-box amber">
-              <div class="kpi-lbl">${remLbl}</div>
-              <div class="kpi-val">${Number.isFinite(remainingCargo) ? fmtComma(remainingCargo, 1) + " mt" : "—"}</div>
-              <div class="kpi-sub">Target ${fmtComma(targetCargo, 0)} − ${doneLbl} ${fmtComma(Math.abs(loadedCargo), 1)}</div>
-            </div>
+          <div class="kpi-box amber">
+            <div class="kpi-lbl">${remLbl}</div>
+            <div class="kpi-val">${Number.isFinite(remainingCargo) ? fmtComma(remainingCargo, 1) + " mt" : "—"}</div>
+            <div class="kpi-sub">Target ${fmtComma(targetCargo, 0)} − ${doneLbl} ${fmtComma(Math.abs(loadedCargo), 1)}</div>
           </div>
         </div>
-        <div class="table-scroll">
-          <table class="spec-table">
-            <thead><tr><th style="text-align:left;padding-left:16px">ITEM</th><th style="text-align:right">INITIAL</th><th style="text-align:right;padding-right:16px">${endColHdr}</th></tr></thead>
-            <tbody>
-              ${rows.map((r) => `<tr class="${r[3] ? "total-row" : ""}"><td class="lbl-col" style="padding-left:16px">${esc(r[0])}</td><td class="num-col">${esc(r[1])}</td><td class="num-col" style="padding-right:16px">${esc(r[2])}</td></tr>`).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
-    } else {
-      const s = stages[Number(rv)] || s0;
-      if (!s || !s.valid) {
-        $("reportSummaryWrap").innerHTML = `<div class="pad-x"><div class="alert-err">${esc((s && s.error) || "Complete survey drafts first.")}</div></div>`;
-      } else {
-        const g = s.geom;
-        const hogLbl = Math.abs(g.hogSag) < 0.00005 ? "EVEN" : (g.hogSag > 0 ? "SAG" : "HOG");
-        const sRow = (l, v, cls = "") => `<div class="ledger-row ${cls}"><span class="ledger-lbl">${l}</span><span class="ledger-val">${v}</span></div>`;
-        $("reportSummaryWrap").innerHTML = `
-          ${sRow("Draft at FP", `${fmt(g.fwd, 4)} m`)}
-          ${sRow("Draft at MP", `${fmt(g.mid, 4)} m`)}
-          ${sRow("Draft at AP", `${fmt(g.aft, 4)} m`)}
-          ${sRow(`Hull Deflection (${hogLbl})`, `${fmt(Math.abs(g.hogSag), 4)} m`)}
-          ${sRow("Mean of Means", `${fmt(g.meanOfMeans, 4)} m`)}
-          ${sRow("Quarter Mean (MMM)", `${fmt(g.quarterMean, 4)} m`)}
-          ${hasKeelReport ? sRow("Lookup Draft (QM − Keel)", `${fmt(g.lookupDraft, 4)} m`) : ""}
-          ${sRow("Actual Trim", `${fmtSigned(g.trueTrim, 4)} m`)}
-          ${sRow("Displacement at Mean Draft", `${fmtComma(s.hydro.disp, 1)} mt`)}
-          ${sRow("LCF (⊗ +Aft / −Fwd)", `${fmtSigned(s.hydro.lcfSurvey, 2)} m`)}
-          ${sRow("TPC", `${fmt(s.hydro.tpc, 2)} t/cm`)}
-          ${sRow("MTC +0.5m", `${fmtComma(s.hydro.mctP, 1)} t·m/cm`)}
-          ${sRow("MTC -0.5m", `${fmtComma(s.hydro.mctM, 1)} t·m/cm`)}
-          ${sRow("Difference of MTC", `${fmt(s.hydro.dmz, 1)} t·m/cm`)}
-          ${sRow("1st Trim Correction", `${fmtSigned(s.firstTrimCorr, 1)} mt`)}
-          ${sRow("2nd Trim Correction", `${fmtSigned(s.secondTrimCorr, 1)} mt`)}
-          ${sRow("Displacement Corrected for Trim", `${fmtComma(s.trimCorrDisp, 1)} mt`)}
-          ${sRow("Density Correction", `${fmtSigned(s.densityCorr, 1)} mt`)}
-          ${sRow("Final Displacement", `${fmtComma(s.correctedDisp, 1)} mt`, "highlight-blue")}
-          ${sRow("Deadweight", `${fmtComma(s.dwt, 1)} mt`)}
-          ${sRow("Final Net Displacement", `${fmtComma(s.netDisp, 1)} mt`, "highlight-amber")}
-        `;
-      }
-    }
+      </div>
+      <div class="table-scroll">
+        <table class="spec-table">
+          <thead><tr><th style="text-align:left;padding-left:16px">ITEM</th><th style="text-align:right">INITIAL</th><th style="text-align:right;padding-right:16px">${endColHdr}</th></tr></thead>
+          <tbody>
+            ${rows.map((r) => `<tr class="${r[3] ? "total-row" : ""}"><td class="lbl-col" style="padding-left:16px">${esc(r[0])}</td><td class="num-col">${esc(r[1])}</td><td class="num-col" style="padding-right:16px">${esc(r[2])}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
 
     // Bridge to Cargo Trimming Card
     const srcStage = calc.activeStageForTrim;
@@ -9272,22 +9215,17 @@
   }
 
   function buildSurveyReports(calc, cargoDiff, pairEndIdx = 2) {
-    const rv = state.reportView; // "0" | "1" | "2" | "compare"
-    const isCompare = rv === "compare";
+    const isCompare = true;
     const s0 = calc.s0;
     const sEnd = calc.stages[pairEndIdx] || calc.s2;
-    const stageIdx = isCompare ? pairEndIdx : Number(rv);
-    const stageNames = ["Initial", "Intermediate", "Final"];
-    const activeStageName = stageNames[stageIdx] || "Final";
+    const stageIdx = pairEndIdx;
     const endShortLabel = pairEndIdx === 1 ? "Interm." : "Final";
     const endFullName = pairEndIdx === 1 ? "Intermediate" : "Final";
 
     const vesselName = (state.v_name || "").trim() || `${state.holdCount}-Hold Vessel`;
     const imoStr = (state.v_imo || "").trim() || "-";
     const flagStr = (state.v_flag || "").trim() || "-";
-    const polStr = (state.v_pol || "").trim();
-    const podStr = (state.v_pod || "").trim();
-    const portStr = (polStr && podStr) ? `${polStr} / ${podStr}` : (polStr || podStr || "-");
+    const portStr = (state.v_port || "").trim() || "-";
     const cargoDesc = (state.v_cargoDesc || "").trim() || "-";
     const lbpVal = num(state.s_lbp);
     const lbpStr = (Number.isFinite(lbpVal) && lbpVal > 0) ? `${fmt(lbpVal, 2)} m` : "-";
@@ -9295,10 +9233,8 @@
     const dInitStr = formatNiceDate(state.surveys[0] && state.surveys[0].date);
     const dEndStr = formatNiceDate(state.surveys[pairEndIdx] && state.surveys[pairEndIdx].date);
     const activeDateStr = formatNiceDate(state.surveys[stageIdx] && state.surveys[stageIdx].date);
-    const bannerDate = isCompare
-      ? ((dInitStr !== "-" && dEndStr !== "-" && dInitStr !== dEndStr) ? `${dInitStr} – ${dEndStr}` : (dEndStr !== "-" ? dEndStr : dInitStr))
-      : activeDateStr;
-    const typeLabel = isCompare ? `Initial – ${endShortLabel}` : activeStageName;
+    const bannerDate = (dInitStr !== "-" && dEndStr !== "-" && dInitStr !== dEndStr) ? `${dInitStr} – ${dEndStr}` : (dEndStr !== "-" ? dEndStr : dInitStr);
+    const typeLabel = pairEndIdx === 1 ? "Initial-Interm" : "Initial-Final";
 
     const banner = [
       { label: "VESSEL", value: vesselName.toUpperCase() },
@@ -9367,130 +9303,81 @@
     };
 
     const lsNum = num(state.v_lightship);
-    const lsStr = Number.isFinite(lsNum) ? `${fmtComma(lsNum, 1)} mt` : "-";
     const constNum = optNum(state.v_constant);
-    const constStr = Number.isFinite(constNum) ? `${fmtComma(constNum, 1)} mt` : "-";
     const hasKeel = safeOptNum(state.v_keel, 0) > 1e-6;
 
     const calcRows = [];
     const deductRows = [];
     const resultRows = [];
 
-    if (isCompare) {
-      const v0 = (fn) => (s0 && s0.valid ? fn(s0) : "-");
-      const v1 = (fn) => (sEnd && sEnd.valid ? fn(sEnd) : "-");
-      const cBand = (label) => calcRows.push({ type: "band", label, col1: "", col2: "", tone: "none" });
-      const cRow = (label, fn, tone = "none") => calcRows.push({ type: "row", label, col1: v0(fn), col2: v1(fn), tone });
+    const v0 = (fn) => (s0 && s0.valid ? fn(s0) : "-");
+    const v1 = (fn) => (sEnd && sEnd.valid ? fn(sEnd) : "-");
+    const cBand = (label) => calcRows.push({ type: "band", label, col1: "", col2: "", tone: "none" });
+    const cRow = (label, fn, tone = "none") => calcRows.push({ type: "row", label, col1: v0(fn), col2: v1(fn), tone });
 
-      cBand("DRAFTS AT PERPENDICULARS");
-      cRow("Draft at FP (m)", (s) => fmt(s.geom.fwd, 4));
-      cRow("Draft at MP (m)", (s) => fmt(s.geom.mid, 4));
-      cRow("Draft at AP (m)", (s) => fmt(s.geom.aft, 4));
-      cRow("Hull Deflection", (s) => fmtDeflShort(s));
-      cBand("TRIM CORRECTIONS");
-      cRow("Mean of Means (m)", (s) => fmt(s.geom.meanOfMeans, 4));
-      cRow("Quarter Mean (m)", (s) => fmt(s.geom.quarterMean, 4));
-      if (hasKeel) cRow("Lookup Draft (QM−Keel)", (s) => fmt(s.geom.lookupDraft, 4));
-      cRow("Actual Trim (m)", (s) => fmtSigned(s.geom.trueTrim, 4));
-      cRow("Displacement (mt)", (s) => fmtComma(s.hydro.disp, 1));
-      cRow("LCF (+Aft, m)", (s) => fmtSigned(s.hydro.lcfSurvey, 2));
-      cRow("TPC (t/cm)", (s) => fmt(s.hydro.tpc, 2));
-      cRow("MTC +0.5m (t·m/cm)", (s) => fmtComma(s.hydro.mctP, 1));
-      cRow("MTC -0.5m (t·m/cm)", (s) => fmtComma(s.hydro.mctM, 1));
-      cRow("Diff of MTC (±0.5)", (s) => fmt(s.hydro.dmz, 1));
-      cRow("1st Trim Corr (mt)", (s) => fmtSigned(s.firstTrimCorr, 1));
-      cRow("2nd Trim Corr (mt)", (s) => fmtSigned(s.secondTrimCorr, 1));
-      cRow("Disp. Corrected (Trim)", (s) => fmtComma(s.trimCorrDisp, 1), "subtle");
-      cBand("DENSITY CORRECTION");
-      cRow("Density Corr (mt)", (s) => fmtSigned(s.densityCorr, 1));
-      cRow("Final Displacement", (s) => fmtComma(s.correctedDisp, 1), "strong");
+    cBand("DRAFTS AT PERPENDICULARS");
+    cRow("Draft at FP (m)", (s) => fmt(s.geom.fwd, 4));
+    cRow("Draft at MP (m)", (s) => fmt(s.geom.mid, 4));
+    cRow("Draft at AP (m)", (s) => fmt(s.geom.aft, 4));
+    cRow("Hull Deflection", (s) => fmtDeflShort(s));
+    cBand("TRIM CORRECTIONS");
+    cRow("Mean of Means (m)", (s) => fmt(s.geom.meanOfMeans, 4));
+    cRow("Quarter Mean (m)", (s) => fmt(s.geom.quarterMean, 4));
+    if (hasKeel) cRow("Lookup Draft (QM−Keel)", (s) => fmt(s.geom.lookupDraft, 4));
+    cRow("Actual Trim (m)", (s) => fmtSigned(s.geom.trueTrim, 4));
+    cRow("Displacement (mt)", (s) => fmtComma(s.hydro.disp, 1));
+    cRow("LCF (+Aft, m)", (s) => fmtSigned(s.hydro.lcfSurvey, 2));
+    cRow("TPC (t/cm)", (s) => fmt(s.hydro.tpc, 2));
+    cRow("MTC +0.5m (t·m/cm)", (s) => fmtComma(s.hydro.mctP, 1));
+    cRow("MTC -0.5m (t·m/cm)", (s) => fmtComma(s.hydro.mctM, 1));
+    cRow("Diff of MTC (±0.5)", (s) => fmt(s.hydro.dmz, 1));
+    cRow("1st Trim Corr (mt)", (s) => fmtSigned(s.firstTrimCorr, 1));
+    cRow("2nd Trim Corr (mt)", (s) => fmtSigned(s.secondTrimCorr, 1));
+    cRow("Disp. Corrected (Trim)", (s) => fmtComma(s.trimCorrDisp, 1), "subtle");
+    cBand("DENSITY CORRECTION");
+    cRow("Density Corr (mt)", (s) => fmtSigned(s.densityCorr, 1));
+    cRow("Final Displacement", (s) => fmtComma(s.correctedDisp, 1), "strong");
 
-      const dRow = (label, c1, c2, tone = "none") => deductRows.push({ type: "row", label, col1: c1, col2: c2, tone });
-      const lsNumStr = Number.isFinite(lsNum) ? fmtComma(lsNum, 1) : "-";
-      const constNumStr = Number.isFinite(constNum) ? fmtComma(constNum, 1) : "-";
-      dRow("Lightship (mt)", lsNumStr, lsNumStr);
-      dRow("Deadweight (mt)", v0((s) => fmtComma(s.dwt, 1)), v1((s) => fmtComma(s.dwt, 1)));
-      dRow("Ballast Water (mt)", v0((s) => fmtComma(s.deductions.bw, 1)), v1((s) => fmtComma(s.deductions.bw, 1)));
-      dRow("Fresh Water (mt)", v0((s) => fmtComma(s.deductions.fw, 1)), v1((s) => fmtComma(s.deductions.fw, 1)));
-      dRow("Heavy Fuel Oil (HSFO, mt)", v0((s) => fmtComma(s.deductions.hsfo, 1)), v1((s) => fmtComma(s.deductions.hsfo, 1)));
-      dRow("VLSFO (mt)", v0((s) => fmtComma(s.deductions.vlsfo, 1)), v1((s) => fmtComma(s.deductions.vlsfo, 1)));
-      dRow("Diesel Oil (LSMGO, mt)", v0((s) => fmtComma(s.deductions.lsmgo, 1)), v1((s) => fmtComma(s.deductions.lsmgo, 1)));
-      dRow("Lubricating Oil (mt)", v0((s) => fmtComma(s.deductions.lo, 1)), v1((s) => fmtComma(s.deductions.lo, 1)));
-      dRow("Other Deductions", v0((s) => fmtComma(s.deductions.other, 1)), v1((s) => fmtComma(s.deductions.other, 1)));
-      dRow("TOTAL DEDUCTIBLES", v0((s) => fmtComma(s.deductions.total, 1)), v1((s) => fmtComma(s.deductions.total, 1)), "subtle");
-      dRow("Constant (mt)", constNumStr, constNumStr);
+    const dRow = (label, c1, c2, tone = "none") => deductRows.push({ type: "row", label, col1: c1, col2: c2, tone });
+    const lsNumStr = Number.isFinite(lsNum) ? fmtComma(lsNum, 1) : "-";
+    const constNumStr = Number.isFinite(constNum) ? fmtComma(constNum, 1) : "-";
+    dRow("Lightship (mt)", lsNumStr, lsNumStr);
+    dRow("Deadweight (mt)", v0((s) => fmtComma(s.dwt, 1)), v1((s) => fmtComma(s.dwt, 1)));
+    dRow("Ballast Water (mt)", v0((s) => fmtComma(s.deductions.bw, 1)), v1((s) => fmtComma(s.deductions.bw, 1)));
+    dRow("Fresh Water (mt)", v0((s) => fmtComma(s.deductions.fw, 1)), v1((s) => fmtComma(s.deductions.fw, 1)));
+    dRow("Heavy Fuel Oil (HSFO, mt)", v0((s) => fmtComma(s.deductions.hsfo, 1)), v1((s) => fmtComma(s.deductions.hsfo, 1)));
+    dRow("VLSFO (mt)", v0((s) => fmtComma(s.deductions.vlsfo, 1)), v1((s) => fmtComma(s.deductions.vlsfo, 1)));
+    dRow("Diesel Oil (LSMGO, mt)", v0((s) => fmtComma(s.deductions.lsmgo, 1)), v1((s) => fmtComma(s.deductions.lsmgo, 1)));
+    dRow("Lubricating Oil (mt)", v0((s) => fmtComma(s.deductions.lo, 1)), v1((s) => fmtComma(s.deductions.lo, 1)));
+    dRow("Other Deductions", v0((s) => fmtComma(s.deductions.other, 1)), v1((s) => fmtComma(s.deductions.other, 1)));
+    dRow("TOTAL DEDUCTIBLES", v0((s) => fmtComma(s.deductions.total, 1)), v1((s) => fmtComma(s.deductions.total, 1)), "subtle");
+    dRow("Constant (mt)", constNumStr, constNumStr);
 
-      const cargoLabel = Number.isFinite(cargoDiff)
-        ? (cargoDiff >= 0 ? "CARGO LOADED" : "CARGO DISCHARGED")
-        : "CARGO CHANGE";
-      resultRows.push({ type: "row", label: "Initial Net Displacement", col1: v0((s) => `${fmtComma(s.netDisp, 1)} mt`), col2: "", tone: "none" });
-      resultRows.push({ type: "row", label: `${endFullName} Net Displacement`, col1: v1((s) => `${fmtComma(s.netDisp, 1)} mt`), col2: "", tone: "none" });
+    const cargoLabel = Number.isFinite(cargoDiff)
+      ? (cargoDiff >= 0 ? "CARGO LOADED" : "CARGO DISCHARGED")
+      : "CARGO CHANGE";
+    resultRows.push({ type: "row", label: "Initial Net Displacement", col1: v0((s) => `${fmtComma(s.netDisp, 1)} mt`), col2: "", tone: "none" });
+    resultRows.push({ type: "row", label: `${endFullName} Net Displacement`, col1: v1((s) => `${fmtComma(s.netDisp, 1)} mt`), col2: "", tone: "none" });
+    resultRows.push({
+      type: "row",
+      label: cargoLabel,
+      col1: Number.isFinite(cargoDiff) ? `${fmtComma(Math.abs(cargoDiff), 2)} mt` : "-",
+      col2: "",
+      tone: "strong"
+    });
+    if (Number.isFinite(calc.targetCargo) && calc.targetCargo > 0) {
+      resultRows.push({ type: "row", label: "Target / B/L Cargo", col1: `${fmtComma(calc.targetCargo, 0)} mt`, col2: "", tone: "none" });
       resultRows.push({
         type: "row",
-        label: cargoLabel,
-        col1: Number.isFinite(cargoDiff) ? `${fmtComma(Math.abs(cargoDiff), 2)} mt` : "-",
+        label: calc.isDischarging ? "Remaining to Discharge" : "Remaining to Load",
+        col1: Number.isFinite(calc.remainingCargo) ? `${fmtComma(calc.remainingCargo, 1)} mt` : "-",
         col2: "",
-        tone: "strong"
+        tone: "subtle"
       });
-      if (Number.isFinite(calc.targetCargo) && calc.targetCargo > 0) {
-        resultRows.push({ type: "row", label: "Target / B/L Cargo", col1: `${fmtComma(calc.targetCargo, 0)} mt`, col2: "", tone: "none" });
-        resultRows.push({
-          type: "row",
-          label: calc.isDischarging ? "Remaining to Discharge" : "Remaining to Load",
-          col1: Number.isFinite(calc.remainingCargo) ? `${fmtComma(calc.remainingCargo, 1)} mt` : "-",
-          col2: "",
-          tone: "subtle"
-        });
-      }
-    } else {
-      const st = calc.stages[stageIdx] || s0;
-      const vs = (fn) => (st && st.valid ? fn(st) : "-");
-      const hogTag = (st && st.valid) ? (Math.abs(st.geom.hogSag) < 0.00005 ? "EVEN" : (st.geom.hogSag > 0 ? "SAG" : "HOG")) : "-";
-      const cBand = (label) => calcRows.push({ type: "band", label, col1: "", col2: "", tone: "none" });
-      const cRow = (label, val, tone = "none") => calcRows.push({ type: "row", label, col1: val, col2: "", tone });
-
-      cBand("DRAFTS AT PERPENDICULARS");
-      cRow("Draft at FP", vs((s) => `${fmt(s.geom.fwd, 4)} m`));
-      cRow("Draft at MP", vs((s) => `${fmt(s.geom.mid, 4)} m`));
-      cRow("Draft at AP", vs((s) => `${fmt(s.geom.aft, 4)} m`));
-      cRow(`Hull Deflection (${hogTag})`, vs((s) => `${fmt(Math.abs(s.geom.hogSag), 4)} m`));
-      cBand("TRIM CORRECTIONS");
-      cRow("Mean of Means", vs((s) => `${fmt(s.geom.meanOfMeans, 4)} m`));
-      cRow("Quarter Mean (MMM)", vs((s) => `${fmt(s.geom.quarterMean, 4)} m`));
-      if (hasKeel) cRow("Lookup Draft (QM − Keel)", vs((s) => `${fmt(s.geom.lookupDraft, 4)} m`));
-      cRow("Actual Trim", vs((s) => `${fmtSigned(s.geom.trueTrim, 4)} m`));
-      cRow("Displacement", vs((s) => `${fmtComma(s.hydro.disp, 1)} mt`));
-      cRow("LCF (+Aft)", vs((s) => `${fmtSigned(s.hydro.lcfSurvey, 2)} m`));
-      cRow("TPC", vs((s) => `${fmt(s.hydro.tpc, 2)} t/cm`));
-      cRow("MTC +0.5m", vs((s) => `${fmtComma(s.hydro.mctP, 1)} t·m/cm`));
-      cRow("MTC -0.5m", vs((s) => `${fmtComma(s.hydro.mctM, 1)} t·m/cm`));
-      cRow("Diff of MTC (±0.5)", vs((s) => `${fmt(s.hydro.dmz, 1)} t·m/cm`));
-      cRow("1st Trim Correction", vs((s) => `${fmtSigned(s.firstTrimCorr, 1)} mt`));
-      cRow("2nd Trim Correction", vs((s) => `${fmtSigned(s.secondTrimCorr, 1)} mt`));
-      cRow("Disp. Corrected (Trim)", vs((s) => `${fmtComma(s.trimCorrDisp, 1)} mt`), "subtle");
-      cBand("DENSITY CORRECTION");
-      cRow("Density Correction", vs((s) => `${fmtSigned(s.densityCorr, 1)} mt`));
-      cRow("Final Displacement", vs((s) => `${fmtComma(s.correctedDisp, 1)} mt`), "strong");
-
-      const dRow = (label, val, tone = "none") => deductRows.push({ type: "row", label, col1: val, col2: "", tone });
-      dRow("Lightship", lsStr);
-      dRow("Deadweight", vs((s) => `${fmtComma(s.dwt, 1)} mt`));
-      dRow("Ballast Water", vs((s) => `${fmtComma(s.deductions.bw, 1)} mt`));
-      dRow("Fresh Water", vs((s) => `${fmtComma(s.deductions.fw, 1)} mt`));
-      dRow("Heavy Fuel Oil (HSFO)", vs((s) => `${fmtComma(s.deductions.hsfo, 1)} mt`));
-      dRow("VLSFO", vs((s) => `${fmtComma(s.deductions.vlsfo, 1)} mt`));
-      dRow("Diesel Oil (LSMGO)", vs((s) => `${fmtComma(s.deductions.lsmgo, 1)} mt`));
-      dRow("Lubricating Oil", vs((s) => `${fmtComma(s.deductions.lo, 1)} mt`));
-      dRow("Other Deductions", vs((s) => `${fmtComma(s.deductions.other, 1)} mt`));
-      dRow("TOTAL DEDUCTIBLES", vs((s) => `${fmtComma(s.deductions.total, 1)} mt`), "subtle");
-      dRow("Constant", constStr);
-
-      resultRows.push({ type: "row", label: `${activeStageName} Net Displacement`, col1: vs((s) => `${fmtComma(s.netDisp, 1)} mt`), col2: "", tone: "strong" });
-      resultRows.push({ type: "row", label: "Cargo on Board (Est.)", col1: vs((s) => `${fmtComma(s.cargoOnBoard, 1)} mt`), col2: "", tone: "subtle" });
     }
 
     const remarkText = (state.sv_remark || "").trim();
-    const sigDate = isCompare ? (dEndStr !== "-" ? dEndStr : dInitStr) : activeDateStr;
+    const sigDate = dEndStr !== "-" ? dEndStr : dInitStr;
     const enabledSigs = state.signatures
       .filter((s) => s.enabled)
       .map((s) => ({
@@ -12025,7 +11912,7 @@
     const calc = recomputeAllSurveys();
     const list = loadSavedSurveys();
     const vName = (state.v_name || "Vessel").trim();
-    const port = (state.v_pol || state.v_pod || "").trim();
+    const port = (state.v_port || "").trim();
     const stDate = (state.surveys[2] && state.surveys[2].date) || (state.surveys[1] && state.surveys[1].date) || (state.surveys[0] && state.surveys[0].date) || new Date().toISOString().slice(0, 10);
     const defaultTitle = [vName, port, stDate].filter(Boolean).join(" • ");
 
@@ -12074,21 +11961,19 @@
       savedAt: new Date().toISOString(),
       vesselName: state.v_name || "",
       imo: state.v_imo || "",
-      pol: state.v_pol || "",
-      pod: state.v_pod || "",
+      port: state.v_port || "",
       cargoDesc: state.v_cargoDesc || "",
       surveyDate: stDate,
       cargoLoaded: Number.isFinite(calc.loadedCargo) ? calc.loadedCargo : null,
       stagesDone,
       snapshot: {
-        v_pol: state.v_pol,
-        v_pod: state.v_pod,
+        v_port: state.v_port,
         v_cargoDesc: state.v_cargoDesc,
         v_targetCargo: state.v_targetCargo,
         v_constant: state.v_constant,
         sv_remark: state.sv_remark,
-        comparePair: state.comparePair,
-        reportView: state.reportView,
+        comparePair: state.comparePair === "0-1" ? "0-1" : "0-2",
+        reportView: "compare",
         surveySub: state.surveySub,
         signatures: JSON.parse(JSON.stringify(state.signatures || [])),
         surveys: JSON.parse(JSON.stringify(state.surveys || []))
@@ -12126,7 +12011,7 @@
     wrap.innerHTML = list.map((rec) => {
       const isAct = state.activeSavedSurveyId && state.activeSavedSurveyId === rec.id;
       const cargoTxt = Number.isFinite(rec.cargoLoaded) ? `${fmtComma(rec.cargoLoaded, 1)} mt` : "—";
-      const route = [rec.pol, rec.pod].filter(Boolean).join(" → ");
+      const portName = String(rec.port || rec.pol || rec.pod || "").trim();
       const stTxt = Array.isArray(rec.stagesDone) && rec.stagesDone.length ? rec.stagesDone.join(", ") : "Drafts";
       let savedDate = "";
       if (rec.savedAt) {
@@ -12142,7 +12027,7 @@
             <div class="saved-sv-cargo">${esc(cargoTxt)}</div>
           </div>
           <div class="saved-sv-meta">
-            ${esc(rec.vesselName || "Vessel")}${route ? ` • ${esc(route)}` : ""}${rec.cargoDesc ? ` • ${esc(rec.cargoDesc)}` : ""}<br/>
+            ${esc(rec.vesselName || "Vessel")}${portName ? ` • ${esc(portName)}` : ""}${rec.cargoDesc ? ` • ${esc(rec.cargoDesc)}` : ""}<br/>
             Stages: ${esc(stTxt)}${savedDate ? ` • Saved ${esc(savedDate)}` : ""}
           </div>
           <div class="saved-sv-actions">
@@ -12162,14 +12047,14 @@
     const snap = rec.snapshot;
     const base = makeDefaultState(state.holdCount);
     const strVal = (v) => (v === undefined || v === null ? "" : String(v));
-    if (snap.v_pol !== undefined) state.v_pol = strVal(snap.v_pol);
-    if (snap.v_pod !== undefined) state.v_pod = strVal(snap.v_pod);
+    if (snap.v_port !== undefined) state.v_port = strVal(snap.v_port);
+    else if (snap.v_pol !== undefined || snap.v_pod !== undefined) state.v_port = strVal(snap.v_pol || snap.v_pod || "");
     if (snap.v_cargoDesc !== undefined) state.v_cargoDesc = strVal(snap.v_cargoDesc);
     if (snap.v_targetCargo !== undefined) state.v_targetCargo = strVal(snap.v_targetCargo);
     if (snap.v_constant !== undefined) state.v_constant = strVal(snap.v_constant);
     if (snap.sv_remark !== undefined) state.sv_remark = strVal(snap.sv_remark);
     if (["0-2", "0-1"].includes(String(snap.comparePair))) state.comparePair = String(snap.comparePair);
-    if (["0", "1", "2", "compare"].includes(String(snap.reportView))) state.reportView = String(snap.reportView);
+    state.reportView = "compare";
     if (["0", "1", "2"].includes(String(snap.surveySub))) state.surveySub = String(snap.surveySub);
     state.signatures = sanitizeSignatures(snap.signatures, base.signatures);
     if (Array.isArray(snap.surveys) && snap.surveys.length === 3) {
@@ -12219,8 +12104,7 @@
       v_name: "MV Meridian",
       v_imo: "9412805",
       v_flag: "Liberia",
-      v_pol: "Port Hedland",
-      v_pod: "Qingdao",
+      v_port: "Port Hedland",
       v_cargoDesc: "Iron Ore Fines",
       s_lbp: "150",
       v_refDens: "1.025",
@@ -12300,8 +12184,7 @@
         v_name: src.v_name,
         v_imo: src.v_imo || "",
         v_flag: src.v_flag,
-        v_pol: src.v_pol,
-        v_pod: src.v_pod,
+        v_port: src.v_port || "",
         v_cargoDesc: src.v_cargoDesc,
         holdCount: src.holdCount,
         s_lbp: src.s_lbp,
@@ -12330,8 +12213,8 @@
       },
       surveys: src.surveys.map((sv) => Object.assign({}, sv, { ab: Object.assign({}, sv.ab) })),
       report: {
-        reportView: src.reportView,
-        comparePair: src.comparePair,
+        reportView: "compare",
+        comparePair: src.comparePair === "0-1" ? "0-1" : "0-2",
         signatures: src.signatures.map((s) => Object.assign({}, s)),
         sv_remark: src.sv_remark || ""
       },
@@ -12387,8 +12270,9 @@
       v_name: strOr(vSrc.v_name, base.v_name),
       v_imo: strOr(vSrc.v_imo, ""),
       v_flag: strOr(vSrc.v_flag, base.v_flag),
-      v_pol: strOr(vSrc.v_pol, base.v_pol),
-      v_pod: strOr(vSrc.v_pod, base.v_pod),
+      v_port: vSrc.v_port !== undefined
+        ? strOr(vSrc.v_port, base.v_port)
+        : ((vSrc.v_pol !== undefined || vSrc.v_pod !== undefined) ? strOr(vSrc.v_pol || vSrc.v_pod, "") : base.v_port),
       v_cargoDesc: strOr(vSrc.v_cargoDesc, base.v_cargoDesc),
       s_lbp: strOr(vSrc.s_lbp, base.s_lbp),
       v_refDens: strOr(vSrc.v_refDens, base.v_refDens),
@@ -12457,7 +12341,7 @@
     }
 
     const repSrc = (parsed.report && typeof parsed.report === "object") ? parsed.report : parsed;
-    if (["0", "1", "2", "compare"].includes(String(repSrc.reportView))) next.reportView = String(repSrc.reportView);
+    next.reportView = "compare";
     if (["0-2", "0-1"].includes(String(repSrc.comparePair))) next.comparePair = String(repSrc.comparePair);
     if (repSrc.sv_remark !== undefined && repSrc.sv_remark !== null) next.sv_remark = String(repSrc.sv_remark);
     if (Array.isArray(repSrc.signatures)) {
@@ -12694,8 +12578,7 @@
       v_name: vName,
       v_imo: ($("nv_imo").value || "").trim(),
       v_flag: ($("nv_flag").value || "").trim(),
-      v_pol: "",
-      v_pod: "",
+      v_port: "",
       v_cargoDesc: "",
       s_lbp: ($("nv_lbp").value || "").trim(),
       v_refDens: "",
@@ -12829,14 +12712,13 @@
     const snapIn = raw.snapshot;
     const strVal = (v) => (v === undefined || v === null ? "" : String(v));
     const snapCopy = {
-      v_pol: snapIn.v_pol !== undefined ? strVal(snapIn.v_pol) : "",
-      v_pod: snapIn.v_pod !== undefined ? strVal(snapIn.v_pod) : "",
+      v_port: snapIn.v_port !== undefined ? strVal(snapIn.v_port) : strVal(snapIn.v_pol || snapIn.v_pod || ""),
       v_cargoDesc: snapIn.v_cargoDesc !== undefined ? strVal(snapIn.v_cargoDesc) : "",
       v_targetCargo: snapIn.v_targetCargo !== undefined ? strVal(snapIn.v_targetCargo) : "",
       v_constant: snapIn.v_constant !== undefined ? strVal(snapIn.v_constant) : "",
       sv_remark: snapIn.sv_remark !== undefined ? strVal(snapIn.sv_remark) : "",
       comparePair: ["0-2", "0-1"].includes(String(snapIn.comparePair)) ? String(snapIn.comparePair) : "0-2",
-      reportView: ["0", "1", "2", "compare"].includes(String(snapIn.reportView)) ? String(snapIn.reportView) : "compare",
+      reportView: "compare",
       surveySub: ["0", "1", "2"].includes(String(snapIn.surveySub)) ? String(snapIn.surveySub) : "0",
       signatures: sanitizeSignatures(snapIn.signatures, base.signatures),
       surveys: [0, 1, 2].map((i) => {
@@ -12860,8 +12742,7 @@
       savedAt: savedAtValid,
       vesselName: String(raw.vesselName || ""),
       imo: String(raw.imo || ""),
-      pol: String(raw.pol || ""),
-      pod: String(raw.pod || ""),
+      port: String(raw.port || raw.pol || raw.pod || ""),
       cargoDesc: String(raw.cargoDesc || ""),
       surveyDate: safeDate,
       cargoLoaded: Number.isFinite(cargoNum) ? cargoNum : null,
@@ -13082,7 +12963,7 @@
         saveSurveyMode = b.dataset.val === "overwrite" ? "overwrite" : "new";
         if (saveSurveyMode === "new") {
           const vName = (state.v_name || "Vessel").trim();
-          const port = (state.v_pol || state.v_pod || "").trim();
+          const port = (state.v_port || "").trim();
           const stDate = (state.surveys[2] && state.surveys[2].date) || (state.surveys[1] && state.surveys[1].date) || (state.surveys[0] && state.surveys[0].date) || new Date().toISOString().slice(0, 10);
           $("saveSurveyNameInput").value = [vName, port, stDate].filter(Boolean).join(" • ");
         }
@@ -13228,8 +13109,7 @@
         surveySub: "0",
         reportView: "compare",
         comparePair: "0-2",
-        v_pol: "",
-        v_pod: "",
+        v_port: "",
         v_cargoDesc: "",
         v_constant: "",
         v_targetCargo: "",
@@ -13321,12 +13201,13 @@
       });
     });
 
-    // Report Type Pill (Initial / Final / Comparison)
+    // Report Type Pill (Initial-Final / Initial-Interm)
     $("reportTypePill").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      state.reportView = b.dataset.val;
-      saveState(); renderReportTab();
+      state.reportView = "compare";
+      state.comparePair = b.dataset.val === "0-1" ? "0-1" : "0-2";
+      saveState(); renderReportTab(); renderTrimmingTab();
     });
 
     // Trimming Mode Pill
@@ -13687,8 +13568,7 @@
     });
 
     // Report Tab Inputs
-    $("rep_pol").addEventListener("input", (e) => { state.v_pol = e.target.value; saveState(); renderVesselTab(); renderReportTab(); });
-    $("rep_pod").addEventListener("input", (e) => { state.v_pod = e.target.value; saveState(); renderVesselTab(); renderReportTab(); });
+    $("rep_port").addEventListener("input", (e) => { state.v_port = e.target.value; saveState(); renderVesselTab(); renderReportTab(); });
     $("v_cargoDesc").addEventListener("input", (e) => { state.v_cargoDesc = e.target.value; saveState(); renderReportTab(); });
     $("rep_targetCargo").addEventListener("input", (e) => { state.v_targetCargo = e.target.value; saveState(); renderVesselTab(); renderReportTab(); renderTrimmingTab(); });
     // Calendar Date Picker Modal for Report Date (replaces manual date typing)
@@ -13958,8 +13838,7 @@
       flushSaveState();
       renderReportTab();
       const baseName = (state.v_name || "Draft-Survey").trim().replace(/[^a-zA-Z0-9_-]+/g, "-") || "Draft-Survey";
-      const suffixMap = { "0": "Initial", "1": "Intermediate", "2": "Final", "compare": state.comparePair === "0-1" ? "Initial-Intermediate" : "Comparison" };
-      const suffix = suffixMap[String(state.reportView)] || "Report";
+      const suffix = state.comparePair === "0-1" ? "Initial-Interm" : "Initial-Final";
       const fileName = `${baseName}-Draft-Survey-${suffix}.pdf`;
       if (window.AndroidBridge && typeof window.AndroidBridge.exportSurveyPdf === "function" && lastPdfReport) {
         window.AndroidBridge.exportSurveyPdf(JSON.stringify(lastPdfReport), fileName);
@@ -14055,13 +13934,6 @@
     });
 
     document.addEventListener("click", (e) => {
-      const cp = e.target.closest("[data-cpair]");
-      if (cp) {
-        state.comparePair = cp.dataset.cpair;
-        saveState(); renderReportTab(); renderTrimmingTab();
-        return;
-      }
-
       if (e.target && e.target.closest && e.target.closest("#btnSendAllToTrim")) {
         const calc = recomputeAllSurveys();
         pushSurveyToTrimming(calc.activeStageForTrim, true);
