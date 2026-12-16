@@ -42,6 +42,15 @@ internal object SurveyPdf {
         val col2: String,
         val tone: String  // "none" | "subtle" | "strong"
     )
+    data class MetaRow(val left: String, val right: String)
+    data class SheetRow(
+        val label: String,
+        val col1: String,
+        val col2: String,
+        val highlight: Boolean = false,
+        val span: Boolean = false,
+        val boldVal: Boolean = false
+    )
     data class Signature(val label: String, val name: String, val date: String)
     data class Report(
         val title: String,
@@ -56,7 +65,11 @@ internal object SurveyPdf {
         val resultRows: List<LedgerItem>,
         val remark: String,
         val signatures: List<Signature>,
-        val pageFooter: String
+        val pageFooter: String,
+        val subtitle: String = "",
+        val endColHeader: String = "FINAL SURVEY",
+        val metaRows: List<MetaRow> = emptyList(),
+        val sheetRows: List<SheetRow> = emptyList()
     )
 
     private const val PAGE_WIDTH = 595
@@ -91,11 +104,38 @@ internal object SurveyPdf {
     fun fromJson(json: String): Report {
         val obj = JSONObject(json)
         val title = optStr(obj, "title", "DRAFT SURVEY REPORT")
+        val subtitle = optStr(obj, "subtitle", "")
         val isCompare = obj.optBoolean("isCompare", optStr(obj, "mode", "compare") == "compare")
         val endColLabel = optStr(obj, "endColLabel", "Final")
+        val endColHeader = optStr(obj, "endColHeader", "${endColLabel.uppercase()} SURVEY")
         val observedNote = optStr(obj, "observedNote", "")
         val remark = optStr(obj, "remark", "")
         val pageFooter = optStr(obj, "pageFooter", "Page 1 of 1")
+
+        val metaRows = mutableListOf<MetaRow>()
+        obj.optJSONArray("metaRows")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val it = arr.getJSONObject(i)
+                metaRows.add(MetaRow(optStr(it, "left"), optStr(it, "right")))
+            }
+        }
+
+        val sheetRows = mutableListOf<SheetRow>()
+        obj.optJSONArray("sheetRows")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val it = arr.getJSONObject(i)
+                sheetRows.add(
+                    SheetRow(
+                        label = optStr(it, "label"),
+                        col1 = optStr(it, "col1", "—"),
+                        col2 = optStr(it, "col2", "—"),
+                        highlight = it.optBoolean("highlight", false),
+                        span = it.optBoolean("span", false),
+                        boldVal = it.optBoolean("boldVal", false)
+                    )
+                )
+            }
+        }
 
         val banner = mutableListOf<BannerItem>()
         obj.optJSONArray("banner")?.let { arr ->
@@ -179,7 +219,11 @@ internal object SurveyPdf {
             resultRows = parseLedger("resultRows"),
             remark = remark,
             signatures = signatures,
-            pageFooter = pageFooter
+            pageFooter = pageFooter,
+            subtitle = subtitle,
+            endColHeader = endColHeader,
+            metaRows = metaRows,
+            sheetRows = sheetRows
         )
     }
 
@@ -264,6 +308,113 @@ internal object SurveyPdf {
 
         private fun renderOrMeasure(dryRun: Boolean): Int {
             var y = TOP
+
+            if (report.sheetRows.isNotEmpty()) {
+                val subTitlePaint = textPaint(8.2f, MUTED, true)
+                val metaPaint = textPaint(8.1f, INK, false)
+                val shHdrPaint = textPaint(8.2f, DARK_NAVY, true)
+                val shLblPaint = textPaint(8.0f, 0xFF344456.toInt(), false)
+                val shValPaint = textPaint(8.0f, INK, false)
+                val shValBoldPaint = textPaint(8.0f, INK, true)
+                val shHlPaint = textPaint(8.6f, STRONG_BLUE_TEXT, true)
+                val shSpanPaint = textPaint(8.9f, STRONG_BLUE_TEXT, true)
+                val shRemPaint = textPaint(7.9f, INK, false)
+                val hdrFill = 0xFFE6ECF3.toInt()
+                val hlFill = 0xFFDCE9F9.toInt()
+                val strongBorder = 0xFF94A8BE.toInt()
+
+                val titleLayout = layout(report.title, mainTitlePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER)
+                if (!dryRun) drawLayout(titleLayout, LEFT, y)
+                y += titleLayout.height + 2
+                if (report.subtitle.isNotBlank()) {
+                    val subL = layout(report.subtitle, subTitlePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER)
+                    if (!dryRun) drawLayout(subL, LEFT, y)
+                    y += subL.height + 4
+                } else {
+                    y += 3
+                }
+                if (!dryRun) drawHLine(LEFT, RIGHT, y, HEADER_RULE, 1.3f)
+                y += 5
+
+                // 5-row Metadata Grid
+                val metaH = 14
+                val halfW = CONTENT_WIDTH / 2
+                report.metaRows.forEach { mr ->
+                    if (!dryRun) {
+                        fillPaint.color = ZEBRA_BG
+                        canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + metaH).toFloat(), fillPaint)
+                        drawCellText(mr.left, metaPaint, LEFT + 6, LEFT + halfW - 6, y, metaH, Layout.Alignment.ALIGN_NORMAL)
+                        drawCellText(mr.right, metaPaint, LEFT + halfW + 6, RIGHT - 6, y, metaH, Layout.Alignment.ALIGN_NORMAL)
+                        strokePaint.color = BORDER
+                        strokePaint.strokeWidth = 0.6f
+                        canvas.drawRect(LEFT.toFloat(), y.toFloat(), (LEFT + halfW).toFloat(), (y + metaH).toFloat(), strokePaint)
+                        canvas.drawRect((LEFT + halfW).toFloat(), y.toFloat(), RIGHT.toFloat(), (y + metaH).toFloat(), strokePaint)
+                    }
+                    y += metaH
+                }
+                y += 5
+
+                // 3-Column Table
+                val descW = (CONTENT_WIDTH * 0.50f).toInt()
+                val colW = (CONTENT_WIDTH - descW) / 2
+                val x1 = LEFT + descW
+                val x2 = x1 + colW
+                val hdrH = 16
+                val rowH = 14
+                val hlH = 16
+
+                if (!dryRun) {
+                    fillPaint.color = hdrFill
+                    canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + hdrH).toFloat(), fillPaint)
+                    drawCellText("DESCRIPTION", shHdrPaint, LEFT + 6, x1 - 4, y, hdrH, Layout.Alignment.ALIGN_NORMAL)
+                    drawCellText("INITIAL SURVEY", shHdrPaint, x1 + 4, x2 - 6, y, hdrH, Layout.Alignment.ALIGN_OPPOSITE)
+                    drawCellText(report.endColHeader.uppercase(), shHdrPaint, x2 + 4, RIGHT - 6, y, hdrH, Layout.Alignment.ALIGN_OPPOSITE)
+                    strokePaint.color = strongBorder
+                    strokePaint.strokeWidth = 0.75f
+                    canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + hdrH).toFloat(), strokePaint)
+                    drawVLine(x1, y, y + hdrH, strongBorder, 0.7f)
+                    drawVLine(x2, y, y + hdrH, strongBorder, 0.7f)
+                }
+                y += hdrH
+                val tblTop = y
+
+                report.sheetRows.forEachIndexed { idx, sr ->
+                    val h = if (sr.highlight) hlH else rowH
+                    if (!dryRun) {
+                        fillPaint.color = if (sr.highlight) hlFill else if (idx % 2 == 1) ZEBRA_BG else Color.WHITE
+                        canvas.drawRect(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + h).toFloat(), fillPaint)
+                        drawCellText(sr.label, if (sr.highlight) shHlPaint else shLblPaint, LEFT + 6, x1 - 4, y, h, Layout.Alignment.ALIGN_NORMAL)
+                        if (sr.span) {
+                            drawCellText(sr.col1, shSpanPaint, x1 + 4, RIGHT - 6, y, h, Layout.Alignment.ALIGN_CENTER)
+                        } else {
+                            val vp = if (sr.highlight) shHlPaint else if (sr.boldVal) shValBoldPaint else shValPaint
+                            drawCellText(sr.col1, vp, x1 + 4, x2 - 6, y, h, Layout.Alignment.ALIGN_OPPOSITE)
+                            drawCellText(sr.col2, vp, x2 + 4, RIGHT - 6, y, h, Layout.Alignment.ALIGN_OPPOSITE)
+                        }
+                        if (sr.highlight) drawHLine(LEFT, RIGHT, y, strongBorder, 0.7f)
+                        drawHLine(LEFT, RIGHT, y + h, if (sr.highlight) strongBorder else RULE, if (sr.highlight) 0.75f else 0.5f)
+                        drawVLine(x1, y, y + h, if (sr.highlight) strongBorder else BORDER, 0.6f)
+                        if (!sr.span) drawVLine(x2, y, y + h, if (sr.highlight) strongBorder else BORDER, 0.6f)
+                    }
+                    y += h
+                }
+                if (!dryRun) {
+                    strokePaint.color = strongBorder
+                    strokePaint.strokeWidth = 0.75f
+                    canvas.drawRect(LEFT.toFloat(), tblTop.toFloat(), RIGHT.toFloat(), y.toFloat(), strokePaint)
+                }
+                y += 5
+
+                val remText = "Remarks: ${report.remark.trim().ifBlank { "-" }}"
+                val remL = layout(remText, shRemPaint, CONTENT_WIDTH - 14, Layout.Alignment.ALIGN_NORMAL, maxLines = 4, ellipsize = true)
+                val remBoxH = max(24, remL.height + 10)
+                if (!dryRun) {
+                    drawBox(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + remBoxH).toFloat(), 3f, Color.WHITE, BORDER, 0.7f)
+                    drawLayout(remL, LEFT + 7, y + 5)
+                }
+                y += remBoxH
+                return y - TOP
+            }
 
             // 1. Centered Main Title + Dark Horizontal Rule
             val titleLayout = layout(report.title, mainTitlePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER)

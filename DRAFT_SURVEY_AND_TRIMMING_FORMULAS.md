@@ -44,8 +44,18 @@ $$d_F < \left(\frac{LBP}{2} + d_M\right) < \left(LBP + d_A\right)$$
 
 Hàm thực thi: `computeSurveyStage(stageIdx)` và `recomputeAllSurveys()`. Áp dụng độc lập cho 3 giai đoạn: **Initial (0)**, **Intermediate (1)**, **Final (2)**.
 
-### Bước 2.1: Mớn nước trung bình đọc được (Observed Drafts) & Apparent Trim
-Từ 6 số đọc mớn nước (Port/Starboard tại Aft, Mid, Fwd; tất cả $> 0$):
+### Bước 2.1: Mớn nước trung bình đọc được (Observed Drafts), Tính mớn bên đối diện theo List & Apparent Trim
+- **Tính mớn nước bên đối diện khi chỉ đọc được 1 mạn (`resolveStageDrafts`):**
+  - Cho phép nhập **Breadth at Midship ($B_{\text{mid}}$)** (mặc định tại giữa tàu và làm giá trị dự phòng) cùng bảng **Breadth at FWD & AFT Marks theo mớn nước** (`Draft | B_FWD | B_AFT`, nội suy tuyến tính theo mớn thực, kẹp biên ngoài khoảng bảng).
+  - Nhập độ nghiêng **List** theo góc $\theta$ (độ, chiều `Port` / `0°` / `Stbd`) **hoặc** độ chênh mớn giữa hai mạn Midship $\Delta M$ (cm):
+    $$\tan(\theta) = \begin{cases} \tan\!\left(\dfrac{\theta^\circ \cdot \pi}{180}\right) & \text{(nhập theo độ)} \\[6pt] \dfrac{\Delta M / 100}{B_{\text{mid}}} & \text{(nhập theo chênh mớn Midship cm)} \end{cases}$$
+  - Tại trạm $k \in \{\text{FWD}, \text{MID}, \text{AFT}\}$ với bề rộng $B_k$ tại thước mớn:
+    $$\Delta D_k = B_k \cdot \tan(\theta)$$
+    - Nghiêng **Port** ($D_P > D_S$): $D_S = D_P - \Delta D_k$, hoặc $D_P = D_S + \Delta D_k$.
+    - Nghiêng **Stbd** ($D_S > D_P$): $D_S = D_P + \Delta D_k$, hoặc $D_P = D_S - \Delta D_k$.
+  - Tại FWD & AFT, lặp 3 bước hội tụ giữa $D_{\text{mean}} = \frac{D_P + D_S}{2}$ và $B_k(D_{\text{mean}})$ để nội suy bề rộng chính xác theo mớn trung bình.
+
+- Từ 6 số đọc mớn nước (đọc trực tiếp hoặc tính từ List; tất cả $> 0$):
 $$D_{a,\text{obs}} = \frac{A_P + A_S}{2}, \qquad D_{m,\text{obs}} = \frac{M_P + M_S}{2}, \qquad D_{f,\text{obs}} = \frac{F_P + F_S}{2}$$
 $$T_{\text{app}} = D_{a,\text{obs}} - D_{f,\text{obs}}$$
 

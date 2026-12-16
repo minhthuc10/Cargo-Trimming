@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPdfFileName: String? = null
     private var pendingJsonFileName: String? = null
+    private var pendingXlsxFileName: String? = null
     private var isExportPickerOpen: Boolean = false
     private var backInvokedCallback: OnBackInvokedCallback? = null
     private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor()
@@ -53,6 +55,7 @@ class MainActivity : Activity() {
         cleanupStalePendingFiles()
         pendingPdfFileName = savedInstanceState?.getString(STATE_PENDING_PDF_FILE)
         pendingJsonFileName = savedInstanceState?.getString(STATE_PENDING_JSON_FILE)
+        pendingXlsxFileName = savedInstanceState?.getString(STATE_PENDING_XLSX_FILE)
         isExportPickerOpen = savedInstanceState?.getBoolean(STATE_EXPORT_PICKER_OPEN, false) ?: false
 
         rootView = FrameLayout(this).apply {
@@ -323,6 +326,43 @@ class MainActivity : Activity() {
                     if (tempFile.exists()) tempFile.delete()
                 } catch (_: Exception) {}
             }
+        } else if (requestCode == XLSX_EXPORT_REQUEST_CODE) {
+            isExportPickerOpen = false
+            val tempFile = resolvePendingTempFile(pendingXlsxFileName)
+            pendingXlsxFileName = null
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null && tempFile != null) {
+                val appCtx = applicationContext
+                val resolver = appCtx.contentResolver
+                val mainHandler = Handler(Looper.getMainLooper())
+                ioExecutor.execute {
+                    try {
+                        val b64 = tempFile.readText(Charsets.UTF_8)
+                        val bytes = Base64.decode(b64, Base64.DEFAULT)
+                        val out = openTruncatingOutputStream(resolver, uri)
+                        out.use { dst ->
+                            dst.write(bytes)
+                            dst.flush()
+                        }
+                        mainHandler.post {
+                            Toast.makeText(appCtx, "Excel report saved", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        val msg = e.message ?: "Unknown error"
+                        mainHandler.post {
+                            Toast.makeText(appCtx, "Excel export failed: $msg", Toast.LENGTH_LONG).show()
+                        }
+                    } finally {
+                        try {
+                            if (tempFile.exists()) tempFile.delete()
+                        } catch (_: Exception) {}
+                    }
+                }
+            } else if (tempFile != null) {
+                try {
+                    if (tempFile.exists()) tempFile.delete()
+                } catch (_: Exception) {}
+            }
         }
     }
 
@@ -334,6 +374,7 @@ class MainActivity : Activity() {
         // Only store tiny temp filenames (not multi-hundred-KB JSON payloads) to prevent TransactionTooLargeException
         pendingPdfFileName?.let { outState.putString(STATE_PENDING_PDF_FILE, it) }
         pendingJsonFileName?.let { outState.putString(STATE_PENDING_JSON_FILE, it) }
+        pendingXlsxFileName?.let { outState.putString(STATE_PENDING_XLSX_FILE, it) }
         outState.putBoolean(STATE_EXPORT_PICKER_OPEN, isExportPickerOpen)
     }
 
@@ -355,9 +396,11 @@ class MainActivity : Activity() {
         if (isFinishing) {
             deletePendingTempFile(pendingPdfFileName)
             deletePendingTempFile(pendingJsonFileName)
+            deletePendingTempFile(pendingXlsxFileName)
         }
         pendingPdfFileName = null
         pendingJsonFileName = null
+        pendingXlsxFileName = null
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.removeJavascriptInterface("AndroidBridge")
@@ -482,6 +525,35 @@ class MainActivity : Activity() {
                 }
             }
         }
+        @JavascriptInterface
+        fun exportXlsxFile(base64Content: String, fileName: String) {
+            runOnUiThread {
+                if (isDestroyed || isFinishing || isExportPickerOpen) return@runOnUiThread
+                var tempName: String? = null
+                try {
+                    tempName = writePendingTempFile(base64Content)
+                    deletePendingTempFile(pendingXlsxFileName)
+                    pendingXlsxFileName = tempName
+                    val safeName = fileName.ifBlank { "Draft-Survey-Report.xlsx" }
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        putExtra(
+                            Intent.EXTRA_TITLE,
+                            if (safeName.endsWith(".xlsx", ignoreCase = true)) safeName else "$safeName.xlsx"
+                        )
+                    }
+                    isExportPickerOpen = true
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, XLSX_EXPORT_REQUEST_CODE)
+                } catch (e: Exception) {
+                    isExportPickerOpen = false
+                    deletePendingTempFile(tempName)
+                    pendingXlsxFileName = null
+                    Toast.makeText(this@MainActivity, "Cannot export Excel: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     companion object {
@@ -489,8 +561,10 @@ class MainActivity : Activity() {
         private const val FILE_CHOOSER_REQUEST_CODE = 1001
         private const val PDF_EXPORT_REQUEST_CODE = 1002
         private const val JSON_EXPORT_REQUEST_CODE = 1003
+        private const val XLSX_EXPORT_REQUEST_CODE = 1004
         private const val STATE_PENDING_PDF_FILE = "pending_pdf_file"
         private const val STATE_PENDING_JSON_FILE = "pending_json_file"
+        private const val STATE_PENDING_XLSX_FILE = "pending_xlsx_file"
         private const val STATE_EXPORT_PICKER_OPEN = "export_picker_open"
         private const val PENDING_FILE_PREFIX = "pending_export_"
         private const val STALE_TEMP_AGE_MS = 60L * 60L * 1000L

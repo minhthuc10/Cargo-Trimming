@@ -1518,6 +1518,187 @@
     user-select: none;
   }
 
+  .draft-pill-box.is-calc {
+    background: var(--surface-blue);
+    border: 1.5px dashed var(--navy);
+    box-shadow: none;
+  }
+  .draft-pill-box.is-calc input {
+    color: var(--blue-text);
+    cursor: default;
+  }
+  .draft-pill-box.is-calc .draft-pill-unit {
+    color: var(--navy);
+  }
+  .draft-pill-box.is-calc-auto {
+    background: var(--surface-blue);
+    border: 1.5px dashed var(--navy);
+    box-shadow: none;
+  }
+  .draft-pill-box.is-calc-auto input::placeholder {
+    color: var(--blue-text);
+    opacity: 0.92;
+  }
+  .draft-pill-box.is-calc-auto .draft-pill-unit {
+    color: var(--navy);
+  }
+  .draft-calc-tag {
+    display: none;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--surface);
+    border: 1px solid var(--perp-border);
+    border-radius: 4px;
+    padding: 1px 3px;
+    margin-right: 3px;
+    flex-shrink: 0;
+    line-height: 1.1;
+  }
+  .draft-pill-box.is-calc .draft-calc-tag,
+  .draft-pill-box.is-calc-auto .draft-calc-tag {
+    display: inline-block;
+  }
+
+  /* Compact Read Side & List Control Strip inside Observed Drafts pane */
+  .sv-list-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 12px 6px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  @media (max-width: 767px) {
+    .sv-list-bar {
+      margin: 0 16px 4px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 10px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+  .sv-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .sv-list-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sv-mini-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sv-mini-seg.grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .sv-mini-seg button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.15;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .sv-mini-seg.grow button {
+    flex: 1;
+    text-align: center;
+    padding: 4px 6px;
+  }
+  .sv-mini-seg button.active {
+    background: var(--navy);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  }
+  .sv-list-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    width: 68px;
+    min-width: 56px;
+    flex: 0 1 72px;
+    background: var(--surface);
+    border: 1.25px solid var(--amber-border);
+    border-radius: 8px;
+    padding: 3px 6px;
+  }
+  .sv-list-input-wrap:focus-within {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 2px rgba(20, 91, 130, 0.16);
+  }
+  .sv-list-input-wrap.is-disabled {
+    opacity: 0.45;
+    border-color: var(--border);
+  }
+  .sv-list-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--amber-val);
+    outline: none;
+    padding: 0;
+  }
+  .sv-list-info {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue-text);
+    background: var(--surface-blue);
+    border-top: 1px solid var(--perp-border);
+    padding: 6px 12px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .sv-list-info.show { display: block; }
+  .sv-list-info.is-warn {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border-top-color: var(--warn-border);
+  }
+  @media (max-width: 767px) {
+    .sv-list-info {
+      margin: 0 16px 2px;
+      border: 1px solid var(--perp-border);
+      border-radius: 10px;
+    }
+    .sv-list-info.is-warn {
+      border-color: var(--warn-border);
+    }
+  }
+  @media (max-width: 390px) {
+    .sv-mini-seg button { font-size: 10.5px; padding: 4px 6px; }
+    .sv-list-input-wrap { width: 58px; min-width: 52px; padding: 3px 4px; }
+  }
+
   .hull-center-col {
     position: relative;
     height: 300px;
@@ -3887,6 +4068,52 @@
     border-radius: 16px;
     contain: layout style;
   }
+  .draft-pill-box.is-calc,
+  .draft-pill-box.is-calc-auto {
+    background: var(--surface-blue);
+    border: 1.5px dashed var(--navy);
+    box-shadow: none;
+  }
+  .draft-pill-box.is-calc input {
+    color: var(--blue-text);
+  }
+  .draft-pill-box.is-calc-auto input::placeholder {
+    color: var(--blue-text);
+    opacity: 0.92;
+  }
+  .draft-pill-box.is-calc .draft-pill-unit,
+  .draft-pill-box.is-calc-auto .draft-pill-unit {
+    color: var(--navy);
+  }
+  @media (max-width: 420px) {
+    .draft-pill-box.is-calc,
+    .draft-pill-box.is-calc-auto {
+      padding: 7px 5px;
+    }
+    .draft-calc-tag {
+      font-size: 7.5px;
+      padding: 1px 2.5px;
+      margin-right: 2px;
+    }
+  }
+  .hydro-scroll.breadth-scroll {
+    overflow-x: hidden;
+  }
+  .hydro-table.breadth-table {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .hydro-table.breadth-table th,
+  .hydro-table.breadth-table td {
+    padding: 6px 6px;
+    text-align: center;
+  }
+  .hydro-table.breadth-table input {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
   @media (min-width: 768px) {
     main.container {
       max-width: 960px !important;
@@ -3958,6 +4185,17 @@
     .p-sig-top-lbl { font-size: 8pt; color: #667587; }
     .p-sig-top-name { font-size: 8.2pt; font-weight: 700; color: #1D2939; margin-top: 2pt; }
     .p-sig-foot { border-top: 0.75pt solid #CFD8E1; padding-top: 4pt; display: flex; justify-content: space-between; font-size: 7.4pt; color: #667587; }
+    .p-sub-title { text-align: center; font-size: 8.4pt; font-weight: 600; color: #556677; letter-spacing: 0.8pt; margin: -3pt 0 5pt; }
+    .p-meta-tbl { width: 100%; border-collapse: collapse; margin-bottom: 6pt; font-size: 8.4pt; }
+    .p-meta-tbl td { width: 50%; padding: 2.5pt 6pt; border: 0.6pt solid #CFD8E1; background: #FAFBFD !important; color: #1D2939; }
+    .p-meta-tbl td strong { color: #3E6385; font-weight: 700; }
+    .p-sheet-tbl { width: 100%; border-collapse: collapse; font-size: 8.1pt; margin-bottom: 6pt; }
+    .p-sheet-tbl th { background: #E6ECF3 !important; color: #102033; font-weight: 700; padding: 3.4pt 6pt; border: 0.75pt solid #94A8BE; text-align: left; }
+    .p-sheet-tbl th.r { text-align: right; width: 25%; }
+    .p-sheet-tbl td { padding: 2.25pt 6pt; border: 0.55pt solid #CFD8E1; color: #1D2939; }
+    .p-sheet-tbl td.r { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .p-sheet-tbl td.c { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    .p-sheet-tbl tr.p-hl td { background: #DCE9F9 !important; color: #1B4F82 !important; font-weight: 800; font-size: 8.6pt; padding: 3.3pt 6pt; border-color: #94A8BE; }
     .p-page-foot { text-align: right; font-size: 7.6pt; color: #667587; }
   }
 </style>
@@ -4033,7 +4271,7 @@
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer-panel" id="drawerPanel" aria-label="Navigation menu" inert>
   <div class="drawer-head">
-    <div class="drawer-app-name">Mariner's Draft &amp; Trim <span id="appVersionBadge" style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.16);margin-left:6px;vertical-align:middle;letter-spacing:0.3px">v4.0.2</span></div>
+    <div class="drawer-app-name">Mariner's Draft &amp; Trim <span id="appVersionBadge" style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.16);margin-left:6px;vertical-align:middle;letter-spacing:0.3px">v4.1.0</span></div>
     <div class="drawer-vessel-name" id="drawerVesselName">MV SAKURA QUEEN</div>
     <div class="drawer-vessel-meta" id="drawerVesselMeta">Capesize 9-Hold • LBP 285.0 m</div>
   </div>
@@ -4190,7 +4428,7 @@
     </button>
   </div>
   <div class="drawer-foot">
-    <div>Draft Survey &amp; Cargo Trimming • <span id="appVersionFoot">v4.0.2</span><br/>2/OFF DANG MINH THUC-PROMOS</div>
+    <div>Draft Survey &amp; Cargo Trimming • <span id="appVersionFoot">v4.1.0</span><br/>2/OFF DANG MINH THUC-PROMOS</div>
     <div id="pwaOfflineBadge"></div>
   </div>
 </aside>
@@ -4250,22 +4488,6 @@
           <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_dens" placeholder="1.025" aria-label="Dock water density (t/m³)" />
         </div>
       </div>
-
-      <!-- Master Offset Set Pill (Matches "AFT reading: Aft Mark | Rudder" row) -->
-      <div class="offset-pill-row">
-        <span class="offset-pill-lbl" id="sv_offsetHint">Mark offset set:</span>
-        <div class="pill-seg compact inline" id="sv_ab_all">
-          <button type="button" class="pill-seg-btn active" data-val="A">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span id="sv_ab_all_lblA">Set A</span>
-          </button>
-          <button type="button" class="pill-seg-btn" data-val="B">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span id="sv_ab_all_lblB">Set B</span>
-          </button>
-        </div>
-      </div>
-      <div class="offset-pill-sub" id="sv_offsetSub" style="display:none"></div>
     </div>
 
     <!-- Responsive Observed Drafts + Deductibles Grid (Side-by-side on Desktop/iPad, Stacked on Mobile) -->
@@ -4276,6 +4498,34 @@
           <span class="sv-pane-title">OBSERVED DRAFTS</span>
           <span class="sv-stage-chip" id="svDraftsStageBadge">Initial</span>
         </div>
+
+        <!-- Read Side & List (Degrees or Midship cm Diff) Control Bar -->
+        <div class="sv-list-bar">
+          <div class="sv-list-row">
+            <span class="sv-list-lbl">Read:</span>
+            <div class="sv-mini-seg grow" id="svReadSideSeg" role="radiogroup" aria-label="Draft reading side">
+              <button type="button" data-val="both" class="active">Both</button>
+              <button type="button" data-val="port">Port only</button>
+              <button type="button" data-val="stbd">Stbd only</button>
+            </div>
+          </div>
+          <div class="sv-list-row">
+            <span class="sv-list-lbl">List:</span>
+            <div class="sv-mini-seg" id="svListDirSeg" role="radiogroup" aria-label="List direction">
+              <button type="button" data-val="port">Port</button>
+              <button type="button" data-val="even" class="active">0°</button>
+              <button type="button" data-val="stbd">Stbd</button>
+            </div>
+            <div class="sv-list-input-wrap is-disabled" id="svListValWrap">
+              <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_listVal" placeholder="0.0" aria-label="List angle or Midship P/S diff" disabled />
+            </div>
+            <div class="sv-mini-seg" id="svListModeSeg" role="radiogroup" aria-label="List input unit">
+              <button type="button" data-val="deg" class="active">°</button>
+              <button type="button" data-val="cm" title="Midship Port-Stbd draft difference in cm">cm</button>
+            </div>
+          </div>
+        </div>
+
         <div class="hull-diagram-wrap">
           <div class="hull-headers-row">
             <div class="hull-side-hdr">‹ PORT</div>
@@ -4287,21 +4537,24 @@
             <div class="hull-side-col">
               <div class="hull-inputs-stack">
                 <div class="draft-pill-row pos-fwd">
-                  <div class="draft-pill-box">
+                  <div class="draft-pill-box" id="sv_fp_box">
+                    <span class="draft-calc-tag">calc</span>
                     <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fp" placeholder="0.000" aria-label="Forward Port Draft" />
                     <span class="draft-pill-unit">m</span>
                   </div>
                   <span class="draft-pill-connector"></span>
                 </div>
                 <div class="draft-pill-row pos-mid">
-                  <div class="draft-pill-box">
+                  <div class="draft-pill-box" id="sv_mp_box">
+                    <span class="draft-calc-tag">calc</span>
                     <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mp" placeholder="0.000" aria-label="Midship Port Draft" />
                     <span class="draft-pill-unit">m</span>
                   </div>
                   <span class="draft-pill-connector"></span>
                 </div>
                 <div class="draft-pill-row pos-aft">
-                  <div class="draft-pill-box">
+                  <div class="draft-pill-box" id="sv_ap_box">
+                    <span class="draft-calc-tag">calc</span>
                     <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ap" placeholder="0.000" aria-label="Aft Port Draft" />
                     <span class="draft-pill-unit">m</span>
                   </div>
@@ -4379,21 +4632,24 @@
               <div class="hull-inputs-stack">
                 <div class="draft-pill-row pos-fwd">
                   <span class="draft-pill-connector"></span>
-                  <div class="draft-pill-box">
+                  <div class="draft-pill-box" id="sv_fs_box">
+                    <span class="draft-calc-tag">calc</span>
                     <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fs" placeholder="0.000" aria-label="Forward Starboard Draft" />
                     <span class="draft-pill-unit">m</span>
                   </div>
                 </div>
                 <div class="draft-pill-row pos-mid">
                   <span class="draft-pill-connector"></span>
-                  <div class="draft-pill-box">
+                  <div class="draft-pill-box" id="sv_ms_box">
+                    <span class="draft-calc-tag">calc</span>
                     <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ms" placeholder="0.000" aria-label="Midship Starboard Draft" />
                     <span class="draft-pill-unit">m</span>
                   </div>
                 </div>
                 <div class="draft-pill-row pos-aft">
                   <span class="draft-pill-connector"></span>
-                  <div class="draft-pill-box">
+                  <div class="draft-pill-box" id="sv_as_box">
+                    <span class="draft-calc-tag">calc</span>
                     <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_as" placeholder="0.000" aria-label="Aft Starboard Draft" />
                     <span class="draft-pill-unit">m</span>
                   </div>
@@ -4402,6 +4658,7 @@
             </div>
           </div>
         </div>
+        <div class="sv-list-info" id="svListInfoStrip"></div>
       </div>
 
       <!-- Right (Desktop/iPad) / Below (Mobile): Deductibles Input Card -->
@@ -5156,24 +5413,49 @@
   <section id="panelReport" class="tab-panel">
     <div class="pad-x stack-12" style="padding-top:4px">
 
-      <!-- Survey Type Pill (Initial-Final / Initial-Interm) -->
-      <div>
-        <div class="sec-kicker">SURVEY TYPE</div>
-        <div class="pill-seg compact" id="reportTypePill">
-          <button type="button" class="pill-seg-btn active" data-val="0-2">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Initial-Final</span>
-          </button>
-          <button type="button" class="pill-seg-btn" data-val="0-1">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Initial-Interm</span>
-          </button>
+      <!-- Survey Type & Operation Pills -->
+      <div class="grid-2">
+        <div>
+          <div class="sec-kicker">SURVEY TYPE</div>
+          <div class="pill-seg compact" id="reportTypePill">
+            <button type="button" class="pill-seg-btn active" data-val="0-2">
+              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Initial-Final</span>
+            </button>
+            <button type="button" class="pill-seg-btn" data-val="0-1">
+              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Initial-Interm</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <div class="sec-kicker">OPERATION</div>
+          <div class="pill-seg compact" id="reportOpPill">
+            <button type="button" class="pill-seg-btn active" data-val="Loading">
+              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Loading</span>
+            </button>
+            <button type="button" class="pill-seg-btn" data-val="Discharging">
+              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Discharging</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Port -->
+      <!-- Ports (POL / POD / Port of Survey) -->
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-lbl" for="rep_pol">PORT OF LOADING</label>
+          <input type="text" class="sand-input" id="rep_pol" placeholder="Optional" />
+        </div>
+        <div class="field-group">
+          <label class="field-lbl" for="rep_pod">PORT OF DISCHARGING</label>
+          <input type="text" class="sand-input" id="rep_pod" placeholder="Optional" />
+        </div>
+      </div>
       <div class="field-group">
-        <label class="field-lbl" for="rep_port">PORT</label>
+        <label class="field-lbl" for="rep_port">PORT OF SURVEY</label>
         <input type="text" class="sand-input" id="rep_port" placeholder="e.g. Port Hedland" />
       </div>
 
@@ -5254,12 +5536,15 @@
       </div>
 
       <div class="dual-cta-row">
-        <button type="button" class="pill-btn-outline" id="btnCopySurveyText">
+        <button type="button" class="pill-btn-navy" id="btnExportXlsx">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="16" y2="17"/>
+            <line x1="12" y1="11" x2="12" y2="19"/>
           </svg>
-          <span>Copy Report</span>
+          <span>Export Excel (.xlsx)</span>
         </button>
         <button type="button" class="pill-btn-solid" id="btnExportPdf">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -5267,12 +5552,19 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span id="btnExportPdfLabel">Save to Device</span>
+          <span id="btnExportPdfLabel">Save PDF</span>
         </button>
       </div>
 
-      <div class="web-only-row" style="justify-content:center">
-        <button type="button" class="pill-btn-outline" id="btnPrintSurvey" style="width:100%;height:42px;font-size:13px">
+      <div class="dual-cta-row">
+        <button type="button" class="pill-btn-outline" id="btnCopySurveyText" style="height:42px;font-size:13px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span>Copy Report</span>
+        </button>
+        <button type="button" class="pill-btn-outline web-only-row" id="btnPrintSurvey" style="height:42px;font-size:13px;justify-content:center">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 6 2 18 2 18 9"/>
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
@@ -5414,6 +5706,64 @@
             <div class="sand-field"><label for="m_lbmA">LBM A (m, blank=Auto)</label><input type="text" class="num-in" inputmode="decimal" id="m_lbmA" placeholder="Auto" /></div>
             <div class="sand-field"><label for="m_lbmB">LBM B (m, blank=Auto)</label><input type="text" class="num-in" inputmode="decimal" id="m_lbmB" placeholder="Auto" /></div>
           </div>
+        </div>
+      </div>
+
+      <!-- BREADTH AT DRAFT MARKS (ONE-SIDE LIST CALCULATION) -->
+      <div class="stack-8">
+        <div class="sec-kicker">BREADTH AT DRAFT MARKS (LIST CALCULATION)</div>
+        <div class="sand-field">
+          <label for="v_breadth">Breadth at Midship (m) — Default &amp; Interpolation Base</label>
+          <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_breadth" placeholder="e.g. 32.26" />
+        </div>
+
+        <button type="button" class="expand-link-row" id="btnToggleBreadth">
+          <div class="expand-link-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h20"/><polyline points="6 8 2 12 6 16"/><polyline points="18 8 22 12 18 16"/>
+            </svg>
+            <div>
+              <div class="expand-link-title">Breadth at FWD &amp; AFT Marks (by Draft)</div>
+              <div class="expand-link-sub" id="breadthSummarySub">Optional — interpolates FWD &amp; AFT breadth by draft (defaults to Midship)</div>
+            </div>
+          </div>
+          <span style="color:var(--text-muted);font-size:18px" id="breadthChevron">›</span>
+        </button>
+
+        <div class="collapsible-body hidden stack-8" id="breadthCardBody">
+          <div class="btn-row">
+            <button type="button" class="sm-btn amber" id="btnAddBreadthRow">+ Add Row</button>
+            <button type="button" class="sm-btn soft" id="btnToggleBreadthPaste">Paste CSV</button>
+            <button type="button" class="sm-btn" id="btnSortBreadthRows">Sort by Draft</button>
+          </div>
+
+          <div class="paste-box" id="breadthPasteBox">
+            <div class="helper-note">
+              <strong>Paste 3 columns:</strong> <code>Draft (m), FWD Breadth (m), AFT Breadth (m)</code> (CSV, TSV, or space-separated).
+            </div>
+            <textarea class="sand-input" id="breadthPasteArea" aria-label="Paste Breadth at Draft Marks table" placeholder="6.0, 8.40, 14.20&#10;10.0, 12.10, 19.60&#10;14.0, 15.80, 24.50"></textarea>
+            <div class="btn-row">
+              <button type="button" class="sm-btn amber" id="btnImportBreadthPaste">Import Rows</button>
+              <button type="button" class="sm-btn" id="btnCancelBreadthPaste">Cancel</button>
+            </div>
+          </div>
+
+          <div class="hydro-scroll breadth-scroll">
+            <table class="hydro-table breadth-table">
+              <thead>
+                <tr>
+                  <th>Draft (m)</th>
+                  <th>FWD B (m)</th>
+                  <th>AFT B (m)</th>
+                  <th style="width:40px"></th>
+                </tr>
+              </thead>
+              <tbody id="breadthTableBody"></tbody>
+            </table>
+          </div>
+          <p class="helper-note">
+            Used to calculate the opposite side's draft when only one side can be read with a known List (degrees or Midship Δ cm). Midship uses Breadth at Midship; FWD &amp; AFT interpolate linearly by draft (or default to Midship if blank).
+          </p>
         </div>
       </div>
 
@@ -5947,7 +6297,7 @@
           <div class="ob-chip-row">
             <span class="ob-chip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span id="appVersionOb">v4.0.2</span> • 100% Offline at Sea
+              <span id="appVersionOb">v4.1.0</span> • 100% Offline at Sea
             </span>
             <span class="ob-chip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -6187,6 +6537,12 @@
       cargoDesc: "Steam Coal",
       label: "Handymax / Supramax 5-Hold",
       lbp: "185.0",
+      breadth: "32.26",
+      breadthTable: [
+        { draft: "5.00", fwd: "6.40", aft: "13.20" },
+        { draft: "9.00", fwd: "10.80", aft: "18.60" },
+        { draft: "13.50", fwd: "15.20", aft: "23.80" }
+      ],
       refDens: "1.025",
       lightship: "10400",
       constant: "150",
@@ -6253,6 +6609,12 @@
       cargoDesc: "Iron Ore Fines",
       label: "Panamax 7-Hold Bulk Carrier",
       lbp: "220.0",
+      breadth: "32.26",
+      breadthTable: [
+        { draft: "6.00", fwd: "7.10", aft: "14.40" },
+        { draft: "10.00", fwd: "11.40", aft: "19.80" },
+        { draft: "14.50", fwd: "15.80", aft: "24.60" }
+      ],
       refDens: "1.025",
       lightship: "12800",
       constant: "180",
@@ -6321,6 +6683,12 @@
       cargoDesc: "Iron Ore Fines",
       label: "Capesize 9-Hold Bulk Carrier",
       lbp: "285.0",
+      breadth: "45.00",
+      breadthTable: [
+        { draft: "6.00", fwd: "9.80", aft: "19.20" },
+        { draft: "12.00", fwd: "16.40", aft: "27.80" },
+        { draft: "19.00", fwd: "22.60", aft: "35.40" }
+      ],
       refDens: "1.025",
       lightship: "24500",
       constant: "320",
@@ -6557,6 +6925,10 @@
   }
 
   const MANUAL_HYDRO_DEFAULTS = {
+    readSide: "both",
+    listMode: "deg",
+    listDir: "even",
+    listVal: "",
     mStep: "",
     mDraftLo: "", mDraftHi: "",
     mDispLo: "", mDispHi: "",
@@ -6582,15 +6954,19 @@
       surveySub: "0",           // "0"=Initial, "1"=Intermediate, "2"=Final
       reportView: "compare",    // comparison mode ("0-2" Initial-Final | "0-1" Initial-Interm)
       comparePair: "0-2",       // "0-2" (Initial-Final) | "0-1" (Initial-Interm)
+      sv_operation: "Loading",  // "Loading" | "Discharging"
       lcfKeepAp: false,
       trimMode: 2,
       holdCount: n,
       v_name: p.name,
       v_imo: p.imo || "",
       v_flag: p.flag,
+      v_pol: p.pol || "",
+      v_pod: p.pod || "",
       v_port: p.port || p.pol || "",
       v_cargoDesc: p.cargoDesc || "",
       s_lbp: p.lbp,
+      v_breadth: p.breadth || "",
       v_refDens: p.refDens,
       v_lightship: p.lightship,
       v_constant: p.constant,
@@ -6604,9 +6980,11 @@
       s_tableUnit: p.tableUnit,
       s_tableDimUnit: p.tableDimUnit,
       marks: Object.assign({}, p.marks),
+      breadthTable: Array.isArray(p.breadthTable) ? p.breadthTable.map((r) => Object.assign({}, r)) : [],
       holds: p.holds.map((h) => Object.assign({}, h)),
       hydrostatics: p.hydrostatics.map((r) => Object.assign({}, r)),
       showMarksSection: false,
+      showBreadthSection: false,
       showLcgSection: false,
       showHydroSection: false,
       surveys: [
@@ -6646,7 +7024,7 @@
     };
   }
 
-  const APP_VERSION = "4.0.2";
+  const APP_VERSION = "4.1.0";
   let storageCorruptWarn = false;
   let saveStateTimer = null;
   let lastQuotaToastAt = 0;
@@ -6771,6 +7149,18 @@
         if (hc < 3 && merged.trimMode === 3) merged.trimMode = 2;
         if (parsed.v_maxFwCap === undefined) merged.v_maxFwCap = "";
         if (parsed.v_fwa === undefined) merged.v_fwa = "";
+        if (parsed.v_breadth === undefined) merged.v_breadth = "";
+        if (!Array.isArray(parsed.breadthTable)) {
+          merged.breadthTable = [];
+        } else {
+          merged.breadthTable = parsed.breadthTable
+            .filter((r) => r && typeof r === "object")
+            .map((r) => ({
+              draft: r.draft !== undefined && r.draft !== null ? String(r.draft) : "",
+              fwd: r.fwd !== undefined && r.fwd !== null ? String(r.fwd) : "",
+              aft: r.aft !== undefined && r.aft !== null ? String(r.aft) : ""
+            }));
+        }
         // Migrate old tab/sub values gracefully
         if (merged.activeTab === "vessel" || merged.activeTab === "deductibles") {
           merged.activeTab = "survey";
@@ -6783,11 +7173,12 @@
         if (!["0", "1", "2"].includes(String(merged.surveySub))) merged.surveySub = "0";
         merged.reportView = "compare";
         if (!["0-2", "0-1"].includes(String(merged.comparePair))) merged.comparePair = "0-2";
+        if (merged.sv_operation !== "Discharging") merged.sv_operation = "Loading";
+        if (parsed.v_pol === undefined) merged.v_pol = "";
+        if (parsed.v_pod === undefined) merged.v_pod = "";
         if (parsed.v_port === undefined && (parsed.v_pol !== undefined || parsed.v_pod !== undefined)) {
           merged.v_port = String(parsed.v_pol || parsed.v_pod || "");
         }
-        delete merged.v_pol;
-        delete merged.v_pod;
         if (!["auto", "manual", "maxdraft"].includes(merged.cargoSource)) merged.cargoSource = "auto";
         if (!["maxdraft", "bl"].includes(merged.tr_maxCap)) merged.tr_maxCap = "maxdraft";
         if (merged.s_tableDimUnit !== "m" && merged.s_tableDimUnit !== "cm") merged.s_tableDimUnit = "m";
@@ -6820,7 +7211,13 @@
           merged.surveys = base.surveys;
         }
         merged.surveys.forEach((sv) => {
-          if (sv && typeof sv === "object") sv.date = sanitizeIsoDate(sv.date);
+          if (sv && typeof sv === "object") {
+            sv.date = sanitizeIsoDate(sv.date);
+            if (!["both", "port", "stbd"].includes(sv.readSide)) sv.readSide = "both";
+            if (!["deg", "cm"].includes(sv.listMode)) sv.listMode = "deg";
+            if (!["port", "even", "stbd"].includes(sv.listDir)) sv.listDir = "even";
+            if (sv.listVal === undefined || sv.listVal === null) sv.listVal = "";
+          }
         });
         // Auto-migrate any AP-based saved state to unified Midship (+Aft / -Fwd) coordinates
         const savedLbp = num(merged.s_lbp);
@@ -7351,6 +7748,123 @@
 
     function renderMain(dryRun) {
       let y = TOP;
+      // Unified 3-column Draft Survey Sheet layout (matches Excel .xlsx Report sheet)
+      if (Array.isArray(report.sheetRows) && report.sheetRows.length) {
+        if (!dryRun) {
+          ctx.font = fontStr(15.5, true);
+          ctx.fillStyle = DARK_NAVY;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(report.title || "DRAFT SURVEY REPORT", PAGE_W / 2, y);
+        }
+        y += 19;
+        if (report.subtitle) {
+          if (!dryRun) {
+            ctx.font = fontStr(8.2, true);
+            ctx.fillStyle = MUTED;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(report.subtitle, PAGE_W / 2, y);
+          }
+          y += 11.5;
+        }
+        if (!dryRun) drawLine(LEFT, y, RIGHT, y, HEADER_RULE, 1.3);
+        y += 5.5;
+
+        // 5-Row Metadata Grid (2 columns matching Excel Rows 4-8)
+        const metaRows = report.metaRows || [];
+        const metaH = 14.2;
+        const halfW = CONTENT_W / 2;
+        if (!dryRun && metaRows.length) {
+          metaRows.forEach((mr) => {
+            ctx.fillStyle = ZEBRA_BG;
+            ctx.fillRect(LEFT, y, CONTENT_W, metaH);
+            drawCellText(mr.left || "", LEFT + 6, LEFT + halfW - 6, y, metaH, 8.2, INK, false, "left");
+            drawCellText(mr.right || "", LEFT + halfW + 6, RIGHT - 6, y, metaH, 8.2, INK, false, "left");
+            ctx.strokeStyle = BORDER;
+            ctx.lineWidth = 0.6;
+            ctx.strokeRect(LEFT, y, halfW, metaH);
+            ctx.strokeRect(LEFT + halfW, y, halfW, metaH);
+            y += metaH;
+          });
+        } else {
+          y += metaRows.length * metaH;
+        }
+        y += 5.5;
+
+        // Main 3-Column Table (DESCRIPTION | INITIAL SURVEY | FINAL / INTERMEDIATE SURVEY)
+        const descW = Math.round(CONTENT_W * 0.50);
+        const colW = (CONTENT_W - descW) / 2;
+        const x1 = LEFT + descW;
+        const x2 = x1 + colW;
+        const hdrH = 16;
+        const rowH = 13.7;
+        const hlH = 16.4;
+
+        if (!dryRun) {
+          ctx.fillStyle = "#E6ECF3";
+          ctx.fillRect(LEFT, y, CONTENT_W, hdrH);
+          drawCellText("DESCRIPTION", LEFT + 6, x1 - 4, y, hdrH, 8.2, DARK_NAVY, true, "left");
+          drawCellText("INITIAL SURVEY", x1 + 4, x2 - 6, y, hdrH, 8.2, DARK_NAVY, true, "right");
+          drawCellText((report.endColHeader || "FINAL SURVEY").toUpperCase(), x2 + 4, RIGHT - 6, y, hdrH, 8.2, DARK_NAVY, true, "right");
+          ctx.strokeStyle = "#94A8BE";
+          ctx.lineWidth = 0.75;
+          ctx.strokeRect(LEFT, y, CONTENT_W, hdrH);
+          drawLine(x1, y, x1, y + hdrH, "#94A8BE", 0.7);
+          drawLine(x2, y, x2, y + hdrH, "#94A8BE", 0.7);
+        }
+        y += hdrH;
+
+        const tblStartY = y;
+        report.sheetRows.forEach((sr, idx) => {
+          const isHl = !!sr.highlight;
+          const h = isHl ? hlH : rowH;
+          if (!dryRun) {
+            ctx.fillStyle = isHl ? "#DCE9F9" : (idx % 2 === 1 ? "#FAFBFD" : "#FFFFFF");
+            ctx.fillRect(LEFT, y, CONTENT_W, h);
+            const txtColor = isHl ? STRONG_BLUE_TEXT : INK;
+            const lblColor = isHl ? STRONG_BLUE_TEXT : "#344456";
+            const sz = isHl ? 8.6 : 8.0;
+            drawCellText(sr.label || "", LEFT + 6, x1 - 4, y, h, sz, lblColor, isHl, "left");
+            if (sr.span) {
+              drawCellText(sr.col1 || "—", x1 + 4, RIGHT - 6, y, h, 8.9, txtColor, true, "center");
+            } else {
+              drawCellText(sr.col1 || "—", x1 + 4, x2 - 6, y, h, sz, txtColor, isHl || sr.boldVal, "right");
+              drawCellText(sr.col2 || "—", x2 + 4, RIGHT - 6, y, h, sz, txtColor, isHl || sr.boldVal, "right");
+            }
+            drawLine(LEFT, y + h, RIGHT, y + h, isHl ? "#94A8BE" : RULE, isHl ? 0.75 : 0.5);
+            if (isHl) drawLine(LEFT, y, RIGHT, y, "#94A8BE", 0.7);
+            drawLine(x1, y, x1, y + h, isHl ? "#94A8BE" : BORDER, 0.6);
+            if (!sr.span) drawLine(x2, y, x2, y + h, isHl ? "#94A8BE" : BORDER, 0.6);
+          }
+          y += h;
+        });
+
+        if (!dryRun) {
+          ctx.strokeStyle = "#94A8BE";
+          ctx.lineWidth = 0.75;
+          ctx.strokeRect(LEFT, tblStartY, CONTENT_W, y - tblStartY);
+        }
+        y += 5.5;
+
+        // Remarks Box
+        const remFull = (report.remark || "").trim() || "-";
+        const allRemLines = wrapLines(`Remarks: ${remFull}`, CONTENT_W - 14, 7.9, false);
+        const remLines = allRemLines.slice(0, 4);
+        const remBoxH = Math.max(26, 8 + remLines.length * 10.5);
+        if (!dryRun) {
+          drawBox(LEFT, y, CONTENT_W, remBoxH, 3, "#FFFFFF", BORDER, 0.7);
+          ctx.font = fontStr(7.9, false);
+          ctx.fillStyle = INK;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          remLines.forEach((ln, i) => ctx.fillText(ln, LEFT + 7, y + 4.5 + i * 10.5));
+        }
+        y += remBoxH;
+        return y - TOP;
+      }
+
+      // Legacy fallback layout
       // 1. Title + Rule
       if (!dryRun) {
         ctx.font = fontStr(16.5, true);
@@ -7518,6 +8032,473 @@
       if (!ok) window.print();
     } catch (_) {
       window.print();
+    }
+  }
+
+  // ==================== OFFLINE OOXML EXCEL (.XLSX) WRITER WITH LIVE FORMULAS ====================
+  const CRC32_TABLE = (() => {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32Bytes(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function createStoredZipBlob(entries, mimeType) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+    entries.forEach((entry) => {
+      const nameBytes = enc.encode(entry.name);
+      const dataBytes = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data || ""));
+      const crc = crc32Bytes(dataBytes);
+      const len = dataBytes.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename
+      lv.setUint16(8, 0, true);      // Stored (no compression)
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, len, true);
+      lv.setUint32(22, len, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, len, true);
+      cv.setUint32(24, len, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + len;
+    });
+
+    const cdSize = centralParts.reduce((s, b) => s + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
+  }
+
+  function xmlEsc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function buildDraftSurveyXlsxBlob(report) {
+    const x = report && report.xlsxModel;
+    if (!x) throw new Error("Missing report data for Excel export");
+
+    // 12-column A4-matched grid (A..L, each width 8.8 => total 105.6 chars ≈ 554pt printable A4 width):
+    // - Title / Subtitle / Remarks: A..L (100%)
+    // - 5-Row Metadata (Rows 4-8): A..F (50%) | G..L (50%)
+    // - Main 3-Col Table (Rows 10-50): A..F (50% Description) | G..I (25% Initial) | J..L (25% Final/Interm)
+    // - Signature Cards (Rows 54-57): 3 equal cards A..D, E..H, I..L (or 2 cards A..F, G..L; or 1 card A..L)
+    const COLS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
+
+    // Programmatic styles.xml builder so every merged cell gets exact outer/inner borders matching the A4 PDF 1-to-1
+    const fonts = [
+      '<font><sz val="8"/><color rgb="FF1D2939"/><name val="Arial"/></font>',          // 0: normal data
+      '<font><b/><sz val="8"/><color rgb="FF1D2939"/><name val="Arial"/></font>',       // 1: bold data value
+      '<font><b/><sz val="15.5"/><color rgb="FF102033"/><name val="Arial"/></font>',    // 2: main title
+      '<font><b/><sz val="8.2"/><color rgb="FF667587"/><name val="Arial"/></font>',     // 3: subtitle
+      '<font><sz val="8.2"/><color rgb="FF1D2939"/><name val="Arial"/></font>',         // 4: meta cell
+      '<font><b/><sz val="8.2"/><color rgb="FF102033"/><name val="Arial"/></font>',     // 5: table header
+      '<font><sz val="8"/><color rgb="FF344456"/><name val="Arial"/></font>',           // 6: description label
+      '<font><b/><sz val="8.6"/><color rgb="FF1B4F82"/><name val="Arial"/></font>',     // 7: highlight label/val
+      '<font><b/><sz val="8.9"/><color rgb="FF1B4F82"/><name val="Arial"/></font>',     // 8: highlight cargo span
+      '<font><sz val="7.9"/><color rgb="FF1D2939"/><name val="Arial"/></font>',         // 9: remarks
+      '<font><sz val="8"/><color rgb="FF667587"/><name val="Arial"/></font>',           // 10: sig top label
+      '<font><b/><sz val="8.2"/><color rgb="FF1D2939"/><name val="Arial"/></font>',     // 11: sig name
+      '<font><sz val="7.4"/><color rgb="FF667587"/><name val="Arial"/></font>'          // 12: sig foot (Signature / Date)
+    ];
+
+    const fills = [
+      '<fill><patternFill patternType="none"/></fill>',                                                               // 0: none
+      '<fill><patternFill patternType="gray125"/></fill>',                                                            // 1: gray125 (OOXML req)
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>', // 2: white
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFAFBFD"/><bgColor indexed="64"/></patternFill></fill>', // 3: zebra/meta
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFE6ECF3"/><bgColor indexed="64"/></patternFill></fill>', // 4: table header
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFDCE9F9"/><bgColor indexed="64"/></patternFill></fill>'  // 5: highlight
+    ];
+
+    const bSide = (tag, spec) => {
+      if (!spec) return `<${tag}/>`;
+      const [st, rgb] = spec.split(":");
+      return `<${tag} style="${st}"><color rgb="${rgb}"/></${tag}>`;
+    };
+    const borders = [];
+    const borderMap = new Map();
+    const getBorderId = (l, r, t, b) => {
+      const key = `${l || ""}|${r || ""}|${t || ""}|${b || ""}`;
+      if (borderMap.has(key)) return borderMap.get(key);
+      const id = borders.length;
+      borders.push(`<border>${bSide("left", l)}${bSide("right", r)}${bSide("top", t)}${bSide("bottom", b)}<diagonal/></border>`);
+      borderMap.set(key, id);
+      return id;
+    };
+    getBorderId("", "", "", ""); // 0: none
+
+    const xfs = [];
+    const xfMap = new Map();
+    const getXf = ({ numFmt = 0, font = 0, fill = 0, border = 0, hAlign = "left", vAlign = "center", wrap = false, indent = 0 }) => {
+      const key = `${numFmt}|${font}|${fill}|${border}|${hAlign}|${vAlign}|${wrap ? 1 : 0}|${indent}`;
+      if (xfMap.has(key)) return xfMap.get(key);
+      const id = xfs.length;
+      const attrs = [
+        `numFmtId="${numFmt}"`,
+        `fontId="${font}"`,
+        `fillId="${fill}"`,
+        `borderId="${border}"`,
+        'xfId="0"',
+        numFmt ? 'applyNumberFormat="1"' : "",
+        'applyFont="1"',
+        fill ? 'applyFill="1"' : "",
+        border ? 'applyBorder="1"' : "",
+        'applyAlignment="1"'
+      ].filter(Boolean).join(" ");
+      const alignAttrs = [
+        `horizontal="${hAlign}"`,
+        `vertical="${vAlign}"`,
+        wrap ? 'wrapText="1"' : "",
+        indent ? `indent="${indent}"` : ""
+      ].filter(Boolean).join(" ");
+      xfs.push(`<xf ${attrs}><alignment ${alignAttrs}/></xf>`);
+      xfMap.set(key, id);
+      return id;
+    };
+    getXf({}); // 0: default
+
+    const NUM_FMT = { num2: 164, num3: 165, num4: 166, num1: 167, text: 0 };
+    const C_RULE = "thin:FFE3E9EF";
+    const C_BORDER = "thin:FFCFD8E1";
+    const C_STRONG = "thin:FF94A8BE";
+    const C_HDR_RULE = "medium:FF16324A";
+
+    const cStr = (ref, text, s) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`;
+    const cNum = (ref, val, s, formula) => {
+      if (!Number.isFinite(val)) return cStr(ref, "—", s);
+      const vStr = String(Number(val.toFixed(6)));
+      if (formula) return `<c r="${ref}" s="${s}"><f>${xmlEsc(formula)}</f><v>${vStr}</v></c>`;
+      return `<c r="${ref}" s="${s}"><v>${vStr}</v></c>`;
+    };
+    const cFormulaStr = (ref, text, s, formula) => {
+      if (!formula) return cStr(ref, text, s);
+      return `<c r="${ref}" s="${s}" t="str"><f>${xmlEsc(formula)}</f><v>${xmlEsc(text)}</v></c>`;
+    };
+    const cEmpty = (ref, s) => `<c r="${ref}" s="${s}"/>`;
+
+    const merges = [];
+    const addMerge = (c1, r1, c2, r2) => {
+      if (c1 !== c2 || r1 !== r2) merges.push(`${COLS[c1]}${r1}:${COLS[c2]}${r2}`);
+    };
+
+    // Helper: emit a horizontal merged cell span with exact left/right/top/bottom outer borders
+    const emitSpanCells = (r, c1, c2, opts, valueFn) => {
+      let out = "";
+      for (let c = c1; c <= c2; c++) {
+        const bId = getBorderId(
+          c === c1 ? opts.bL : "",
+          c === c2 ? opts.bR : "",
+          opts.bT || "",
+          opts.bB || ""
+        );
+        const sId = getXf({
+          numFmt: opts.numFmt || 0,
+          font: opts.font || 0,
+          fill: opts.fill || 0,
+          border: bId,
+          hAlign: opts.hAlign || "left",
+          vAlign: opts.vAlign || "center",
+          wrap: !!opts.wrap,
+          indent: opts.indent || 0
+        });
+        const ref = `${COLS[c]}${r}`;
+        out += c === c1 ? valueFn(ref, sId) : cEmpty(ref, sId);
+      }
+      addMerge(c1, r, c2, r);
+      return out;
+    };
+
+    const rowsXml = [];
+
+    // Row 1: Main Title (A1:L1)
+    rowsXml.push(`<row r="1" ht="21" customHeight="1">${emitSpanCells(1, 0, 11, { font: 2, hAlign: "center" }, (ref, s) => cStr(ref, report.title || "DRAFT SURVEY REPORT", s))}</row>`);
+    // Row 2: Subtitle + Dark Rule (A2:L2)
+    rowsXml.push(`<row r="2" ht="13.5" customHeight="1">${emitSpanCells(2, 0, 11, { font: 3, hAlign: "center", bB: C_HDR_RULE }, (ref, s) => cStr(ref, report.subtitle || "", s))}</row>`);
+    // Row 3: Spacer
+    rowsXml.push(`<row r="3" ht="6" customHeight="1"/>`);
+
+    // Rows 4-8: 5-row Metadata Grid (A:F = 50%, G:L = 50%)
+    (report.metaRows || []).forEach((mr, i) => {
+      const r = 4 + i;
+      const leftHtml = emitSpanCells(r, 0, 5, { font: 4, fill: 3, bL: C_BORDER, bR: C_BORDER, bT: C_BORDER, bB: C_BORDER, hAlign: "left", indent: 1 }, (ref, s) => cStr(ref, mr.left || "", s));
+      const rightHtml = emitSpanCells(r, 6, 11, { font: 4, fill: 3, bL: C_BORDER, bR: C_BORDER, bT: C_BORDER, bB: C_BORDER, hAlign: "left", indent: 1 }, (ref, s) => cStr(ref, mr.right || "", s));
+      rowsXml.push(`<row r="${r}" ht="14.4" customHeight="1">${leftHtml}${rightHtml}</row>`);
+    });
+    // Row 9: Spacer
+    rowsXml.push(`<row r="9" ht="6" customHeight="1"/>`);
+
+    // Row 10: 3-Column Table Header (A:F | G:I | J:L)
+    const hdrCells = [
+      emitSpanCells(10, 0, 5, { font: 5, fill: 4, bL: C_STRONG, bR: C_STRONG, bT: C_STRONG, bB: C_STRONG, hAlign: "left", indent: 1 }, (ref, s) => cStr(ref, "DESCRIPTION", s)),
+      emitSpanCells(10, 6, 8, { font: 5, fill: 4, bL: C_STRONG, bR: C_STRONG, bT: C_STRONG, bB: C_STRONG, hAlign: "right", indent: 1 }, (ref, s) => cStr(ref, "INITIAL SURVEY", s)),
+      emitSpanCells(10, 9, 11, { font: 5, fill: 4, bL: C_STRONG, bR: C_STRONG, bT: C_STRONG, bB: C_STRONG, hAlign: "right", indent: 1 }, (ref, s) => cStr(ref, (report.endColHeader || "FINAL SURVEY").toUpperCase(), s))
+    ].join("");
+    rowsXml.push(`<row r="10" ht="16.5" customHeight="1">${hdrCells}</row>`);
+
+    // Helper: remap column letters B->G and C->J inside Excel formulas for 12-column grid
+    const remapFormulaCols = (f) => {
+      if (!f) return "";
+      return f.replace(/\b([BC])(\d+)\b/g, (_, col, rowNum) => `${col === "B" ? "G" : "J"}${rowNum}`);
+    };
+
+    // Rows 11-50: Exact 40 data & formula rows matching the PDF row-for-row
+    const totalDataRows = x.rows.length;
+    x.rows.forEach((row, idx) => {
+      const r = row.r;
+      const hl = !!row.highlight;
+      const isLast = idx === totalDataRows - 1;
+      const ht = hl ? 16.5 : 13.7;
+      const fillId = hl ? 5 : (idx % 2 === 1 ? 3 : 2);
+      const bTop = hl ? C_STRONG : "";
+      const bBot = (hl || isLast) ? C_STRONG : C_RULE;
+      const bMid = hl ? C_STRONG : C_BORDER;
+      const isBoldVal = hl || r === 15 || r === 19 || r === 24 || r === 36 || r === 39 || r === 46 || r === 49;
+
+      const descHtml = emitSpanCells(r, 0, 5, {
+        font: hl ? 7 : 6,
+        fill: fillId,
+        bL: C_STRONG, bR: bMid, bT: bTop, bB: bBot,
+        hAlign: "left", indent: 1
+      }, (ref, s) => cStr(ref, row.label, s));
+
+      if (row.span) {
+        const fG = remapFormulaCols(row.formulaB);
+        const spanHtml = emitSpanCells(r, 6, 11, {
+          font: 8,
+          fill: fillId,
+          bL: bMid, bR: C_STRONG, bT: bTop, bB: bBot,
+          hAlign: "center"
+        }, (ref, s) => fG ? cFormulaStr(ref, row.dispB || "—", s, fG) : cStr(ref, row.dispB || "—", s));
+        rowsXml.push(`<row r="${r}" ht="${ht}" customHeight="1">${descHtml}${spanHtml}</row>`);
+      } else {
+        const nfB = (row.fmt !== "text" && Number.isFinite(row.valB)) ? (NUM_FMT[row.fmt] || 0) : 0;
+        const nfC = (row.fmt !== "text" && Number.isFinite(row.valC)) ? (NUM_FMT[row.fmt] || 0) : 0;
+        const valFont = hl ? 7 : (isBoldVal ? 1 : 0);
+        const fG = remapFormulaCols(row.formulaB);
+        const fJ = remapFormulaCols(row.formulaC);
+
+        const colGHtml = emitSpanCells(r, 6, 8, {
+          numFmt: nfB,
+          font: valFont,
+          fill: fillId,
+          bL: bMid, bR: bMid, bT: bTop, bB: bBot,
+          hAlign: "right", indent: 1
+        }, (ref, s) => row.fmt === "text" ? cStr(ref, row.dispB ?? "", s) : cNum(ref, row.valB, s, fG));
+
+        const colJHtml = emitSpanCells(r, 9, 11, {
+          numFmt: nfC,
+          font: valFont,
+          fill: fillId,
+          bL: bMid, bR: C_STRONG, bT: bTop, bB: bBot,
+          hAlign: "right", indent: 1
+        }, (ref, s) => row.fmt === "text" ? cStr(ref, row.dispC ?? "", s) : cNum(ref, row.valC, s, fJ));
+
+        rowsXml.push(`<row r="${r}" ht="${ht}" customHeight="1">${descHtml}${colGHtml}${colJHtml}</row>`);
+      }
+    });
+
+    // Row 51: Spacer
+    rowsXml.push(`<row r="51" ht="6" customHeight="1"/>`);
+
+    // Row 52: Bordered Remarks Box (A52:L52)
+    const remFull = (report.remark || "").trim() || "-";
+    const remLinesEst = Math.max(1, Math.min(4, Math.ceil((remFull.length + 10) / 96)));
+    const remH = Math.max(26, 10 + remLinesEst * 11);
+    const remHtml = emitSpanCells(52, 0, 11, {
+      font: 9, fill: 2,
+      bL: C_BORDER, bR: C_BORDER, bT: C_BORDER, bB: C_BORDER,
+      hAlign: "left", vAlign: "top", wrap: true, indent: 1
+    }, (ref, s) => cStr(ref, `Remarks: ${remFull}`, s));
+    rowsXml.push(`<row r="52" ht="${remH}" customHeight="1">${remHtml}</row>`);
+
+    // Row 53: Spacer before Signatures
+    rowsXml.push(`<row r="53" ht="10" customHeight="1"/>`);
+
+    // Rows 54-57: Equal-width Boxed Signature Cards matching PDF (1, 2, or 3 cards across A..L)
+    const sigs = (report.signatures || []).slice(0, 3);
+    if (sigs.length > 0) {
+      const ranges = sigs.length === 1
+        ? [[0, 11]]
+        : (sigs.length === 2 ? [[0, 5], [6, 11]] : [[0, 3], [4, 7], [8, 11]]);
+
+      let r54 = "", r55 = "", r56 = "", r57 = "";
+      ranges.forEach(([c1, c2], idx) => {
+        const s = sigs[idx];
+        const mid = Math.floor((c1 + c2) / 2);
+        // Row 54: Top label inside card
+        r54 += emitSpanCells(54, c1, c2, {
+          font: 10, fill: 2, bL: C_BORDER, bR: C_BORDER, bT: C_BORDER, bB: "",
+          hAlign: "left", vAlign: "bottom", indent: 1
+        }, (ref, st) => cStr(ref, s.label || "Signature", st));
+        // Row 55: Signer name
+        r55 += emitSpanCells(55, c1, c2, {
+          font: 11, fill: 2, bL: C_BORDER, bR: C_BORDER, bT: "", bB: "",
+          hAlign: "left", vAlign: "top", indent: 1
+        }, (ref, st) => cStr(ref, s.name || "", st));
+        // Row 56: Open white signing space
+        r56 += emitSpanCells(56, c1, c2, {
+          font: 10, fill: 2, bL: C_BORDER, bR: C_BORDER, bT: "", bB: "",
+          hAlign: "left"
+        }, (ref, st) => cEmpty(ref, st));
+        // Row 57: Bottom divider line + "Signature" (left) & Date (right)
+        r57 += emitSpanCells(57, c1, mid, {
+          font: 12, fill: 2, bL: C_BORDER, bR: "", bT: C_BORDER, bB: C_BORDER,
+          hAlign: "left", vAlign: "center", indent: 1
+        }, (ref, st) => cStr(ref, "Signature", st));
+        r57 += emitSpanCells(57, mid + 1, c2, {
+          font: 12, fill: 2, bL: "", bR: C_BORDER, bT: C_BORDER, bB: C_BORDER,
+          hAlign: "right", vAlign: "center", indent: 1
+        }, (ref, st) => cStr(ref, s.date || "", st));
+      });
+      rowsXml.push(`<row r="54" ht="14" customHeight="1">${r54}</row>`);
+      rowsXml.push(`<row r="55" ht="13" customHeight="1">${r55}</row>`);
+      rowsXml.push(`<row r="56" ht="20" customHeight="1">${r56}</row>`);
+      rowsXml.push(`<row r="57" ht="15" customHeight="1">${r57}</row>`);
+    }
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="4">
+    <numFmt numFmtId="164" formatCode="#,##0.00"/>
+    <numFmt numFmtId="165" formatCode="#,##0.000"/>
+    <numFmt numFmtId="166" formatCode="#,##0.0000"/>
+    <numFmt numFmtId="167" formatCode="#,##0.0"/>
+  </numFmts>
+  <fonts count="${fonts.length}">${fonts.join("")}</fonts>
+  <fills count="${fills.length}">${fills.join("")}</fills>
+  <borders count="${borders.length}">${borders.join("")}</borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs>
+</styleSheet>`;
+
+    const lastRow = sigs.length > 0 ? 57 : 52;
+    const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <dimension ref="A1:L${lastRow}"/>
+  <sheetViews><sheetView tabSelected="1" showGridLines="0" workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="14"/>
+  <cols>
+    <col min="1" max="12" width="10.58" customWidth="1"/>
+  </cols>
+  <sheetData>${rowsXml.join("")}</sheetData>
+  <mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>
+  <printOptions horizontalCentered="1" verticalCentered="0" gridLines="0"/>
+  <pageMargins left="0.28" right="0.28" top="0.24" bottom="0.34" header="0.1" footer="0.14"/>
+  <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>
+  <headerFooter><oddFooter>&amp;R&amp;"Arial,Regular"&amp;8Page &amp;P of &amp;N</oddFooter></headerFooter>
+</worksheet>`;
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets>
+  <definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">'Report'!$A$1:$L$${lastRow}</definedName></definedNames>
+  <calcPr calcId="191029" fullCalcOnLoad="1"/>
+</workbook>`;
+
+    const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    return createStoredZipBlob([
+      { name: "[Content_Types].xml", data: contentTypesXml },
+      { name: "_rels/.rels", data: rootRelsXml },
+      { name: "xl/workbook.xml", data: wbXml },
+      { name: "xl/_rels/workbook.xml.rels", data: wbRelsXml },
+      { name: "xl/styles.xml", data: stylesXml },
+      { name: "xl/worksheets/sheet1.xml", data: sheetXml }
+    ], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+
+  async function exportSurveyXlsx(report, fileName) {
+    try {
+      const blob = buildDraftSurveyXlsxBlob(report);
+      if (window.AndroidBridge && typeof window.AndroidBridge.exportXlsxFile === "function") {
+        const b64 = await blobToBase64(blob);
+        window.AndroidBridge.exportXlsxFile(b64, fileName);
+        return;
+      }
+      const ok = await shareOrDownloadBlob(blob, fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      if (ok) showToast(`Exported ${fileName}`);
+    } catch (err) {
+      showToast("Excel export failed: " + (err && err.message ? err.message : "Unknown error"));
     }
   }
 
@@ -7910,6 +8891,252 @@
     };
   }
 
+  // ==================== BREADTH AT DRAFT MARKS & ONE-SIDE LIST RESOLUTION ====================
+  function parseBreadthTableRows() {
+    const arr = Array.isArray(state.breadthTable) ? state.breadthTable : [];
+    return arr
+      .map((r) => ({
+        draft: num(r && r.draft),
+        fwd: num(r && r.fwd),
+        aft: num(r && r.aft)
+      }))
+      .filter((r) => Number.isFinite(r.draft) && r.draft >= 0 && ((Number.isFinite(r.fwd) && r.fwd > 0) || (Number.isFinite(r.aft) && r.aft > 0)))
+      .sort((a, b) => a.draft - b.draft);
+  }
+
+  function interpBreadthAtMark(station, draftVal) {
+    const bMid = num(state.v_breadth);
+    const validMid = Number.isFinite(bMid) && bMid > 0 ? bMid : NaN;
+    if (station === "mid") {
+      return { breadth: validMid, source: Number.isFinite(validMid) ? "mid" : "missing" };
+    }
+    const key = station === "fwd" ? "fwd" : "aft";
+    const rows = parseBreadthTableRows().filter((r) => Number.isFinite(r[key]) && r[key] > 0);
+    if (!rows.length) {
+      return { breadth: validMid, source: Number.isFinite(validMid) ? "mid-fallback" : "missing" };
+    }
+    if (rows.length === 1 || !Number.isFinite(draftVal)) {
+      return { breadth: rows[0][key], source: "table-const" };
+    }
+    if (draftVal <= rows[0].draft) {
+      return { breadth: rows[0][key], source: "table-clamp" };
+    }
+    const last = rows[rows.length - 1];
+    if (draftVal >= last.draft) {
+      return { breadth: last[key], source: "table-clamp" };
+    }
+    for (let i = 0; i < rows.length - 1; i++) {
+      const r0 = rows[i], r1 = rows[i + 1];
+      if (draftVal >= r0.draft && draftVal <= r1.draft) {
+        const span = r1.draft - r0.draft;
+        if (span <= 1e-9) return { breadth: r0[key], source: "table" };
+        const f = (draftVal - r0.draft) / span;
+        return { breadth: r0[key] + f * (r1[key] - r0[key]), source: "table" };
+      }
+    }
+    return { breadth: last[key], source: "table" };
+  }
+
+  function resolveStageDrafts(sv) {
+    const readSide = ["both", "port", "stbd"].includes(sv && sv.readSide) ? sv.readSide : "both";
+    const listMode = (sv && sv.listMode === "cm") ? "cm" : "deg";
+    const listDir = ["port", "even", "stbd"].includes(sv && sv.listDir) ? sv.listDir : "even";
+    const rawListStr = String((sv && sv.listVal) || "").trim();
+    const rawListNum = num(rawListStr);
+    const hasExplicitList = listDir !== "even" && Number.isFinite(rawListNum) && Math.abs(rawListNum) > 0;
+    const bMid = num(state.v_breadth);
+    const hasBMid = Number.isFinite(bMid) && bMid > 0;
+
+    // dirSign: +1 = Stbd deeper (list to Stbd), -1 = Port deeper (list to Port), 0 = Even
+    const dirSign = listDir === "stbd" ? 1 : (listDir === "port" ? -1 : 0);
+    const mag = Number.isFinite(rawListNum) ? Math.abs(rawListNum) : 0;
+
+    let tanTheta = 0;
+    let listDeg = 0;
+    let midDiffCm = 0;
+    let listError = "";
+
+    if (dirSign !== 0 && mag > 0) {
+      if (listMode === "deg") {
+        if (mag >= 45) {
+          listError = "List angle must be less than 45°.";
+        } else {
+          listDeg = mag;
+          tanTheta = Math.tan((mag * Math.PI) / 180.0);
+          midDiffCm = hasBMid ? (bMid * tanTheta * 100.0) : NaN;
+        }
+      } else {
+        if (!hasBMid) {
+          listError = "Enter Breadth at Midship (m) in Edit Vessel to use Midship Δ (cm).";
+        } else {
+          midDiffCm = mag;
+          tanTheta = (mag / 100.0) / bMid;
+          listDeg = Math.atan(tanTheta) * (180.0 / Math.PI);
+          if (listDeg >= 45) listError = "Midship Δ (cm) implies list >= 45°.";
+        }
+      }
+    }
+
+    const resolveStation = (st, pKey, sKey) => {
+      const pRaw = num(sv && sv[pKey]);
+      const sRaw = num(sv && sv[sKey]);
+      const pOk = Number.isFinite(pRaw) && pRaw > 0;
+      const sOk = Number.isFinite(sRaw) && sRaw > 0;
+
+      // Determine whether Port or Stbd should be calculated
+      let calcSide = null; // "port" | "stbd" | null
+      let locked = false;
+      if (readSide === "port") {
+        calcSide = "stbd";
+        locked = true;
+      } else if (readSide === "stbd") {
+        calcSide = "port";
+        locked = true;
+      } else if (hasExplicitList) {
+        if (pOk && !sOk) calcSide = "stbd";
+        else if (sOk && !pOk) calcSide = "port";
+      }
+
+      if (!calcSide) {
+        return {
+          p: pOk ? pRaw : NaN,
+          s: sOk ? sRaw : NaN,
+          pCalc: false,
+          sCalc: false,
+          pLocked: false,
+          sLocked: false,
+          breadth: NaN,
+          bSource: "",
+          error: ""
+        };
+      }
+
+      const readVal = calcSide === "stbd" ? pRaw : sRaw;
+      const readOk = calcSide === "stbd" ? pOk : sOk;
+      if (!readOk) {
+        return {
+          p: calcSide === "port" ? NaN : pRaw,
+          s: calcSide === "stbd" ? NaN : sRaw,
+          pCalc: false,
+          sCalc: false,
+          pLocked: locked && calcSide === "port",
+          sLocked: locked && calcSide === "stbd",
+          breadth: NaN,
+          bSource: "",
+          error: ""
+        };
+      }
+
+      if (listError) {
+        return {
+          p: calcSide === "port" ? NaN : pRaw,
+          s: calcSide === "stbd" ? NaN : sRaw,
+          pCalc: false,
+          sCalc: false,
+          pLocked: locked && calcSide === "port",
+          sLocked: locked && calcSide === "stbd",
+          breadth: NaN,
+          bSource: "",
+          error: listError
+        };
+      }
+
+      // If calcSide === "stbd": stbd = port + dirSign * B * tan(theta)
+      // If calcSide === "port": port = stbd - dirSign * B * tan(theta)
+      const deltaSign = calcSide === "stbd" ? dirSign : -dirSign;
+      let estMean = readVal;
+      let usedB = NaN;
+      let bSource = "missing";
+      let calcVal = readVal;
+
+      if (tanTheta > 0) {
+        for (let iter = 0; iter < 3; iter++) {
+          const info = interpBreadthAtMark(st, estMean);
+          usedB = info.breadth;
+          bSource = info.source;
+          if (!(Number.isFinite(usedB) && usedB > 0)) break;
+          calcVal = readVal + deltaSign * usedB * tanTheta;
+          estMean = (readVal + calcVal) / 2.0;
+        }
+        if (!(Number.isFinite(usedB) && usedB > 0)) {
+          return {
+            p: calcSide === "port" ? NaN : pRaw,
+            s: calcSide === "stbd" ? NaN : sRaw,
+            pCalc: false,
+            sCalc: false,
+            pLocked: locked && calcSide === "port",
+            sLocked: locked && calcSide === "stbd",
+            breadth: NaN,
+            bSource: "missing",
+            error: "Enter Breadth at Midship (or FWD/AFT table) in Edit Vessel to calculate opposite-side draft."
+          };
+        }
+      } else {
+        const info = interpBreadthAtMark(st, readVal);
+        usedB = info.breadth;
+        bSource = info.source;
+        calcVal = readVal;
+      }
+
+      if (!(Number.isFinite(calcVal) && calcVal > 0)) {
+        return {
+          p: calcSide === "port" ? NaN : pRaw,
+          s: calcSide === "stbd" ? NaN : sRaw,
+          pCalc: false,
+          sCalc: false,
+          pLocked: locked && calcSide === "port",
+          sLocked: locked && calcSide === "stbd",
+          breadth: usedB,
+          bSource,
+          error: "Calculated opposite-side draft is <= 0 m. Check List angle or Breadth."
+        };
+      }
+
+      return {
+        p: calcSide === "port" ? calcVal : readVal,
+        s: calcSide === "stbd" ? calcVal : readVal,
+        pCalc: calcSide === "port",
+        sCalc: calcSide === "stbd",
+        pLocked: locked && calcSide === "port",
+        sLocked: locked && calcSide === "stbd",
+        breadth: usedB,
+        bSource,
+        error: ""
+      };
+    };
+
+    const fwd = resolveStation("fwd", "fp", "fs");
+    const mid = resolveStation("mid", "mp", "ms");
+    const aft = resolveStation("aft", "ap", "as");
+
+    const anyCalc = fwd.pCalc || fwd.sCalc || mid.pCalc || mid.sCalc || aft.pCalc || aft.sCalc;
+    const firstErr = listError || fwd.error || mid.error || aft.error || "";
+
+    // Inferred list from Midship P/S readings (helpful reference in Both mode)
+    let inferred = null;
+    if (hasBMid && Number.isFinite(mid.p) && Number.isFinite(mid.s) && !mid.pCalc && !mid.sCalc) {
+      const diffM = mid.s - mid.p;
+      const absM = Math.abs(diffM);
+      inferred = {
+        dir: absM < 0.0005 ? "Even" : (diffM > 0 ? "Stbd" : "Port"),
+        cm: absM * 100.0,
+        deg: Math.atan(absM / bMid) * (180.0 / Math.PI)
+      };
+    }
+
+    return {
+      readSide, listMode, listDir, listDeg, midDiffCm, tanTheta, dirSign,
+      bMid: hasBMid ? bMid : NaN,
+      fwd, mid, aft,
+      fp: fwd.p, fs: fwd.s,
+      mp: mid.p, ms: mid.s,
+      ap: aft.p, as: aft.s,
+      anyCalc,
+      error: firstErr,
+      inferred
+    };
+  }
+
   function computeSurveyStage(stageIdx) {
     const sv = state.surveys[stageIdx];
     const lbp = num(state.s_lbp);
@@ -7951,9 +9178,18 @@
       }
     }
 
-    const ap = num(sv.ap), as = num(sv.as), mp = num(sv.mp), ms = num(sv.ms), fp = num(sv.fp), fs = num(sv.fs);
+    const resolved = resolveStageDrafts(sv);
+    if (resolved.error) {
+      return { valid: false, resolved, error: resolved.error };
+    }
+    const ap = resolved.ap, as = resolved.as, mp = resolved.mp, ms = resolved.ms, fp = resolved.fp, fs = resolved.fs;
     if (![ap, as, mp, ms, fp, fs].every((v) => Number.isFinite(v) && v > 0)) {
-      return { valid: false, error: "Enter all 6 observed draughts (> 0 m)." };
+      const missingMsg = resolved.readSide === "port"
+        ? "Enter all 3 Port observed draughts (> 0 m)."
+        : (resolved.readSide === "stbd"
+            ? "Enter all 3 Starboard observed draughts (> 0 m)."
+            : "Enter all 6 observed draughts (> 0 m).");
+      return { valid: false, resolved, error: missingMsg };
     }
 
     const aftObs = (ap + as) / 2.0;
@@ -7982,7 +9218,8 @@
 
     const geom = {
       lbp, lbm, aftObs, midObs, fwdObs, aftCorr, midCorr, fwdCorr,
-      aft, mid, fwd, apparentTrim, trueTrim, meanOfMeans, quarterMean, hogSag, lookupDraft
+      aft, mid, fwd, endMean, apparentTrim, trueTrim, meanOfMeans, quarterMean, hogSag, lookupDraft,
+      resolved
     };
 
     let disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean = NaN, dmz = NaN, hydroNote = "", manualInfo = null;
@@ -8849,6 +10086,15 @@
     $("marksChevron").textContent = state.showMarksSection ? "⌄" : "›";
     $("marksSummarySub").textContent = `Set B (${state.marks.fB || "—"}/${state.marks.mB || "—"}/${state.marks.aB || "—"}m) • LBM A/B`;
 
+    $("breadthCardBody").classList.toggle("hidden", !state.showBreadthSection);
+    $("breadthChevron").textContent = state.showBreadthSection ? "⌄" : "›";
+    const btRows = parseBreadthTableRows();
+    const bMidTxt = Number.isFinite(num(state.v_breadth)) && num(state.v_breadth) > 0 ? `Mid ${state.v_breadth} m` : "Mid not set";
+    $("breadthSummarySub").textContent = btRows.length
+      ? `${btRows.length} draft row${btRows.length > 1 ? "s" : ""} (${fmt(btRows[0].draft, 1)}–${fmt(btRows[btRows.length - 1].draft, 1)} m) • ${bMidTxt}`
+      : `Using ${bMidTxt} as default • Tap to add FWD/AFT table`;
+    renderBreadthTableRows();
+
     $("lcgCardBody").classList.toggle("hidden", !state.showLcgSection);
     $("lcgChevron").textContent = state.showLcgSection ? "⌄" : "›";
     $("lcgSummarySub").textContent = state.showLcgSection
@@ -8933,6 +10179,26 @@
     $("hydroTableBody").innerHTML = htmlParts.join("");
   }
 
+  function renderBreadthTableRows() {
+    const tbody = $("breadthTableBody");
+    if (!tbody) return;
+    if (!state.showBreadthSection) {
+      tbody.innerHTML = "";
+      return;
+    }
+    const rows = Array.isArray(state.breadthTable) ? state.breadthTable : [];
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="padding:12px 8px;color:var(--text-muted);font-size:11.5px;text-align:center">No FWD/AFT rows — using Midship Breadth as default. Tap <strong>+ Add Row</strong> or <strong>Paste CSV</strong>.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map((r, idx) => `<tr>
+      <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" aria-label="Row ${idx + 1} draft (m)" data-btidx="${idx}" data-btfield="draft" value="${esc(r.draft || "")}" placeholder="Draft" /></td>
+      <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" aria-label="Row ${idx + 1} FWD breadth (m)" data-btidx="${idx}" data-btfield="fwd" value="${esc(r.fwd || "")}" placeholder="${esc(state.v_breadth || "Mid")}" /></td>
+      <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" aria-label="Row ${idx + 1} AFT breadth (m)" data-btidx="${idx}" data-btfield="aft" value="${esc(r.aft || "")}" placeholder="${esc(state.v_breadth || "Mid")}" /></td>
+      <td><button type="button" class="sm-btn danger" data-delbt="${idx}" title="Remove row" aria-label="Remove breadth row ${idx + 1}">×</button></td>
+    </tr>`).join("");
+  }
+
   // ==================== RENDER TAB 1 (SURVEY) & TAB 2 (DEDUCTIBLES) ====================
   function activeSurveyIdx() {
     const n = Number(state.surveySub);
@@ -8950,9 +10216,33 @@
     if ($("svDraftsStageBadge")) $("svDraftsStageBadge").textContent = stageLbl;
     if ($("svDeductStageBadge")) $("svDeductStageBadge").textContent = stageLbl;
 
-    // Sync inputs without disrupting focused field
+    // Sync non-draft inputs without disrupting focused field
+    const rd = (res && res.geom && res.geom.resolved) || (res && res.resolved) || resolveStageDrafts(sv);
+
+    // Sync Read Side & List controls
+    const setMiniSeg = (rootId, val) => {
+      const root = $(rootId);
+      if (!root) return;
+      root.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === val);
+      });
+    };
+    setMiniSeg("svReadSideSeg", rd.readSide);
+    setMiniSeg("svListDirSeg", rd.listDir);
+    setMiniSeg("svListModeSeg", rd.listMode);
+    const listInp = $("sv_listVal");
+    const listWrap = $("svListValWrap");
+    if (listInp && listWrap) {
+      const isEven = rd.listDir === "even";
+      listInp.disabled = isEven;
+      listWrap.classList.toggle("is-disabled", isEven);
+      listInp.placeholder = rd.listMode === "cm" ? "cm" : "0.0°";
+      if (document.activeElement !== listInp && listInp.value !== String(sv.listVal || "")) {
+        listInp.value = String(sv.listVal || "");
+      }
+    }
+
     const map = {
-      sv_ap: sv.ap, sv_as: sv.as, sv_mp: sv.mp, sv_ms: sv.ms, sv_fp: sv.fp, sv_fs: sv.fs,
       sv_dens: sv.dens,
       sv_mStep: sv.mStep,
       sv_mDraftLo: sv.mDraftLo, sv_mDraftHi: sv.mDraftHi,
@@ -8973,13 +10263,86 @@
       }
     });
 
-    // Live Observed Means inside the ship hull
-    const fwdM = (num(sv.fp) + num(sv.fs)) / 2.0;
-    const midM = (num(sv.mp) + num(sv.ms)) / 2.0;
-    const aftM = (num(sv.ap) + num(sv.as)) / 2.0;
+    // Sync the 6 draft inputs with locked-calculated (Port/Stbd only) and auto-calculated (Both mode) states
+    const draftCells = [
+      { id: "sv_fp", boxId: "sv_fp_box", key: "fp", stObj: rd.fwd, side: "p" },
+      { id: "sv_fs", boxId: "sv_fs_box", key: "fs", stObj: rd.fwd, side: "s" },
+      { id: "sv_mp", boxId: "sv_mp_box", key: "mp", stObj: rd.mid, side: "p" },
+      { id: "sv_ms", boxId: "sv_ms_box", key: "ms", stObj: rd.mid, side: "s" },
+      { id: "sv_ap", boxId: "sv_ap_box", key: "ap", stObj: rd.aft, side: "p" },
+      { id: "sv_as", boxId: "sv_as_box", key: "as", stObj: rd.aft, side: "s" }
+    ];
+    draftCells.forEach((c) => {
+      const el = $(c.id);
+      const box = $(c.boxId);
+      if (!el || !box) return;
+      const isLocked = c.side === "p" ? c.stObj.pLocked : c.stObj.sLocked;
+      const isCalc = c.side === "p" ? c.stObj.pCalc : c.stObj.sCalc;
+      const valNum = c.side === "p" ? c.stObj.p : c.stObj.s;
+
+      box.classList.toggle("is-calc", isLocked);
+      box.classList.toggle("is-calc-auto", !isLocked && isCalc);
+
+      if (isLocked) {
+        el.readOnly = true;
+        el.tabIndex = -1;
+        el.placeholder = "calc";
+        const dispVal = (isCalc && Number.isFinite(valNum)) ? valNum.toFixed(3) : "";
+        if (el.value !== dispVal) el.value = dispVal;
+      } else {
+        el.readOnly = false;
+        el.tabIndex = 0;
+        if (isCalc && Number.isFinite(valNum)) {
+          el.placeholder = valNum.toFixed(3);
+          if (document.activeElement !== el && el.value !== "") el.value = "";
+        } else {
+          el.placeholder = "0.000";
+          if (document.activeElement !== el && el.value !== String(sv[c.key] || "")) {
+            el.value = String(sv[c.key] || "");
+          }
+        }
+      }
+    });
+
+    // Live Observed Means inside the ship hull (from resolved read + calculated drafts)
+    const fwdM = (Number.isFinite(rd.fp) && Number.isFinite(rd.fs)) ? (rd.fp + rd.fs) / 2.0 : NaN;
+    const midM = (Number.isFinite(rd.mp) && Number.isFinite(rd.ms)) ? (rd.mp + rd.ms) / 2.0 : NaN;
+    const aftM = (Number.isFinite(rd.ap) && Number.isFinite(rd.as)) ? (rd.ap + rd.as) / 2.0 : NaN;
     $("sv_mean_fwd").textContent = Number.isFinite(fwdM) ? `${fwdM.toFixed(3)} m` : "—";
     $("sv_mean_mid").textContent = Number.isFinite(midM) ? `${midM.toFixed(3)} m` : "—";
     $("sv_mean_aft").textContent = Number.isFinite(aftM) ? `${aftM.toFixed(3)} m` : "—";
+
+    // Live List & Interpolated Breadth info strip under the hull diagram
+    const infoEl = $("svListInfoStrip");
+    if (infoEl) {
+      if (rd.error) {
+        infoEl.textContent = rd.error;
+        infoEl.className = "sv-list-info show is-warn";
+      } else if (rd.anyCalc || rd.readSide !== "both" || (rd.listDir !== "even" && rd.tanTheta > 0)) {
+        const dirTxt = rd.dirSign === 0 ? "0.00° Even" : `${rd.listDeg.toFixed(2)}° ${rd.dirSign > 0 ? "Stbd" : "Port"}`;
+        const cmTxt = (rd.dirSign !== 0 && Number.isFinite(rd.midDiffCm)) ? ` (${rd.midDiffCm.toFixed(1)} cm @ Mid)` : "";
+        const bF = Number.isFinite(rd.fwd.breadth) ? rd.fwd.breadth : interpBreadthAtMark("fwd", fwdM).breadth;
+        const bM = Number.isFinite(rd.mid.breadth) ? rd.mid.breadth : rd.bMid;
+        const bA = Number.isFinite(rd.aft.breadth) ? rd.aft.breadth : interpBreadthAtMark("aft", aftM).breadth;
+        const bParts = [];
+        if (Number.isFinite(bF)) bParts.push(`F ${bF.toFixed(2)}`);
+        if (Number.isFinite(bM)) bParts.push(`M ${bM.toFixed(2)}`);
+        if (Number.isFinite(bA)) bParts.push(`A ${bA.toFixed(2)}`);
+        const bTxt = bParts.length ? ` • B: ${bParts.join(" / ")} m` : "";
+        infoEl.textContent = `List: ${dirTxt}${cmTxt}${bTxt}`;
+        infoEl.className = "sv-list-info show";
+      } else if (rd.inferred) {
+        const inf = rd.inferred;
+        const infTxt = inf.dir === "Even"
+          ? `Midship List: 0.00° Even • B_mid ${rd.bMid.toFixed(2)} m`
+          : `Midship List: ${inf.deg.toFixed(2)}° ${inf.dir} (${inf.cm.toFixed(1)} cm) • B_mid ${rd.bMid.toFixed(2)} m`;
+        infoEl.textContent = infTxt;
+        infoEl.className = "sv-list-info show";
+      } else {
+        infoEl.textContent = "";
+        infoEl.className = "sv-list-info";
+      }
+    }
 
     MARK_STATIONS.forEach((st) => {
       const wrap = $("sv_ab_" + st.id);
@@ -8995,53 +10358,6 @@
         b.classList.toggle("active", ok && sv.ab[st.id] === set);
       });
     });
-
-    const availA = MARK_STATIONS.filter((st) => hasMarkOffset(st.id, "A"));
-    const availB = MARK_STATIONS.filter((st) => hasMarkOffset(st.id, "B"));
-    const hasAnyA = availA.length > 0;
-    const hasAnyB = availB.length > 0;
-    const lblAllA = $("sv_ab_all_lblA");
-    const lblAllB = $("sv_ab_all_lblB");
-    if (lblAllA) lblAllA.textContent = (availA.length === 0 || availA.length === 3) ? "Set A" : `Set A (${availA.map((s) => s.label).join("/")})`;
-    if (lblAllB) lblAllB.textContent = (availB.length === 0 || availB.length === 3) ? "Set B" : `Set B (${availB.map((s) => s.label).join("/")})`;
-
-    const selTuple = MARK_STATIONS.map((st) => (hasMarkOffset(st.id, sv.ab[st.id]) ? sv.ab[st.id] : "—"));
-    const allA = hasAnyA
-      && availA.every((st) => sv.ab[st.id] === "A")
-      && MARK_STATIONS.every((st) => !hasMarkOffset(st.id, "B") || sv.ab[st.id] === "A");
-    const allB = hasAnyB
-      && availB.every((st) => sv.ab[st.id] === "B")
-      && MARK_STATIONS.every((st) => (hasMarkOffset(st.id, "B") ? sv.ab[st.id] === "B" : (!hasMarkOffset(st.id, "A") || sv.ab[st.id] === "A")));
-
-    $("sv_ab_all").querySelectorAll("button").forEach((b) => {
-      const set = b.dataset.val;
-      const ok = set === "A" ? hasAnyA : hasAnyB;
-      b.disabled = !ok;
-      b.setAttribute("aria-disabled", ok ? "false" : "true");
-      b.title = ok
-        ? (set === "B" && availB.length < 3
-            ? `Apply Set B to configured stations (${availB.map((s) => s.label).join(", ")})`
-            : `Select Set ${set}`)
-        : `Enter Mark ${set} offset in Vessel Info to enable`;
-      b.classList.toggle("active", ok && ((set === "A" && allA) || (set === "B" && allB)));
-    });
-
-    const allSameEff = selTuple.every((v) => v === selTuple[0] && v !== "—");
-    $("sv_offsetHint").textContent = allSameEff ? "Mark offset:" : `Mixed (${selTuple.join("/")}):`;
-
-    const offsetSub = $("sv_offsetSub");
-    if (offsetSub) {
-      if (!hasAnyB) {
-        offsetSub.textContent = "Set B locked — enter Set B offsets in Vessel Info to enable.";
-        offsetSub.style.display = "block";
-      } else if (availB.length < 3) {
-        const missingB = MARK_STATIONS.filter((st) => !hasMarkOffset(st.id, "B")).map((s) => s.label).join(", ");
-        offsetSub.textContent = `Set B enabled for ${availB.map((s) => s.label).join(", ")} only (${missingB} not entered in Vessel Info).`;
-        offsetSub.style.display = "block";
-      } else {
-        offsetSub.style.display = "none";
-      }
-    }
 
     setSegActive("svHydroModeToggle", sv.hydroMode);
     $("svManualHydroBox").style.display = sv.hydroMode === "manual" ? "flex" : "none";
@@ -9262,6 +10578,9 @@
     state.reportView = "compare";
     state.comparePair = activePair;
     setSegActive("reportTypePill", activePair);
+    const activeOp = state.sv_operation === "Discharging" ? "Discharging" : "Loading";
+    state.sv_operation = activeOp;
+    setSegActive("reportOpPill", activeOp);
 
     const activeDateIdx = getActiveReportDateIdx();
     const dateLabels = ["REPORT DATE (INITIAL SURVEY)", "REPORT DATE (INTERMEDIATE SURVEY)", "REPORT DATE (FINAL SURVEY)"];
@@ -9271,6 +10590,8 @@
       const el = $(id);
       if (el && document.activeElement !== el && el.value !== String(val || "")) el.value = String(val || "");
     };
+    syncField("rep_pol", state.v_pol);
+    syncField("rep_pod", state.v_pod);
     syncField("rep_port", state.v_port);
     const svDateVal = state.surveys[activeDateIdx].date || "";
     syncField("sv_date", svDateVal);
@@ -9309,49 +10630,62 @@
     const pairEndIdx = activePair === "0-1" ? 1 : 2;
     const endStage = stages[pairEndIdx];
     const endName = pairEndIdx === 1 ? "Intermediate" : "Final";
-    const cargoDiff = (s0 && s0.valid && endStage && endStage.valid) ? (endStage.netDisp - s0.netDisp) : NaN;
-    const cargoLabel = Number.isFinite(cargoDiff)
-      ? (cargoDiff >= 0 ? "CARGO LOADED" : "CARGO DISCHARGED")
-      : "CARGO CHANGE";
+    const cargoDiffRaw = (s0 && s0.valid && endStage && endStage.valid) ? (endStage.netDisp - s0.netDisp) : NaN;
+    const cargoOpVal = Number.isFinite(cargoDiffRaw)
+      ? (activeOp === "Discharging" ? (s0.netDisp - endStage.netDisp) : cargoDiffRaw)
+      : NaN;
+    const cargoDiff = cargoDiffRaw;
+    const cargoLabel = activeOp === "Discharging" ? "CARGO DISCHARGED" : "CARGO LOADED";
 
     const hasKeelReport = safeOptNum(state.v_keel, 0) > 1e-6;
-    const remLbl = calc.isDischarging ? "Remaining to Discharge" : "Remaining to Load";
-    const doneLbl = calc.isDischarging ? "Discharged" : "Loaded";
+    const remLbl = activeOp === "Discharging" ? "Remaining to Discharge" : "Remaining to Load";
+    const doneLbl = activeOp === "Discharging" ? "Discharged" : "Loaded";
 
     const val = (st, fn) => (st && st.valid ? fn(st) : "—");
     const endColHdr = pairEndIdx === 1 ? "INTERM." : "FINAL";
+    const repLs = num(state.v_lightship);
+    const hasRepLs = Number.isFinite(repLs) && repLs > 0;
+    const repAutoConst = (activeOp === "Loading" && s0 && s0.valid && hasRepLs)
+      ? (s0.netDisp - repLs)
+      : ((activeOp === "Discharging" && endStage && endStage.valid && hasRepLs)
+          ? (endStage.netDisp - repLs)
+          : num(state.v_constant));
+    const repCob = (st) => (st && st.valid && hasRepLs && Number.isFinite(repAutoConst))
+      ? fmtComma(st.netDisp - repLs - repAutoConst, 2)
+      : "—";
     const rows = [
       ["Survey Date", val(s0, (s) => s.date || "—"), val(endStage, (s) => s.date || "—")],
-      ["Draft at FP (m)", val(s0, (s) => fmt(s.geom.fwd, 4)), val(endStage, (s) => fmt(s.geom.fwd, 4))],
-      ["Draft at MP (m)", val(s0, (s) => fmt(s.geom.mid, 4)), val(endStage, (s) => fmt(s.geom.mid, 4))],
-      ["Draft at AP (m)", val(s0, (s) => fmt(s.geom.aft, 4)), val(endStage, (s) => fmt(s.geom.aft, 4))],
-      ["Quarter Mean (m)", val(s0, (s) => fmt(s.geom.quarterMean, 4)), val(endStage, (s) => fmt(s.geom.quarterMean, 4))],
-      ...(hasKeelReport ? [["Lookup Draft (QM − Keel, m)", val(s0, (s) => fmt(s.geom.lookupDraft, 4)), val(endStage, (s) => fmt(s.geom.lookupDraft, 4))]] : []),
-      ["Actual Trim (m)", val(s0, (s) => fmtSigned(s.geom.trueTrim, 4)), val(endStage, (s) => fmtSigned(s.geom.trueTrim, 4))],
-      ["Mean Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 1)), val(endStage, (s) => fmtComma(s.hydro.disp, 1))],
-      ["LCF ⊗ +Aft (m)", val(s0, (s) => fmtSigned(s.hydro.lcfSurvey, 2)), val(endStage, (s) => fmtSigned(s.hydro.lcfSurvey, 2))],
+      ["Corrected Fwd (m)", val(s0, (s) => fmt(s.geom.fwd, 3)), val(endStage, (s) => fmt(s.geom.fwd, 3))],
+      ["Corrected Aft (m)", val(s0, (s) => fmt(s.geom.aft, 3)), val(endStage, (s) => fmt(s.geom.aft, 3))],
+      ["Corrected Mid (m)", val(s0, (s) => fmt(s.geom.mid, 3)), val(endStage, (s) => fmt(s.geom.mid, 3))],
+      ["Hog (−) / Sag (+) cm", val(s0, (s) => fmt(s.geom.hogSag * 100, 1)), val(endStage, (s) => fmt(s.geom.hogSag * 100, 1))],
+      ...(hasKeelReport ? [["Keel Correction (m)", fmt(safeOptNum(state.v_keel, 0), 3), fmt(safeOptNum(state.v_keel, 0), 3)]] : []),
+      ["Quarter Mean MMC (m)", val(s0, (s) => fmt(s.geom.lookupDraft, 3)), val(endStage, (s) => fmt(s.geom.lookupDraft, 3))],
+      ["True Trim (m)", val(s0, (s) => fmt(s.geom.trueTrim, 3)), val(endStage, (s) => fmt(s.geom.trueTrim, 3))],
+      ["Corresp. Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 2)), val(endStage, (s) => fmtComma(s.hydro.disp, 2))],
+      ["LCF +aft (m)", val(s0, (s) => fmt(s.hydro.lcfSurvey, 3)), val(endStage, (s) => fmt(s.hydro.lcfSurvey, 3))],
       ["TPC (t/cm)", val(s0, (s) => fmt(s.hydro.tpc, 2)), val(endStage, (s) => fmt(s.hydro.tpc, 2))],
       ["MTC +0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctP, 1)), val(endStage, (s) => fmtComma(s.hydro.mctP, 1))],
-      ["MTC -0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctM, 1)), val(endStage, (s) => fmtComma(s.hydro.mctM, 1))],
-      ["Diff of MTC (±0.5)", val(s0, (s) => fmt(s.hydro.dmz, 1)), val(endStage, (s) => fmt(s.hydro.dmz, 1))],
-      ["1st Trim Corr (mt)", val(s0, (s) => fmtSigned(s.firstTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.firstTrimCorr, 1))],
-      ["2nd Trim Corr (mt)", val(s0, (s) => fmtSigned(s.secondTrimCorr, 1)), val(endStage, (s) => fmtSigned(s.secondTrimCorr, 1))],
-      ["Trim-Corr Disp (mt)", val(s0, (s) => fmtComma(s.trimCorrDisp, 1)), val(endStage, (s) => fmtComma(s.trimCorrDisp, 1))],
-      ["Density Corr (mt)", val(s0, (s) => fmtSigned(s.densityCorr, 1)), val(endStage, (s) => fmtSigned(s.densityCorr, 1))],
-      ["Final Disp (mt)", val(s0, (s) => fmtComma(s.correctedDisp, 1)), val(endStage, (s) => fmtComma(s.correctedDisp, 1))],
-      ["Deductibles (mt)", val(s0, (s) => fmtComma(s.deductions.total, 1)), val(endStage, (s) => fmtComma(s.deductions.total, 1))],
-      ["Net Disp (mt)", val(s0, (s) => fmtComma(s.netDisp, 1)), val(endStage, (s) => fmtComma(s.netDisp, 1)), true],
-      ["Deadweight (mt)", val(s0, (s) => fmtComma(s.dwt, 1)), val(endStage, (s) => fmtComma(s.dwt, 1))],
-      ["Cargo Est. (mt)", val(s0, (s) => fmtComma(s.cargoOnBoard, 1)), val(endStage, (s) => fmtComma(s.cargoOnBoard, 1))]
+      ["MTC −0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctM, 1)), val(endStage, (s) => fmtComma(s.hydro.mctM, 1))],
+      ["1st Trim Corr (mt)", val(s0, (s) => fmtComma(s.firstTrimCorr, 2)), val(endStage, (s) => fmtComma(s.firstTrimCorr, 2))],
+      ["2nd Trim Corr (mt)", val(s0, (s) => fmtComma(s.secondTrimCorr, 2)), val(endStage, (s) => fmtComma(s.secondTrimCorr, 2))],
+      ["Disp. Corr. Trim (mt)", val(s0, (s) => fmtComma(s.trimCorrDisp, 2)), val(endStage, (s) => fmtComma(s.trimCorrDisp, 2))],
+      ["Density Corr (mt)", val(s0, (s) => fmtComma(s.densityCorr, 2)), val(endStage, (s) => fmtComma(s.densityCorr, 2))],
+      ["Final Disp (mt)", val(s0, (s) => fmtComma(s.correctedDisp, 2)), val(endStage, (s) => fmtComma(s.correctedDisp, 2))],
+      ["Total Deductibles (mt)", val(s0, (s) => fmtComma(s.deductions.total, 2)), val(endStage, (s) => fmtComma(s.deductions.total, 2))],
+      ["Net Displacement (mt)", val(s0, (s) => fmtComma(s.netDisp, 2)), val(endStage, (s) => fmtComma(s.netDisp, 2)), true],
+      ["Constant (Auto, mt)", Number.isFinite(repAutoConst) ? fmtComma(repAutoConst, 2) : "—", Number.isFinite(repAutoConst) ? fmtComma(repAutoConst, 2) : "—"],
+      ["Cargo on Board (mt)", repCob(s0), repCob(endStage)]
     ];
 
+    const cargoLtVal = Number.isFinite(cargoOpVal) ? (cargoOpVal / 1.0160469088) : NaN;
     $("reportSummaryWrap").innerHTML = `
       <div class="pad-x stack-8" style="margin-bottom:8px">
         <div class="kpi-grid" style="margin-bottom:0">
           <div class="kpi-box">
             <div class="kpi-lbl">${cargoLabel}</div>
-            <div class="kpi-val">${Number.isFinite(cargoDiff) ? fmtComma(Math.abs(cargoDiff), 2) + " mt" : "—"}</div>
-            <div class="kpi-sub">${endName} Net − Initial Net</div>
+            <div class="kpi-val">${Number.isFinite(cargoOpVal) ? fmtComma(cargoOpVal, 2) + " mt" : "—"}</div>
+            <div class="kpi-sub">${Number.isFinite(cargoLtVal) ? `${fmtComma(cargoLtVal, 2)} LT • ` : ""}${activeOp === "Discharging" ? `Initial − ${endName} Net` : `${endName} − Initial Net`}</div>
           </div>
           <div class="kpi-box amber">
             <div class="kpi-lbl">${remLbl}</div>
@@ -9453,11 +10787,8 @@
     ];
 
     // Observed Draft Readings table (Correction = perpendicular draft − observed mean draft)
-    const obsFmt = (v) => { const n = num(v); return Number.isFinite(n) ? n.toFixed(4) : "-"; };
-    const obsMean = (p, s) => {
-      const a = num(p), b = num(s);
-      return (Number.isFinite(a) && Number.isFinite(b)) ? ((a + b) / 2.0).toFixed(4) : "-";
-    };
+    const obsFmtVal = (v, isCalc) => (Number.isFinite(v) ? `${v.toFixed(4)}${isCalc ? "*" : ""}` : "-");
+    const obsMeanVal = (a, b) => ((Number.isFinite(a) && Number.isFinite(b)) ? ((a + b) / 2.0).toFixed(4) : "-");
     const obsCorr = (st, key) => {
       const v = st && st.geom ? st.geom[key] : NaN;
       if (!Number.isFinite(v)) return "-";
@@ -9468,26 +10799,37 @@
     const svB = state.surveys[pairEndIdx];
     const stA = isCompare ? s0 : (calc.stages[stageIdx] || s0);
     const stB = sEnd;
+    const rdA = (stA && stA.geom && stA.geom.resolved) || (stA && stA.resolved) || resolveStageDrafts(svA);
+    const rdB = (stB && stB.geom && stB.geom.resolved) || (stB && stB.resolved) || resolveStageDrafts(svB);
     const observedRows = [
       {
         station: "FWD",
-        initPort: obsFmt(svA.fp), initStbd: obsFmt(svA.fs), initMean: obsMean(svA.fp, svA.fs), initCorr: obsCorr(stA, "fwdCorr"),
-        endPort: obsFmt(svB.fp), endStbd: obsFmt(svB.fs), endMean: obsMean(svB.fp, svB.fs), endCorr: obsCorr(stB, "fwdCorr")
+        initPort: obsFmtVal(rdA.fp, rdA.fwd.pCalc), initStbd: obsFmtVal(rdA.fs, rdA.fwd.sCalc), initMean: obsMeanVal(rdA.fp, rdA.fs), initCorr: obsCorr(stA, "fwdCorr"),
+        endPort: obsFmtVal(rdB.fp, rdB.fwd.pCalc), endStbd: obsFmtVal(rdB.fs, rdB.fwd.sCalc), endMean: obsMeanVal(rdB.fp, rdB.fs), endCorr: obsCorr(stB, "fwdCorr")
       },
       {
         station: "MID",
-        initPort: obsFmt(svA.mp), initStbd: obsFmt(svA.ms), initMean: obsMean(svA.mp, svA.ms), initCorr: obsCorr(stA, "midCorr"),
-        endPort: obsFmt(svB.mp), endStbd: obsFmt(svB.ms), endMean: obsMean(svB.mp, svB.ms), endCorr: obsCorr(stB, "midCorr")
+        initPort: obsFmtVal(rdA.mp, rdA.mid.pCalc), initStbd: obsFmtVal(rdA.ms, rdA.mid.sCalc), initMean: obsMeanVal(rdA.mp, rdA.ms), initCorr: obsCorr(stA, "midCorr"),
+        endPort: obsFmtVal(rdB.mp, rdB.mid.pCalc), endStbd: obsFmtVal(rdB.ms, rdB.mid.sCalc), endMean: obsMeanVal(rdB.mp, rdB.ms), endCorr: obsCorr(stB, "midCorr")
       },
       {
         station: "AFT",
-        initPort: obsFmt(svA.ap), initStbd: obsFmt(svA.as), initMean: obsMean(svA.ap, svA.as), initCorr: obsCorr(stA, "aftCorr"),
-        endPort: obsFmt(svB.ap), endStbd: obsFmt(svB.as), endMean: obsMean(svB.ap, svB.as), endCorr: obsCorr(stB, "aftCorr")
+        initPort: obsFmtVal(rdA.ap, rdA.aft.pCalc), initStbd: obsFmtVal(rdA.as, rdA.aft.sCalc), initMean: obsMeanVal(rdA.ap, rdA.as), initCorr: obsCorr(stA, "aftCorr"),
+        endPort: obsFmtVal(rdB.ap, rdB.aft.pCalc), endStbd: obsFmtVal(rdB.as, rdB.aft.sCalc), endMean: obsMeanVal(rdB.ap, rdB.as), endCorr: obsCorr(stB, "aftCorr")
       }
     ];
-    const observedNote = isCompare
+    const formatListCalcNote = (rd, lbl) => {
+      if (!rd || !rd.anyCalc) return "";
+      const dirStr = rd.dirSign === 0 ? "0.00° Even" : `${rd.listDeg.toFixed(2)}° ${rd.dirSign > 0 ? "Stbd" : "Port"}`;
+      return `${lbl ? lbl + ": " : ""}* Calculated from List ${dirStr} & Breadth at marks`;
+    };
+    const listNotes = isCompare
+      ? [formatListCalcNote(rdA, "Initial"), formatListCalcNote(rdB, endFullName)].filter(Boolean)
+      : [formatListCalcNote(rdA, "")].filter(Boolean);
+    const baseOffsetNote = isCompare
       ? `Draft mark offsets — ${formatMarkOffsetNote(svA, "Initial")}  •  ${formatMarkOffsetNote(svB, endFullName)}`
       : formatMarkOffsetNote(svA, "");
+    const observedNote = listNotes.length ? `${baseOffsetNote}  |  ${listNotes.join(" • ")}` : baseOffsetNote;
 
     const fmtDeflShort = (st) => {
       if (!st || !st.valid) return "-";
@@ -9571,6 +10913,7 @@
     }
 
     const remarkText = (state.sv_remark || "").trim();
+    const remarkWithNotes = [remarkText, listNotes.length ? listNotes.join(" • ") : ""].filter(Boolean).join(" | ");
     const sigDate = dEndStr !== "-" ? dEndStr : dInitStr;
     const enabledSigs = state.signatures
       .filter((s) => s.enabled)
@@ -9580,10 +10923,205 @@
         date: sigDate !== "-" ? sigDate : ""
       }));
 
+    // ==================== UNIFIED 3-COLUMN REPORT MODEL (MATCHES EXCEL .XLSX & PDF) ====================
+    const opLabel = state.sv_operation === "Discharging" ? "Discharging" : "Loading";
+    const endColHeader = pairEndIdx === 1 ? "INTERMEDIATE SURVEY" : "FINAL SURVEY";
+    const lbpNum = num(state.s_lbp);
+    const lbpValStr = Number.isFinite(lbpNum) && lbpNum > 0 ? `${lbpNum.toFixed(2)} m` : "—";
+    const lsValStr = Number.isFinite(lsNum) && lsNum > 0 ? `${fmtComma(lsNum, 0)} MT` : "—";
+    const refDensNum = Number.isFinite(num(state.v_refDens)) && num(state.v_refDens) > 0 ? num(state.v_refDens) : 1.025;
+    const keelNum = Math.max(0, safeOptNum(state.v_keel, 0));
+    const hasValidLs = Number.isFinite(lsNum) && lsNum > 0;
+    const hasValidLbp = Number.isFinite(lbpNum) && lbpNum > 0;
+
+    // Auto-calculate Constant: Empty ship Net Disp - Lightship (Initial for Loading, Final/Interm for Discharging)
+    let autoConst = NaN;
+    let constSource = "none"; // "init" | "end" | "manual" | "none"
+    if (opLabel === "Loading" && s0 && s0.valid && hasValidLs) {
+      autoConst = s0.netDisp - lsNum;
+      constSource = "init";
+    } else if (opLabel === "Discharging" && sEnd && sEnd.valid && hasValidLs) {
+      autoConst = sEnd.netDisp - lsNum;
+      constSource = "end";
+    } else if (Number.isFinite(num(state.v_constant))) {
+      autoConst = num(state.v_constant);
+      constSource = "manual";
+    }
+
+    const cargoOpMt = (s0 && s0.valid && sEnd && sEnd.valid)
+      ? (opLabel === "Discharging" ? (s0.netDisp - sEnd.netDisp) : (sEnd.netDisp - s0.netDisp))
+      : NaN;
+    const cargoOpLt = Number.isFinite(cargoOpMt) ? (cargoOpMt / 1.0160469088) : NaN;
+    const cargoRowLbl = opLabel === "Discharging" ? "CARGO DISCHARGED" : "CARGO LOADED";
+    const cargoSpanText = Number.isFinite(cargoOpMt)
+      ? `${fmtComma(cargoOpMt, 2)} MT / ${fmtComma(cargoOpLt, 2)} LT`
+      : "— MT / — LT";
+
+    const vNameUpper = String(state.v_name || "").trim().toUpperCase();
+    const vFlagUpper = String(state.v_flag || "").trim().toUpperCase();
+    const vCargoStr = String(state.v_cargoDesc || "").trim();
+    const vPolStr = String(state.v_pol || "").trim();
+    const vPodStr = String(state.v_pod || "").trim();
+    const vPortSurveyStr = String(state.v_port || "").trim();
+    const vImoStr = String(state.v_imo || "").trim();
+
+    const metaRows = [
+      { left: `Vessel: ${vNameUpper}`, right: `Flag: ${vFlagUpper}` },
+      { left: `LBP: ${lbpValStr}`, right: `Lightship: ${lsValStr}` },
+      { left: `Cargo: ${vCargoStr}`, right: `Operation: ${opLabel}` },
+      { left: `Port of loading: ${vPolStr}`, right: `Port of discharging: ${vPodStr}` },
+      { left: `Port of survey: ${vPortSurveyStr}`, right: vImoStr ? `IMO: ${vImoStr}` : "" }
+    ];
+
+    const psPair = (p, pCalc, s, sCalc) => {
+      const pTxt = Number.isFinite(p) ? `${p.toFixed(3)}${pCalc ? "*" : ""}` : "—";
+      const sTxt = Number.isFinite(s) ? `${s.toFixed(3)}${sCalc ? "*" : ""}` : "—";
+      return `${pTxt} / ${sTxt}`;
+    };
+    const fmtSheetNum = (v, fmtKey) => {
+      if (!Number.isFinite(v)) return "—";
+      if (fmtKey === "num2") return fmtComma(v, 2);
+      if (fmtKey === "num3") return v.toFixed(3);
+      if (fmtKey === "num4") return v.toFixed(4);
+      if (fmtKey === "num1") return fmtComma(v, 1);
+      return String(v);
+    };
+    const stageFo = (sv) => optNum(sv && sv.hsfo) + optNum(sv && sv.vlsfo);
+    const stageDeductNum = (sv, key) => optNum(sv && sv[key]);
+    const stageDeductTot = (sv) => stageFo(sv) + optNum(sv && sv.lsmgo) + optNum(sv && sv.lo) + optNum(sv && sv.fw) + optNum(sv && sv.bw) + optNum(sv && sv.other);
+    const stageDensVal = (st, sv) => (st && st.valid ? st.dockDens : (Number.isFinite(num(sv && sv.dens)) && num(sv && sv.dens) > 0 ? num(sv && sv.dens) : refDensNum));
+
+    const st0Ok = !!(s0 && s0.valid);
+    const st1Ok = !!(sEnd && sEnd.valid);
+    const g0 = st0Ok ? s0.geom : null;
+    const g1 = st1Ok ? sEnd.geom : null;
+    const h0 = st0Ok ? s0.hydro : null;
+    const h1 = st1Ok ? sEnd.hydro : null;
+    const fLbp = hasValidLbp ? String(Number(lbpNum.toFixed(6))) : "";
+    const fLs = hasValidLs ? String(Number(lsNum.toFixed(6))) : "";
+    const fRefD = String(Number(refDensNum.toFixed(6)));
+    const stcFormula = (col, st) => {
+      if (!st || !st.valid || !hasValidLbp) return "";
+      const diffMtc = st.hydro.mctP - st.hydro.mctM;
+      const useDiff = Math.abs(st.hydro.dmz - diffMtc) < 1e-4;
+      return useDiff
+        ? `(50*${col}29*${col}29*(${col}32-${col}33))/${fLbp}`
+        : `(50*${col}29*${col}29*${Number(st.hydro.dmz.toFixed(6))})/${fLbp}`;
+    };
+
+    const cob0 = (st0Ok && hasValidLs && Number.isFinite(autoConst)) ? (s0.netDisp - lsNum - autoConst) : NaN;
+    const cob1 = (st1Ok && hasValidLs && Number.isFinite(autoConst)) ? (sEnd.netDisp - lsNum - autoConst) : NaN;
+
+    const xRows = [];
+    const pushTextRow = (r, label, dispB, dispC) => xRows.push({ r, label, fmt: "text", dispB, dispC, highlight: false });
+    const pushNumRow = (r, label, fmtKey, valB, valC, opts = {}) => xRows.push({
+      r, label, fmt: fmtKey,
+      valB: Number.isFinite(valB) ? valB : NaN,
+      valC: Number.isFinite(valC) ? valC : NaN,
+      dispB: fmtSheetNum(valB, fmtKey),
+      dispC: fmtSheetNum(valC, fmtKey),
+      formulaB: (Number.isFinite(valB) && opts.fB) ? opts.fB : "",
+      formulaC: (Number.isFinite(valC) && opts.fC) ? opts.fC : "",
+      highlight: !!opts.hl
+    });
+
+    pushTextRow(11, "Date", svA.date || "", svB.date || "");
+    pushTextRow(12, "Fwd draft P / S", psPair(rdA.fp, rdA.fwd.pCalc, rdA.fs, rdA.fwd.sCalc), psPair(rdB.fp, rdB.fwd.pCalc, rdB.fs, rdB.fwd.sCalc));
+    pushNumRow(13, "Fwd mean on marks", "num3", g0 ? g0.fwdObs : NaN, g1 ? g1.fwdObs : NaN);
+    pushNumRow(14, "Correction to FP", "num4", g0 ? g0.fwdCorr : NaN, g1 ? g1.fwdCorr : NaN);
+    pushNumRow(15, "Corrected Fwd draft", "num3", g0 ? g0.fwd : NaN, g1 ? g1.fwd : NaN, { fB: "B13+B14", fC: "C13+C14" });
+    pushTextRow(16, "Aft draft P / S", psPair(rdA.ap, rdA.aft.pCalc, rdA.as, rdA.aft.sCalc), psPair(rdB.ap, rdB.aft.pCalc, rdB.as, rdB.aft.sCalc));
+    pushNumRow(17, "Aft mean on marks", "num3", g0 ? g0.aftObs : NaN, g1 ? g1.aftObs : NaN);
+    pushNumRow(18, "Correction to AP", "num4", g0 ? g0.aftCorr : NaN, g1 ? g1.aftCorr : NaN);
+    pushNumRow(19, "Corrected Aft draft", "num3", g0 ? g0.aft : NaN, g1 ? g1.aft : NaN, { fB: "B17+B18", fC: "C17+C18" });
+    pushNumRow(20, "Mean draft F/A", "num3", g0 ? g0.endMean : NaN, g1 ? g1.endMean : NaN, { fB: "(B15+B19)/2", fC: "(C15+C19)/2" });
+    pushTextRow(21, "Mid draft P / S", psPair(rdA.mp, rdA.mid.pCalc, rdA.ms, rdA.mid.sCalc), psPair(rdB.mp, rdB.mid.pCalc, rdB.ms, rdB.mid.sCalc));
+    pushNumRow(22, "Mid mean on marks", "num3", g0 ? g0.midObs : NaN, g1 ? g1.midObs : NaN);
+    pushNumRow(23, "Correction to midship", "num4", g0 ? g0.midCorr : NaN, g1 ? g1.midCorr : NaN);
+    pushNumRow(24, "Corrected Mid draft", "num3", g0 ? g0.mid : NaN, g1 ? g1.mid : NaN, { fB: "B22+B23", fC: "C22+C23" });
+    pushNumRow(25, "Hog (−) / Sag (+) cm", "num1", g0 ? g0.hogSag * 100 : NaN, g1 ? g1.hogSag * 100 : NaN, { fB: "(B24-B20)*100", fC: "(C24-C20)*100" });
+    pushNumRow(26, "Keel correction", "num3", keelNum, keelNum);
+    pushNumRow(27, "QUARTER MEAN (MMC)", "num3", g0 ? g0.lookupDraft : NaN, g1 ? g1.lookupDraft : NaN, { hl: true, fB: "(B15+B19+6*B24)/8-B26", fC: "(C15+C19+6*C24)/8-C26" });
+    pushNumRow(28, "Corresp. displacement", "num2", h0 ? h0.disp : NaN, h1 ? h1.disp : NaN);
+    pushNumRow(29, "True trim", "num3", g0 ? g0.trueTrim : NaN, g1 ? g1.trueTrim : NaN, { fB: "B19-B15", fC: "C19-C15" });
+    pushNumRow(30, "LCF (+aft)", "num3", h0 ? h0.lcfSurvey : NaN, h1 ? h1.lcfSurvey : NaN);
+    pushNumRow(31, "TPC", "num2", h0 ? h0.tpc : NaN, h1 ? h1.tpc : NaN);
+    pushNumRow(32, "MTC + 0.5 m", "num1", h0 ? h0.mctP : NaN, h1 ? h1.mctP : NaN);
+    pushNumRow(33, "MTC − 0.5 m", "num1", h0 ? h0.mctM : NaN, h1 ? h1.mctM : NaN);
+    pushNumRow(34, "1st trim correction", "num2", st0Ok ? s0.firstTrimCorr : NaN, st1Ok ? sEnd.firstTrimCorr : NaN, {
+      fB: hasValidLbp ? `(100*B29*B31*B30)/${fLbp}` : "",
+      fC: hasValidLbp ? `(100*C29*C31*C30)/${fLbp}` : ""
+    });
+    pushNumRow(35, "2nd trim correction", "num2", st0Ok ? s0.secondTrimCorr : NaN, st1Ok ? sEnd.secondTrimCorr : NaN, {
+      fB: stcFormula("B", s0),
+      fC: stcFormula("C", sEnd)
+    });
+    pushNumRow(36, "Displacement corrected for trim", "num2", st0Ok ? s0.trimCorrDisp : NaN, st1Ok ? sEnd.trimCorrDisp : NaN, { fB: "B28+B34+B35", fC: "C28+C34+C35" });
+    pushNumRow(37, "Dock water density", "num4", stageDensVal(s0, svA), stageDensVal(sEnd, svB));
+    pushNumRow(38, "Density correction", "num2", st0Ok ? s0.densityCorr : NaN, st1Ok ? sEnd.densityCorr : NaN, {
+      fB: `B36*(B37/${fRefD}-1)`,
+      fC: `C36*(C37/${fRefD}-1)`
+    });
+    pushNumRow(39, "Final Displacement", "num2", st0Ok ? s0.correctedDisp : NaN, st1Ok ? sEnd.correctedDisp : NaN, { fB: "B36+B38", fC: "C36+C38" });
+    pushNumRow(40, "Fuel oil (FO)", "num2", stageFo(svA), stageFo(svB));
+    pushNumRow(41, "Diesel oil (DO/MGO)", "num2", stageDeductNum(svA, "lsmgo"), stageDeductNum(svB, "lsmgo"));
+    pushNumRow(42, "Lub. oil (LO)", "num2", stageDeductNum(svA, "lo"), stageDeductNum(svB, "lo"));
+    pushNumRow(43, "Fresh water (FW)", "num2", stageDeductNum(svA, "fw"), stageDeductNum(svB, "fw"));
+    pushNumRow(44, "Ballast", "num2", stageDeductNum(svA, "bw"), stageDeductNum(svB, "bw"));
+    pushNumRow(45, "Others", "num2", stageDeductNum(svA, "other"), stageDeductNum(svB, "other"));
+    pushNumRow(46, "Total deductibles", "num2", stageDeductTot(svA), stageDeductTot(svB), { fB: "SUM(B40:B45)", fC: "SUM(C40:C45)" });
+    pushNumRow(47, "NET DISPLACEMENT", "num2", st0Ok ? s0.netDisp : NaN, st1Ok ? sEnd.netDisp : NaN, { hl: true, fB: "B39-B46", fC: "C39-C46" });
+    pushNumRow(48, "Constant", "num2", autoConst, autoConst, {
+      fB: constSource === "init" ? `B47-${fLs}` : (constSource === "end" ? "C48" : ""),
+      fC: constSource === "end" ? `C47-${fLs}` : (constSource === "init" ? "B48" : "")
+    });
+    pushNumRow(49, "Cargo on board (Net − Lightship − Constant)", "num2", cob0, cob1, {
+      fB: (hasValidLs && Number.isFinite(autoConst)) ? `B47-${fLs}-B48` : "",
+      fC: (hasValidLs && Number.isFinite(autoConst)) ? `C47-${fLs}-C48` : ""
+    });
+    const cargoExpr = opLabel === "Discharging" ? "(B47-C47)" : "(C47-B47)";
+    xRows.push({
+      r: 50,
+      label: cargoRowLbl,
+      fmt: "text",
+      span: true,
+      highlight: true,
+      dispB: cargoSpanText,
+      dispC: "",
+      formulaB: (st0Ok && st1Ok) ? `TEXT(${cargoExpr},"#,##0.00")&" MT / "&TEXT(${cargoExpr}/1.0160469088,"#,##0.00")&" LT"` : ""
+    });
+
+    const sheetRows = xRows.map((xr) => ({
+      label: xr.label,
+      col1: xr.dispB,
+      col2: xr.dispC,
+      highlight: !!xr.highlight,
+      span: !!xr.span,
+      boldVal: xr.r === 15 || xr.r === 19 || xr.r === 24 || xr.r === 36 || xr.r === 39 || xr.r === 46 || xr.r === 49
+    }));
+
+    // Map enabled signatures into 3 columns A / B / C (Draft Surveyor / Master / Chief Officer or user labels)
+    const sigCols = [null, null, null];
+    if (enabledSigs.length === 1) {
+      sigCols[2] = enabledSigs[0];
+    } else if (enabledSigs.length === 2) {
+      sigCols[0] = enabledSigs[0];
+      sigCols[2] = enabledSigs[1];
+    } else if (enabledSigs.length >= 3) {
+      sigCols[0] = enabledSigs[0];
+      sigCols[1] = enabledSigs[1];
+      sigCols[2] = enabledSigs[2];
+    }
+
     lastPdfReport = {
       title: "DRAFT SURVEY REPORT",
+      subtitle: `${typeLabel.toUpperCase()} • ${opLabel.toUpperCase()}`,
       isCompare,
       endColLabel: endShortLabel,
+      endColHeader,
+      metaRows,
+      sheetRows,
+      xlsxModel: { rows: xRows, sigCols },
       banner,
       infoStrip,
       observedRows,
@@ -9591,62 +11129,9 @@
       calcRows,
       deductRows,
       resultRows,
-      remark: remarkText,
+      remark: remarkWithNotes,
       signatures: enabledSigs,
       pageFooter: "Page 1 of 1"
-    };
-
-    // Render identical HTML print layout for browser Save-as-PDF
-    const obsTableHtml = isCompare
-      ? `<table class="p-obs-table">
-          <thead>
-            <tr class="p-obs-grp">
-              <th rowspan="2">Station</th>
-              <th colspan="4" class="p-grp-split">INITIAL</th>
-              <th colspan="4" class="p-grp-split">${esc(endShortLabel.toUpperCase())}</th>
-            </tr>
-            <tr>
-              <th class="p-grp-split">Port</th><th>Stbd</th><th>Mean</th><th class="p-cor">Correction</th>
-              <th class="p-grp-split">Port</th><th>Stbd</th><th>Mean</th><th class="p-cor">Correction</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${observedRows.map((r) => `<tr>
-              <td class="p-st">${esc(r.station)}</td>
-              <td class="p-grp-split">${esc(r.initPort)}</td><td>${esc(r.initStbd)}</td><td><strong>${esc(r.initMean)}</strong></td><td class="p-cor">${esc(r.initCorr)}</td>
-              <td class="p-grp-split">${esc(r.endPort)}</td><td>${esc(r.endStbd)}</td><td><strong>${esc(r.endMean)}</strong></td><td class="p-cor">${esc(r.endCorr)}</td>
-            </tr>`).join("")}
-          </tbody>
-        </table>`
-      : `<table class="p-obs-table">
-          <thead><tr><th>Station</th><th>Port</th><th>Starboard</th><th>Mean</th><th class="p-cor">Correction</th></tr></thead>
-          <tbody>
-            ${observedRows.map((r) => `<tr>
-              <td class="p-st">${esc(r.station)}</td>
-              <td>${esc(r.initPort)}</td><td>${esc(r.initStbd)}</td><td><strong>${esc(r.initMean)}</strong></td><td class="p-cor">${esc(r.initCorr)}</td>
-            </tr>`).join("")}
-          </tbody>
-        </table>`;
-
-    const renderLedgerHtml = (title, items, showSubHdr) => {
-      const twoCols = showSubHdr || items.some((x) => x.col2 !== "");
-      const head = showSubHdr
-        ? `<thead><tr><th>Item</th><th class="r">Initial</th><th class="r">${esc(endShortLabel)}</th></tr></thead>`
-        : "";
-      const body = items.map((item) => {
-        if (item.type === "band") {
-          return `<tr class="p-band"><td colspan="${twoCols ? 3 : 2}">${esc(item.label)}</td></tr>`;
-        }
-        const cls = item.tone === "strong" ? "p-strong" : (item.tone === "subtle" ? "p-subtle" : "");
-        if (twoCols && item.col2 !== "") {
-          return `<tr class="${cls}"><td>${esc(item.label)}</td><td class="r">${esc(item.col1)}</td><td class="r">${esc(item.col2)}</td></tr>`;
-        }
-        if (twoCols) {
-          return `<tr class="${cls}"><td colspan="2">${esc(item.label)}</td><td class="r">${esc(item.col1)}</td></tr>`;
-        }
-        return `<tr class="${cls}"><td>${esc(item.label)}</td><td class="r">${esc(item.col1)}</td></tr>`;
-      }).join("");
-      return `<div class="p-card"><div class="p-sec-bar">${esc(title)}</div><table class="p-ledger">${head}<tbody>${body}</tbody></table></div>`;
     };
 
     const sigHtml = enabledSigs.length
@@ -9664,28 +11149,30 @@
 
     $("printArea").innerHTML = `
       <div class="p-main-title">DRAFT SURVEY REPORT</div>
+      <div class="p-sub-title">${esc(lastPdfReport.subtitle)}</div>
       <hr class="p-top-rule" />
-      <div class="p-banner">
-        ${banner.map((b) => `<div><div class="p-banner-lbl">${esc(b.label)}</div><div class="p-banner-val">${esc(b.value)}</div></div>`).join("")}
-      </div>
-      <div class="p-info-strip">
-        ${infoStrip.map((i) => `<div class="p-info-box"><div class="p-info-lbl">${esc(i.label)}</div><div class="p-info-val">${esc(i.value)}</div></div>`).join("")}
-      </div>
-      <div class="p-card">
-        <div class="p-sec-bar">OBSERVED DRAFT READINGS</div>
-        ${obsTableHtml}
-        ${observedNote ? `<div class="p-obs-note">${esc(observedNote)}</div>` : ""}
-      </div>
-      <div class="p-two-col">
-        <div>${renderLedgerHtml("CALCULATION", calcRows, isCompare)}</div>
-        <div class="p-right-stack">
-          ${renderLedgerHtml("DEADWEIGHT & DEDUCTIBLES", deductRows, isCompare)}
-          ${renderLedgerHtml("SURVEY REPORT RESULTS", resultRows, false)}
-        </div>
-      </div>
-      <div class="p-rem-box">
-        <div class="p-rem-lbl">Remarks</div>
-        <div class="p-rem-val">${esc(remarkText || "-")}</div>
+      <table class="p-meta-tbl">
+        <tbody>
+          ${metaRows.map((mr) => `<tr><td>${esc(mr.left)}</td><td>${esc(mr.right)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <table class="p-sheet-tbl">
+        <thead>
+          <tr>
+            <th>DESCRIPTION</th>
+            <th class="r">INITIAL SURVEY</th>
+            <th class="r">${esc(endColHeader)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sheetRows.map((sr) => sr.span
+            ? `<tr class="${sr.highlight ? "p-hl" : ""}"><td>${esc(sr.label)}</td><td colspan="2" class="c">${esc(sr.col1)}</td></tr>`
+            : `<tr class="${sr.highlight ? "p-hl" : ""}"><td>${esc(sr.label)}</td><td class="r">${esc(sr.col1)}</td><td class="r">${esc(sr.col2)}</td></tr>`
+          ).join("")}
+        </tbody>
+      </table>
+      <div class="p-rem-box" style="min-height:28pt;padding:4.5pt 7pt">
+        <div class="p-rem-val"><strong>Remarks:</strong> ${esc(remarkWithNotes || "-")}</div>
       </div>
       <div class="p-bottom-spacer"></div>
       ${sigHtml}
@@ -9693,25 +11180,13 @@
     `;
 
     lastSurveyTextReport = [
-      `DRAFT SURVEY REPORT (${typeLabel})`,
-      banner.map((b) => `${b.label}: ${b.value}`).join(" | "),
-      infoStrip.map((i) => `${i.label}: ${i.value}`).join(" | "),
+      `DRAFT SURVEY REPORT (${typeLabel} | ${opLabel})`,
+      ...metaRows.map((mr) => `${mr.left}  |  ${mr.right}`.trim()),
       "",
-      "=== OBSERVED DRAFT READINGS ===",
-      ...(isCompare
-        ? observedRows.map((r) => `${r.station}: Init P ${r.initPort} / S ${r.initStbd} / M ${r.initMean} / Correction ${r.initCorr} | ${endShortLabel} P ${r.endPort} / S ${r.endStbd} / M ${r.endMean} / Correction ${r.endCorr}`)
-        : observedRows.map((r) => `${r.station}: Port ${r.initPort} | Stbd ${r.initStbd} | Mean ${r.initMean} | Correction ${r.initCorr}`)),
+      `DESCRIPTION | INITIAL SURVEY | ${endColHeader}`,
+      ...sheetRows.map((sr) => sr.span ? `${sr.label}: ${sr.col1}` : `${sr.label} | ${sr.col1} | ${sr.col2}`),
       "",
-      "=== CALCULATION ===",
-      ...calcRows.map((r) => r.type === "band" ? `[${r.label}]` : (isCompare ? `${r.label} | ${r.col1} | ${r.col2}` : `${r.label}: ${r.col1}`)),
-      "",
-      "=== DEADWEIGHT & DEDUCTIBLES ===",
-      ...deductRows.map((r) => isCompare ? `${r.label} | ${r.col1} | ${r.col2}` : `${r.label}: ${r.col1}`),
-      "",
-      "=== SURVEY REPORT RESULTS ===",
-      ...resultRows.map((r) => `${r.label}: ${r.col1}`),
-      "",
-      "Remarks: " + (remarkText || "-"),
+      "Remarks: " + (remarkWithNotes || "-"),
       ...(enabledSigs.length ? ["", ...enabledSigs.map((s) => `${s.label}${s.name ? " (" + s.name + ")" : ""}: ____________________`)] : [])
     ].join("\n");
   }
@@ -12017,7 +13492,7 @@
     syncHoldCountWidgets(state.holdCount);
 
     const scalarKeys = [
-      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship",
+      "v_name", "v_imo", "v_flag", "s_lbp", "v_breadth", "v_refDens", "v_keel", "v_lightship",
       "v_llSummer", "v_llTropical", "v_llWinter", "v_fwa", "v_maxFwCap",
       "s_tableUnit", "lu_draft", "tr_manualW", "tr_maxDm", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
       "h3_fixedW", "h3_ratioA", "h3_ratioB"
@@ -12159,7 +13634,10 @@
       cargoLoaded: Number.isFinite(calc.loadedCargo) ? calc.loadedCargo : null,
       stagesDone,
       snapshot: {
+        v_pol: state.v_pol || "",
+        v_pod: state.v_pod || "",
         v_port: state.v_port,
+        sv_operation: state.sv_operation === "Discharging" ? "Discharging" : "Loading",
         v_cargoDesc: state.v_cargoDesc,
         v_targetCargo: state.v_targetCargo,
         v_constant: state.v_constant,
@@ -12239,8 +13717,11 @@
     const snap = rec.snapshot;
     const base = makeDefaultState(state.holdCount);
     const strVal = (v) => (v === undefined || v === null ? "" : String(v));
+    if (snap.v_pol !== undefined) state.v_pol = strVal(snap.v_pol);
+    if (snap.v_pod !== undefined) state.v_pod = strVal(snap.v_pod);
     if (snap.v_port !== undefined) state.v_port = strVal(snap.v_port);
     else if (snap.v_pol !== undefined || snap.v_pod !== undefined) state.v_port = strVal(snap.v_pol || snap.v_pod || "");
+    if (snap.sv_operation === "Discharging" || snap.sv_operation === "Loading") state.sv_operation = snap.sv_operation;
     if (snap.v_cargoDesc !== undefined) state.v_cargoDesc = strVal(snap.v_cargoDesc);
     if (snap.v_targetCargo !== undefined) state.v_targetCargo = strVal(snap.v_targetCargo);
     if (snap.v_constant !== undefined) state.v_constant = strVal(snap.v_constant);
@@ -12299,6 +13780,12 @@
       v_port: "Port Hedland",
       v_cargoDesc: "Iron Ore Fines",
       s_lbp: "150",
+      v_breadth: "24.00",
+      breadthTable: [
+        { draft: "4.00", fwd: "5.20", aft: "10.60" },
+        { draft: "7.00", fwd: "8.40", aft: "14.80" },
+        { draft: "10.00", fwd: "11.60", aft: "18.60" }
+      ],
       v_refDens: "1.025",
       v_lightship: "10000",
       v_constant: "85",
@@ -12376,10 +13863,13 @@
         v_name: src.v_name,
         v_imo: src.v_imo || "",
         v_flag: src.v_flag,
+        v_pol: src.v_pol || "",
+        v_pod: src.v_pod || "",
         v_port: src.v_port || "",
         v_cargoDesc: src.v_cargoDesc,
         holdCount: src.holdCount,
         s_lbp: src.s_lbp,
+        v_breadth: src.v_breadth || "",
         v_refDens: src.v_refDens,
         v_lightship: src.v_lightship,
         v_constant: src.v_constant,
@@ -12394,6 +13884,11 @@
         s_tableDimUnit: src.s_tableDimUnit,
         lcfKeepAp: !!src.lcfKeepAp,
         marks: Object.assign({}, src.marks),
+        breadthTable: Array.isArray(src.breadthTable) ? src.breadthTable.map((r) => ({
+          draft: String(r.draft ?? ""),
+          fwd: String(r.fwd ?? ""),
+          aft: String(r.aft ?? "")
+        })) : [],
         holds: src.holds.map((h) => ({ id: h.id, name: String(h.name || ""), lcg: String(h.lcg ?? ""), cap: String(h.cap ?? "") })),
         hydrostatics: src.hydrostatics.map((r) => ({
           draft: String(r.draft ?? ""),
@@ -12407,6 +13902,7 @@
       report: {
         reportView: "compare",
         comparePair: src.comparePair === "0-1" ? "0-1" : "0-2",
+        sv_operation: src.sv_operation === "Discharging" ? "Discharging" : "Loading",
         signatures: src.signatures.map((s) => Object.assign({}, s)),
         sv_remark: src.sv_remark || ""
       },
@@ -12462,11 +13958,15 @@
       v_name: strOr(vSrc.v_name, base.v_name),
       v_imo: strOr(vSrc.v_imo, ""),
       v_flag: strOr(vSrc.v_flag, base.v_flag),
+      v_pol: strOr(vSrc.v_pol, ""),
+      v_pod: strOr(vSrc.v_pod, ""),
       v_port: vSrc.v_port !== undefined
         ? strOr(vSrc.v_port, base.v_port)
         : ((vSrc.v_pol !== undefined || vSrc.v_pod !== undefined) ? strOr(vSrc.v_pol || vSrc.v_pod, "") : base.v_port),
+      sv_operation: (parsed.report && parsed.report.sv_operation === "Discharging") ? "Discharging" : "Loading",
       v_cargoDesc: strOr(vSrc.v_cargoDesc, base.v_cargoDesc),
       s_lbp: strOr(vSrc.s_lbp, base.s_lbp),
+      v_breadth: strOr(vSrc.v_breadth, ""),
       v_refDens: strOr(vSrc.v_refDens, base.v_refDens),
       v_lightship: strOr(vSrc.v_lightship, base.v_lightship),
       v_constant: strOr(vSrc.v_constant, base.v_constant),
@@ -12487,6 +13987,18 @@
       Object.keys(base.marks).forEach((k) => {
         if (vSrc.marks[k] !== undefined && vSrc.marks[k] !== null) next.marks[k] = String(vSrc.marks[k]);
       });
+    }
+
+    if (Array.isArray(vSrc.breadthTable)) {
+      next.breadthTable = vSrc.breadthTable
+        .filter((r) => r && typeof r === "object")
+        .map((r) => ({
+          draft: strOr(r.draft, ""),
+          fwd: strOr(r.fwd, ""),
+          aft: strOr(r.aft, "")
+        }));
+    } else {
+      next.breadthTable = [];
     }
 
     if (Array.isArray(vSrc.holds) && vSrc.holds.length === detectedHoldCount) {
@@ -12770,9 +14282,13 @@
       v_name: vName,
       v_imo: ($("nv_imo").value || "").trim(),
       v_flag: ($("nv_flag").value || "").trim(),
+      v_pol: "",
+      v_pod: "",
       v_port: "",
+      sv_operation: "Loading",
       v_cargoDesc: "",
       s_lbp: ($("nv_lbp").value || "").trim(),
+      v_breadth: "",
       v_refDens: "",
       v_lightship: ($("nv_lightship").value || "").trim(),
       v_constant: "",
@@ -12786,9 +14302,11 @@
       s_tableUnit: "",
       s_tableDimUnit: "m",
       marks: { aA: "", mA: "", fA: "", aB: "", mB: "", fB: "", lbmA: "", lbmB: "" },
+      breadthTable: [],
       holds: blankHolds,
       hydrostatics: [],
       showMarksSection: false,
+      showBreadthSection: false,
       showLcgSection: false,
       showHydroSection: false,
       surveys: [blankSurveyStage(), blankSurveyStage(), blankSurveyStage()],
@@ -13301,6 +14819,9 @@
         surveySub: "0",
         reportView: "compare",
         comparePair: "0-2",
+        sv_operation: "Loading",
+        v_pol: "",
+        v_pod: "",
         v_port: "",
         v_cargoDesc: "",
         v_constant: "",
@@ -13400,13 +14921,19 @@
       saveState(); renderSurveyAndDeductibles();
     });
 
-    // Report Type Pill (Initial-Final / Initial-Interm)
+    // Report Type & Operation Pills
     $("reportTypePill").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       state.reportView = "compare";
       state.comparePair = b.dataset.val === "0-1" ? "0-1" : "0-2";
       saveState(); renderReportTab(); renderTrimmingTab();
+    });
+    $("reportOpPill").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.sv_operation = b.dataset.val === "Discharging" ? "Discharging" : "Loading";
+      saveState(); renderReportTab();
     });
 
     // Trimming Mode Pill
@@ -13435,8 +14962,87 @@
 
     // Edit Vessel Collapsibles
     $("btnToggleMarks").addEventListener("click", () => { state.showMarksSection = !state.showMarksSection; saveState(); renderVesselTab(); });
+    $("btnToggleBreadth").addEventListener("click", () => { state.showBreadthSection = !state.showBreadthSection; saveState(); renderVesselTab(); });
     $("btnToggleLcg").addEventListener("click", () => { state.showLcgSection = !state.showLcgSection; saveState(); renderVesselTab(); });
     $("btnToggleHydro").addEventListener("click", () => { state.showHydroSection = !state.showHydroSection; saveState(); renderVesselTab(); });
+
+    // Breadth at FWD & AFT Marks Table Events
+    $("btnAddBreadthRow").addEventListener("click", () => {
+      if (!Array.isArray(state.breadthTable)) state.breadthTable = [];
+      const last = state.breadthTable[state.breadthTable.length - 1];
+      const nextDraft = last && Number.isFinite(num(last.draft)) ? (num(last.draft) + 2.0).toFixed(2) : "";
+      state.breadthTable.push({
+        draft: nextDraft,
+        fwd: last ? (last.fwd || "") : "",
+        aft: last ? (last.aft || "") : ""
+      });
+      saveState(); renderVesselTab(); renderSurveyAndDeductibles(); renderReportTab();
+    });
+    $("btnToggleBreadthPaste").addEventListener("click", () => $("breadthPasteBox").classList.toggle("open"));
+    $("btnCancelBreadthPaste").addEventListener("click", () => $("breadthPasteBox").classList.remove("open"));
+    $("btnImportBreadthPaste").addEventListener("click", () => {
+      const raw = String($("breadthPasteArea").value || "").trim();
+      if (!raw) { showToast("Paste at least one row (Draft, FWD, AFT)"); return; }
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const parsedRows = [];
+      lines.forEach((line) => {
+        const parts = line.split(/[\t,;]+|\s+/).map((s) => s.trim()).filter(Boolean);
+        if (parts.length < 2) return;
+        const d = num(parts[0]);
+        if (!Number.isFinite(d) || d < 0) return;
+        const f = parts[1] !== undefined ? num(parts[1]) : NaN;
+        const a = parts[2] !== undefined ? num(parts[2]) : NaN;
+        if (!(Number.isFinite(f) && f > 0) && !(Number.isFinite(a) && a > 0)) return;
+        parsedRows.push({
+          draft: parts[0],
+          fwd: Number.isFinite(f) && f > 0 ? parts[1] : "",
+          aft: Number.isFinite(a) && a > 0 ? parts[2] : ""
+        });
+      });
+      if (!parsedRows.length) {
+        showToast("No valid rows found (expected: Draft, FWD Breadth, AFT Breadth)");
+        return;
+      }
+      parsedRows.sort((x, y) => num(x.draft) - num(y.draft));
+      state.breadthTable = parsedRows;
+      $("breadthPasteBox").classList.remove("open");
+      $("breadthPasteArea").value = "";
+      saveState(); renderVesselTab(); renderSurveyAndDeductibles(); renderReportTab();
+      showToast(`Imported ${parsedRows.length} breadth row${parsedRows.length > 1 ? "s" : ""}`);
+    });
+    $("btnSortBreadthRows").addEventListener("click", () => {
+      if (!Array.isArray(state.breadthTable) || state.breadthTable.length < 2) return;
+      state.breadthTable.sort((a, b) => {
+        const da = num(a.draft), db = num(b.draft);
+        if (!Number.isFinite(da)) return 1;
+        if (!Number.isFinite(db)) return -1;
+        return da - db;
+      });
+      saveState(); renderVesselTab(); renderSurveyAndDeductibles(); renderReportTab();
+      showToast("Sorted breadth rows by draft");
+    });
+    $("breadthTableBody").addEventListener("input", (e) => {
+      const inp = e.target.closest("input[data-btidx]");
+      if (!inp) return;
+      const idx = Number(inp.dataset.btidx), field = inp.dataset.btfield;
+      if (!state.breadthTable[idx]) return;
+      state.breadthTable[idx][field] = inp.value;
+      saveState();
+      const btRows = parseBreadthTableRows();
+      const bMidTxt = Number.isFinite(num(state.v_breadth)) && num(state.v_breadth) > 0 ? `Mid ${state.v_breadth} m` : "Mid not set";
+      if ($("breadthSummarySub")) {
+        $("breadthSummarySub").textContent = btRows.length
+          ? `${btRows.length} draft row${btRows.length > 1 ? "s" : ""} (${fmt(btRows[0].draft, 1)}–${fmt(btRows[btRows.length - 1].draft, 1)} m) • ${bMidTxt}`
+          : `Using ${bMidTxt} as default • Tap to add FWD/AFT table`;
+      }
+      renderSurveyAndDeductibles(); renderReportTab();
+    });
+    $("breadthTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-delbt]");
+      if (!btn) return;
+      state.breadthTable.splice(Number(btn.dataset.delbt), 1);
+      saveState(); renderVesselTab(); renderSurveyAndDeductibles(); renderReportTab();
+    });
 
     if ($("btnAutoSpaceLcg")) {
       $("btnAutoSpaceLcg").addEventListener("click", autoSpaceHoldLcgs);
@@ -13444,6 +15050,8 @@
     $("btnLoadVesselPreset").addEventListener("click", () => {
       const p = getVesselPreset(state.holdCount);
       state.s_lbp = p.lbp;
+      state.v_breadth = p.breadth || "";
+      state.breadthTable = Array.isArray(p.breadthTable) ? p.breadthTable.map((r) => Object.assign({}, r)) : [];
       state.holds = p.holds.map((h) => Object.assign({}, h));
       state.hydrostatics = p.hydrostatics.map((r) => Object.assign({}, r));
       saveState(); renderAll(); showToast(`Loaded default ${state.holdCount}-Hold vessel`);
@@ -13578,7 +15186,7 @@
     // Survey & Deductibles stage inputs (Initial=0, Intermediate=1, Final=2)
     const svFieldMap = {
       sv_ap: "ap", sv_as: "as", sv_mp: "mp", sv_ms: "ms", sv_fp: "fp", sv_fs: "fs",
-      sv_dens: "dens",
+      sv_dens: "dens", sv_listVal: "listVal",
       sv_mStep: "mStep",
       sv_mDraftLo: "mDraftLo", sv_mDraftHi: "mDraftHi",
       sv_mDispLo: "mDispLo", sv_mDispHi: "mDispHi",
@@ -13604,7 +15212,7 @@
       });
     });
 
-    // Custom Tab / Shift+Tab navigation order in Survey tab:
+    // Custom Tab / Shift+Tab navigation order in Survey tab (skips locked calculated draft inputs):
     // Density -> Observed Drafts (FWD P/S, MID P/S, AFT P/S) -> Deductibles (BW..Other)
     const SURVEY_TAB_ORDER = [
       "sv_dens",
@@ -13616,15 +15224,19 @@
       if (!el) return;
       el.addEventListener("keydown", (e) => {
         if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
-        const nextPos = e.shiftKey ? pos - 1 : pos + 1;
-        if (nextPos >= 0 && nextPos < SURVEY_TAB_ORDER.length) {
-          e.preventDefault();
-          const target = $(SURVEY_TAB_ORDER[nextPos]);
-          if (target) {
-            target.focus();
-            if (typeof target.select === "function") target.select();
+        const step = e.shiftKey ? -1 : 1;
+        let nextPos = pos + step;
+        while (nextPos >= 0 && nextPos < SURVEY_TAB_ORDER.length) {
+          const cand = $(SURVEY_TAB_ORDER[nextPos]);
+          if (cand && !cand.readOnly && !cand.disabled) {
+            e.preventDefault();
+            cand.focus();
+            if (typeof cand.select === "function") cand.select();
+            return;
           }
-        } else if (!e.shiftKey && pos === SURVEY_TAB_ORDER.length - 1) {
+          nextPos += step;
+        }
+        if (!e.shiftKey) {
           const sv = state.surveys[activeSurveyIdx()];
           const nextEl = (sv && sv.hydroMode === "manual")
             ? $("sv_mStep")
@@ -13730,21 +15342,48 @@
       saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab(); renderLoadableTab();
     });
 
-    $("sv_ab_all").addEventListener("click", (e) => {
+    // Read Side & List (Degrees / Midship cm diff) controls in Survey tab
+    $("svReadSideSeg").addEventListener("click", (e) => {
       const b = e.target.closest("button");
-      if (!b || b.disabled) return;
-      const targetSet = b.dataset.val;
+      if (!b) return;
       const idx = activeSurveyIdx();
-      MARK_STATIONS.forEach((st) => {
-        if (hasMarkOffset(st.id, targetSet)) {
-          state.surveys[idx].ab[st.id] = targetSet;
-        } else if (targetSet === "B" && hasMarkOffset(st.id, "A")) {
-          state.surveys[idx].ab[st.id] = "A";
-        } else if (targetSet === "A" && hasMarkOffset(st.id, "B")) {
-          state.surveys[idx].ab[st.id] = "B";
+      state.surveys[idx].readSide = b.dataset.val;
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+    });
+    $("svListDirSeg").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const idx = activeSurveyIdx();
+      const prevDir = state.surveys[idx].listDir;
+      state.surveys[idx].listDir = b.dataset.val;
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
+      if (b.dataset.val !== "even" && prevDir === "even") {
+        const inp = $("sv_listVal");
+        if (inp) { inp.focus(); if (typeof inp.select === "function") inp.select(); }
+      }
+    });
+    $("svListModeSeg").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const idx = activeSurveyIdx();
+      const sv = state.surveys[idx];
+      const nextMode = b.dataset.val === "cm" ? "cm" : "deg";
+      if (sv.listMode !== nextMode) {
+        // Auto-convert current listVal cleanly between ° and Midship Δ (cm) if Midship Breadth is known
+        const curVal = num(sv.listVal);
+        const bMid = num(state.v_breadth);
+        if (Number.isFinite(curVal) && Math.abs(curVal) > 0 && Number.isFinite(bMid) && bMid > 0) {
+          if (nextMode === "cm") {
+            const cm = bMid * Math.tan((Math.abs(curVal) * Math.PI) / 180.0) * 100.0;
+            sv.listVal = cm.toFixed(1);
+          } else {
+            const deg = Math.atan((Math.abs(curVal) / 100.0) / bMid) * (180.0 / Math.PI);
+            sv.listVal = deg.toFixed(2);
+          }
         }
-      });
-      saveState(); renderSurveyAndDeductibles(); renderReportTab();
+        sv.listMode = nextMode;
+      }
+      saveState(); renderSurveyAndDeductibles(); renderReportTab(); renderTrimmingTab();
     });
 
     ["sv_ab_aft", "sv_ab_mid", "sv_ab_fwd"].forEach((id) => {
@@ -13771,6 +15410,8 @@
     });
 
     // Report Tab Inputs
+    $("rep_pol").addEventListener("input", (e) => { state.v_pol = e.target.value; saveState(); renderReportTab(); });
+    $("rep_pod").addEventListener("input", (e) => { state.v_pod = e.target.value; saveState(); renderReportTab(); });
     $("rep_port").addEventListener("input", (e) => { state.v_port = e.target.value; saveState(); renderVesselTab(); renderReportTab(); });
     $("v_cargoDesc").addEventListener("input", (e) => { state.v_cargoDesc = e.target.value; saveState(); renderReportTab(); });
     $("rep_targetCargo").addEventListener("input", (e) => { state.v_targetCargo = e.target.value; saveState(); renderVesselTab(); renderReportTab(); renderTrimmingTab(); });
@@ -14036,7 +15677,19 @@
       buildSurveyReports(c, diff, pIdx);
     });
 
-    // PDF, AirPrint & Copy Report
+    // Excel (.xlsx), PDF, AirPrint & Copy Report
+    $("btnExportXlsx").addEventListener("click", () => {
+      flushSaveState();
+      renderReportTab();
+      const baseName = (state.v_name || "Draft-Survey").trim().replace(/[^a-zA-Z0-9_-]+/g, "-") || "Draft-Survey";
+      const suffix = state.comparePair === "0-1" ? "Initial-Interm" : "Initial-Final";
+      const fileName = `${baseName}-Draft-Survey-${suffix}.xlsx`;
+      if (lastPdfReport && lastPdfReport.xlsxModel) {
+        exportSurveyXlsx(lastPdfReport, fileName);
+      } else {
+        showToast("Enter survey data first to export Excel");
+      }
+    });
     $("btnExportPdf").addEventListener("click", () => {
       flushSaveState();
       renderReportTab();
@@ -14085,7 +15738,7 @@
 
     // Scalar inputs
     const scalarIds = [
-      "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship",
+      "v_name", "v_imo", "v_flag", "s_lbp", "v_breadth", "v_refDens", "v_keel", "v_lightship",
       "v_llSummer", "v_llTropical", "v_llWinter", "v_fwa", "v_maxFwCap",
       "s_tableUnit", "lu_draft", "tr_manualW", "tr_maxDm", "tr_da", "tr_dm", "tr_df", "tr_reqTrim",
       "h3_fixedW", "h3_ratioA", "h3_ratioB"

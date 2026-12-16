@@ -202,6 +202,7 @@ const IGNORED_MUTATION_SUBTREES = [
   '#genTrimTable',
   '#lu_holdsTable',
   '#hydroTableBody',
+  '#breadthTableBody',
   '#holdLcgBody',
   '#printArea',
   '#shipSvgTrim',
@@ -512,8 +513,8 @@ export function LiquidGlassBridge() {
       if (seen.has(el) || !isElementDisplayed(el)) return
       if (el.closest(LENS_SELECTOR)) return
       if (el.closest('#liquidGlassRoot, .lg-switch-mounted, .lg-checkbox-mount')) return
-      // Keep tiny densely-repeating per-port & hydro-row buttons pure CSS for 60fps scroll on mobile
-      if (el.closest('#ld_portsList, #hydroTableBody')) return
+      // Keep tiny densely-repeating per-port & hydro/breadth-row buttons pure CSS for 60fps scroll on mobile
+      if (el.closest('#ld_portsList, #hydroTableBody, #breadthTableBody')) return
       seen.add(el)
       if (!el.hasAttribute('data-glass-host')) el.setAttribute('data-glass-host', '')
       protectButtonTextContent(el)

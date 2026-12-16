@@ -104,7 +104,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func sanitizeFileName(_ rawName: String, mimeType: String?) -> String {
-        let defaultExt = (mimeType?.lowercased().contains("json") == true) ? "json" : "pdf"
+        let lowerMime = mimeType?.lowercased() ?? ""
+        let defaultExt = lowerMime.contains("spreadsheet") || lowerMime.contains("excel")
+            ? "xlsx"
+            : (lowerMime.contains("json") ? "json" : "pdf")
         let base = (rawName as NSString).lastPathComponent
         let rawExt = (base as NSString).pathExtension.lowercased()
         let allowedExt = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789")

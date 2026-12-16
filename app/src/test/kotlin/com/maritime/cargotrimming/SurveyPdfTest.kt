@@ -113,4 +113,32 @@ class SurveyPdfTest {
         assertTrue(report.observedRows.isEmpty())
         assertTrue(report.signatures.isEmpty())
     }
+
+    @Test
+    fun fromJson_parsesUnifiedSheetRowsAndMetaRows() {
+        val json = """
+            {
+              "title": "DRAFT SURVEY REPORT",
+              "subtitle": "INITIAL–FINAL • LOADING",
+              "endColHeader": "FINAL SURVEY",
+              "metaRows": [
+                {"left": "Vessel: MV SAKURA QUEEN", "right": "Flag: PANAMA"}
+              ],
+              "sheetRows": [
+                {"label": "QUARTER MEAN (MMC)", "col1": "15.998", "col2": "16.500", "highlight": true},
+                {"label": "CARGO LOADED", "col1": "9,800.92 MT / 9,646.13 LT", "col2": "", "highlight": true, "span": true}
+              ]
+            }
+        """.trimIndent()
+
+        val report = SurveyPdf.fromJson(json)
+        assertEquals("INITIAL–FINAL • LOADING", report.subtitle)
+        assertEquals("FINAL SURVEY", report.endColHeader)
+        assertEquals(1, report.metaRows.size)
+        assertEquals("Vessel: MV SAKURA QUEEN", report.metaRows[0].left)
+        assertEquals(2, report.sheetRows.size)
+        assertTrue(report.sheetRows[0].highlight)
+        assertTrue(report.sheetRows[1].span)
+        assertEquals("9,800.92 MT / 9,646.13 LT", report.sheetRows[1].col1)
+    }
 }

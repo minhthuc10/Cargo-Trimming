@@ -754,6 +754,12 @@
     border-radius: 12px;
     box-shadow: 0 2px 6px rgba(180, 130, 16, 0.10);
   }
+  .draft-pill-box.is-calc,
+  .draft-pill-box.is-calc-auto {
+    background: var(--surface-blue);
+    border: 1.5px dashed var(--navy);
+    box-shadow: none;
+  }
   .sand-field:focus-within,
   .sand-input:focus,
   .draft-pill-box:focus-within,
