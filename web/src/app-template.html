@@ -1362,6 +1362,11 @@
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
   /* ==================== TAB 1: SURVEY (SCREENSHOT 5) ==================== */
+  .sv-top-meta-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
   .density-float-card {
     display: flex;
     align-items: center;
@@ -1372,6 +1377,22 @@
     background: var(--surface);
     border: 1.4px solid var(--amber-border);
     box-shadow: var(--shadow-float);
+    min-width: 0;
+  }
+  .sv-date-float-card {
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.16s ease, transform 0.12s ease;
+  }
+  .sv-date-float-card:hover {
+    border-color: var(--amber);
+  }
+  .sv-date-float-card:active {
+    transform: scale(0.992);
+  }
+  .sv-date-float-card:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
   }
   .density-left {
     display: flex;
@@ -1380,6 +1401,7 @@
     font-size: 14px;
     font-weight: 500;
     color: var(--text-muted);
+    min-width: 0;
   }
   .density-left svg { color: var(--amber); flex-shrink: 0; }
   .density-input-wrap {
@@ -1388,6 +1410,7 @@
     border: 1.4px solid var(--amber-border);
     background: var(--bg);
     padding: 6px 10px;
+    flex-shrink: 0;
   }
   .density-input-wrap input {
     width: 100%;
@@ -1399,6 +1422,30 @@
     font-variant-numeric: tabular-nums;
     color: var(--amber-val);
     outline: none;
+  }
+  .sv-date-input-wrap {
+    width: auto;
+    min-width: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .sv-date-input-wrap input {
+    width: 96px;
+    font-size: 14.5px;
+    cursor: pointer;
+    pointer-events: none;
+  }
+  .sv-date-input-wrap input::placeholder {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .sv-date-chevron {
+    color: var(--amber-dark);
+    flex-shrink: 0;
   }
 
   .offset-pill-row {
@@ -2304,6 +2351,21 @@
     cursor: pointer;
     padding: 2px 4px;
   }
+  .ledger-row.sub-bold .ledger-lbl {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ledger-row.sub-bold .ledger-val {
+    font-weight: 800;
+  }
+  .ledger-note {
+    padding: 8px 16px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
 
   /* ==================== SURVEY ENTRY SPLIT (OBSERVED DRAFTS + DEDUCTIBLES) ==================== */
   .sv-entry-grid {
@@ -3103,7 +3165,39 @@
   }
   .spec-table td.lbl-col { text-align: left; font-weight: 500; color: var(--text-muted); }
   .spec-table td.num-col { text-align: right; font-weight: 700; color: var(--text); }
+  .spec-table tr.sub-bold-row td.lbl-col { color: var(--text); font-weight: 600; }
+  .spec-table tr.sub-bold-row td.num-col { font-weight: 800; }
   .spec-table tr.total-row td { background: var(--surface-blue); font-weight: 800; color: var(--blue-text); }
+  .spec-table tr.cargo-row td { background: var(--amber-soft); font-weight: 800; color: var(--amber-val); }
+  .spec-table tr.cargo-row td.span-col { text-align: center; font-size: 13px; }
+  .report-meta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .report-meta-tbl {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .report-meta-tbl td {
+    width: 50%;
+    padding: 5.5px 10px;
+    font-size: 11.5px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .report-meta-tbl tr:last-child td { border-bottom: none; }
+  .report-meta-tbl td:first-child { border-right: 1px solid var(--border); }
+  .report-list-note {
+    padding: 7px 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
   .spec-table input[type="text"] {
     width: 100%;
     padding: 6px 6px;
@@ -3918,6 +4012,10 @@
       padding-left: max(12px, var(--safe-left));
       padding-right: max(12px, var(--safe-right));
     }
+    .sv-top-meta-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
     .sv-entry-grid {
       grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
       gap: 12px;
@@ -3999,6 +4097,9 @@
     .header-inner,
     .container {
       max-width: 1080px;
+    }
+    .sv-top-meta-grid {
+      gap: 14px;
     }
     .sv-entry-grid {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4269,7 +4370,7 @@
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer-panel" id="drawerPanel" aria-label="Navigation menu" inert>
   <div class="drawer-head">
-    <div class="drawer-app-name">Mariner's Draft &amp; Trim <span id="appVersionBadge" style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.16);margin-left:6px;vertical-align:middle;letter-spacing:0.3px">v4.1.0</span></div>
+    <div class="drawer-app-name">Mariner's Draft &amp; Trim <span id="appVersionBadge" style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.16);margin-left:6px;vertical-align:middle;letter-spacing:0.3px">v4.1.1</span></div>
     <div class="drawer-vessel-name" id="drawerVesselName">MV SAKURA QUEEN</div>
     <div class="drawer-vessel-meta" id="drawerVesselMeta">Capesize 9-Hold • LBP 285.0 m</div>
   </div>
@@ -4426,7 +4527,7 @@
     </button>
   </div>
   <div class="drawer-foot">
-    <div>Draft Survey &amp; Cargo Trimming • <span id="appVersionFoot">v4.1.0</span><br/>2/OFF DANG MINH THUC-PROMOS</div>
+    <div>Draft Survey &amp; Cargo Trimming • <span id="appVersionFoot">v4.1.1</span><br/>2/OFF DANG MINH THUC-PROMOS</div>
     <div id="pwaOfflineBadge"></div>
   </div>
 </aside>
@@ -4472,18 +4573,38 @@
         </button>
       </div>
 
-      <!-- Dock Water Density Floating Card -->
-      <div class="density-float-card">
-        <div class="density-left">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 7c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5 3 1.5 5 1.5"/>
-            <path d="M2 12c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5 3 1.5 5 1.5"/>
-            <path d="M2 17c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5 3 1.5 5 1.5"/>
-          </svg>
-          <span>Dock water density (t/m³)</span>
+      <!-- Survey Date & Dock Water Density Floating Cards (Stacked on Mobile, 50/50 on Tablet/Web) -->
+      <div class="sv-top-meta-grid">
+        <div class="density-float-card sv-date-float-card" id="svStageDateTrigger" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="datePickerModal" aria-label="Choose survey date">
+          <div class="density-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="svStageDateLbl">Initial survey date</span>
+          </div>
+          <div class="density-input-wrap sv-date-input-wrap">
+            <input type="text" id="sv_stageDate" readonly inputmode="none" autocomplete="off" tabindex="-1" placeholder="Select date..." aria-label="Survey date" />
+            <svg class="sv-date-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
         </div>
-        <div class="density-input-wrap">
-          <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_dens" placeholder="1.025" aria-label="Dock water density (t/m³)" />
+
+        <div class="density-float-card">
+          <div class="density-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 7c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5 3 1.5 5 1.5"/>
+              <path d="M2 12c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5 3 1.5 5 1.5"/>
+              <path d="M2 17c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5 3 1.5 5 1.5"/>
+            </svg>
+            <span>Dock water density (t/m³)</span>
+          </div>
+          <div class="density-input-wrap">
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_dens" placeholder="1.025" aria-label="Dock water density (t/m³)" />
+          </div>
         </div>
       </div>
     </div>
@@ -5411,33 +5532,18 @@
   <section id="panelReport" class="tab-panel">
     <div class="pad-x stack-12" style="padding-top:4px">
 
-      <!-- Survey Type & Operation Pills -->
-      <div class="grid-2">
-        <div>
-          <div class="sec-kicker">SURVEY TYPE</div>
-          <div class="pill-seg compact" id="reportTypePill">
-            <button type="button" class="pill-seg-btn active" data-val="0-2">
-              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Initial-Final</span>
-            </button>
-            <button type="button" class="pill-seg-btn" data-val="0-1">
-              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Initial-Interm</span>
-            </button>
-          </div>
-        </div>
-        <div>
-          <div class="sec-kicker">OPERATION</div>
-          <div class="pill-seg compact" id="reportOpPill">
-            <button type="button" class="pill-seg-btn active" data-val="Loading">
-              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Loading</span>
-            </button>
-            <button type="button" class="pill-seg-btn" data-val="Discharging">
-              <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Discharging</span>
-            </button>
-          </div>
+      <!-- Survey Type Pill (Operation auto-detected from cargo sign; Report Date taken from Final Survey) -->
+      <div>
+        <div class="sec-kicker">SURVEY TYPE</div>
+        <div class="pill-seg compact" id="reportTypePill">
+          <button type="button" class="pill-seg-btn active" data-val="0-2">
+            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Initial-Final</span>
+          </button>
+          <button type="button" class="pill-seg-btn" data-val="0-1">
+            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Initial-Interm</span>
+          </button>
         </div>
       </div>
 
@@ -5455,24 +5561,6 @@
       <div class="field-group">
         <label class="field-lbl" for="rep_port">PORT OF SURVEY</label>
         <input type="text" class="sand-input" id="rep_port" placeholder="e.g. Port Hedland" />
-      </div>
-
-      <!-- Report Date -->
-      <div class="field-group">
-        <label class="field-lbl" for="sv_date" id="repDateLbl">REPORT DATE (FINAL SURVEY)</label>
-        <div class="amber-box-input date-picker-trigger" id="svDateTrigger" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="datePickerModal" aria-label="Open calendar to choose report date">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-          <input type="text" id="sv_date" readonly inputmode="none" autocomplete="off" tabindex="-1" placeholder="Select date..." />
-          <span class="date-picker-nice" id="svDateNice"></span>
-          <svg class="date-picker-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </div>
       </div>
 
       <!-- Cargo & Target Cargo -->
@@ -6295,7 +6383,7 @@
           <div class="ob-chip-row">
             <span class="ob-chip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span id="appVersionOb">v4.1.0</span> • 100% Offline at Sea
+              <span id="appVersionOb">v4.1.1</span> • 100% Offline at Sea
             </span>
             <span class="ob-chip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -7022,7 +7110,7 @@
     };
   }
 
-  const APP_VERSION = "4.1.0";
+  const APP_VERSION = "4.1.1";
   let storageCorruptWarn = false;
   let saveStateTimer = null;
   let lastQuotaToastAt = 0;
@@ -10211,8 +10299,19 @@
 
     setSegActive("surveyStagePill", String(idx));
     const stageLbl = ["Initial", "Intermediate", "Final"][idx] || "Initial";
+    const stageDateLbls = ["Initial survey date", "Interm. survey date", "Final survey date"];
     if ($("svDraftsStageBadge")) $("svDraftsStageBadge").textContent = stageLbl;
     if ($("svDeductStageBadge")) $("svDeductStageBadge").textContent = stageLbl;
+    if ($("svStageDateLbl")) $("svStageDateLbl").textContent = stageDateLbls[idx] || "Survey date";
+    const stageDateVal = sv.date || "";
+    const stageDateEl = $("sv_stageDate");
+    if (stageDateEl && stageDateEl.value !== stageDateVal) stageDateEl.value = stageDateVal;
+    const stageDateTrig = $("svStageDateTrigger");
+    if (stageDateTrig) {
+      const nice = formatNiceDate(stageDateVal);
+      stageDateTrig.title = (stageDateVal && nice !== "-") ? `${stageLbl} survey date: ${nice}` : `Select ${stageLbl.toLowerCase()} survey date`;
+      stageDateTrig.setAttribute("aria-label", `Choose ${stageLbl.toLowerCase()} survey date${stageDateVal && nice !== "-" ? " (" + nice + ")" : ""}`);
+    }
 
     // Sync non-draft inputs without disrupting focused field
     const rd = (res && res.geom && res.geom.resolved) || (res && res.resolved) || resolveStageDrafts(sv);
@@ -10505,7 +10604,7 @@
       $("svPerpCardWrap").innerHTML = `<div class="alert-err">${esc(res.error)}</div>`;
     }
 
-    // Flat Ledger Calculation Rows (with persistent inline Constant input row)
+    // Flat Ledger Calculation Rows (full Draft Survey Report breakdown + persistent inline Constant row)
     if (!res.valid) {
       $("svLedgerTop").innerHTML = `<div class="pad-x" style="margin-top:10px"><div class="alert-err">${esc(res.error)}</div></div>`;
       $("svConstantRow").style.display = "none";
@@ -10513,7 +10612,14 @@
     } else {
       const g = res.geom;
       const hogLbl = Math.abs(g.hogSag) < 0.0005 ? "EVEN" : (g.hogSag > 0 ? "SAG" : "HOG");
-      const hasKeel = optNum(state.v_keel) > 0;
+      const keelNum = Math.max(0, safeOptNum(state.v_keel, 0));
+      const lsNum = num(state.v_lightship);
+      const foTot = res.deductions.hsfo + res.deductions.vlsfo;
+      const psPair = (p, pCalc, s, sCalc) => {
+        const pTxt = Number.isFinite(p) ? `${p.toFixed(3)}${pCalc ? "*" : ""}` : "—";
+        const sTxt = Number.isFinite(s) ? `${s.toFixed(3)}${sCalc ? "*" : ""}` : "—";
+        return `${pTxt} / ${sTxt}`;
+      };
       const row = (lbl, val, unit = "", cls = "") => `
         <div class="ledger-row ${cls}">
           <span class="ledger-lbl">${lbl}</span>
@@ -10523,36 +10629,64 @@
           </span>
         </div>`;
 
+      const listCalcNote = (rd && rd.anyCalc)
+        ? `* Calculated from List ${rd.dirSign === 0 ? "0.00° Even" : `${rd.listDeg.toFixed(2)}° ${rd.dirSign > 0 ? "Stbd" : "Port"}`} & Breadth at marks`
+        : "";
+
       $("svLedgerTop").innerHTML = `
-        ${row(`Hull Deflection (${hogLbl})`, fmt(Math.abs(g.hogSag), 3), "m")}
+        <div class="ledger-band">SURVEY INFORMATION (${esc(stageLbl.toUpperCase())})</div>
+        ${row("Date", sv.date ? esc(sv.date) : "—")}
+        ${row("Fwd draft P / S", psPair(rd.fp, rd.fwd.pCalc, rd.fs, rd.fwd.sCalc), "m")}
+        ${row("Fwd mean on marks", fmt(g.fwdObs, 3), "m")}
+        ${row("Correction to FP", fmt(g.fwdCorr, 4), "m")}
+        ${row("Corrected Fwd draft", fmt(g.fwd, 3), "m", "sub-bold")}
+        ${row("Aft draft P / S", psPair(rd.ap, rd.aft.pCalc, rd.as, rd.aft.sCalc), "m")}
+        ${row("Aft mean on marks", fmt(g.aftObs, 3), "m")}
+        ${row("Correction to AP", fmt(g.aftCorr, 4), "m")}
+        ${row("Corrected Aft draft", fmt(g.aft, 3), "m", "sub-bold")}
+        ${row("Mean draft F/A", fmt(g.endMean, 3), "m")}
+        ${row("Mid draft P / S", psPair(rd.mp, rd.mid.pCalc, rd.ms, rd.mid.sCalc), "m")}
+        ${row("Mid mean on marks", fmt(g.midObs, 3), "m")}
+        ${row("Correction to midship", fmt(g.midCorr, 4), "m")}
+        ${row("Corrected Mid draft", fmt(g.mid, 3), "m", "sub-bold")}
+        ${row(`Hog (−) / Sag (+) (${hogLbl})`, fmt(g.hogSag * 100, 1), "cm")}
+        ${row("Keel correction", fmt(keelNum, 3), "m")}
+        ${row("QUARTER MEAN (MMC)", fmt(g.lookupDraft, 3), "m", "highlight-blue")}
         <div class="ledger-band">TRIM CORRECTIONS</div>
-        ${row("Mean of Means", fmt(g.meanOfMeans, 4), "m")}
-        ${row("Quarter Mean (MMM)", fmt(g.quarterMean, 4), "m")}
-        ${hasKeel ? row("Hydrostatic Lookup Draft", fmt(g.lookupDraft, 4), "m") : ""}
-        ${row("Actual Trim", fmtSigned(g.trueTrim, 3), "m")}
-        ${row("Displacement at Mean Draft", fmtComma(res.hydro.disp, 1), "mt")}
-        ${row("TPC at Mean Draft", fmt(res.hydro.tpc, 2), "t/cm")}
-        ${row("LCF (⊗ +Aft / −Fwd)", fmtSigned(res.hydro.lcfSurvey, 2), "m")}
-        ${row("MTC at Mean Draft", fmtComma(res.hydro.mtcMean, 2), "t-m/cm")}
-        ${row("Difference of MTC (±0.50m)", fmt(res.hydro.dmz, 3), "t-m/cm")}
-        ${row("1st Trim Correction", fmtSigned(res.firstTrimCorr, 1), "mt")}
-        ${row("2nd Trim Correction", fmtSigned(res.secondTrimCorr, 1), "mt")}
-        ${row("Displacement Corrected for Trim", fmtComma(res.trimCorrDisp, 1), "mt")}
+        ${row("Corresp. displacement", fmtComma(res.hydro.disp, 2), "mt")}
+        ${row("True trim", fmt(g.trueTrim, 3), "m")}
+        ${row("LCF (+aft)", fmt(res.hydro.lcfSurvey, 3), "m")}
+        ${row("TPC", fmt(res.hydro.tpc, 2), "t/cm")}
+        ${row("MTC + 0.5 m", fmtComma(res.hydro.mctP, 1), "t·m/cm")}
+        ${row("MTC − 0.5 m", fmtComma(res.hydro.mctM, 1), "t·m/cm")}
+        ${row("1st trim correction", fmtComma(res.firstTrimCorr, 2), "mt")}
+        ${row("2nd trim correction", fmtComma(res.secondTrimCorr, 2), "mt")}
+        ${row("Displacement corrected for trim", fmtComma(res.trimCorrDisp, 2), "mt", "sub-bold")}
         <div class="ledger-band">DENSITY CORRECTION</div>
-        ${row(`Density Correction (${fmt(res.dockDens, 4)} / ${fmt(res.refDens, 3)})`, fmtSigned(res.densityCorr, 1), "mt")}
-        ${row("Final Displacement", fmtComma(res.correctedDisp, 1), "mt", "highlight-blue")}
+        ${row("Dock water density", fmt(res.dockDens, 4), "t/m³")}
+        ${row(`Density correction (${fmt(res.dockDens, 4)} / ${fmt(res.refDens, 3)})`, fmtComma(res.densityCorr, 2), "mt")}
+        ${row("Final Displacement", fmtComma(res.correctedDisp, 2), "mt", "highlight-blue")}
         <div class="ledger-band">DEDUCTIBLES &amp; DEADWEIGHT</div>
-        ${row("Lightship", Number.isFinite(num(state.v_lightship)) ? fmtComma(num(state.v_lightship), 1) : "—", "mt")}
-        ${row("Deadweight (DWT)", fmtComma(res.dwt, 1), "mt")}
-        <div class="ledger-row">
-          <span class="ledger-lbl">Total Deductibles <button type="button" class="ledger-link-btn" id="btnJumpDeduct">Edit →</button></span>
-          <span class="ledger-val-wrap"><span class="ledger-val">${fmtComma(res.deductions.total, 1)}</span><span class="ledger-unit">mt</span></span>
+        ${row("Lightship", Number.isFinite(lsNum) ? fmtComma(lsNum, 2) : "—", "mt")}
+        ${row("Deadweight (DWT)", fmtComma(res.dwt, 2), "mt")}
+        ${row("Fuel oil (FO)", fmtComma(foTot, 2), "mt")}
+        ${row("Diesel oil (DO/MGO)", fmtComma(res.deductions.lsmgo, 2), "mt")}
+        ${row("Lub. oil (LO)", fmtComma(res.deductions.lo, 2), "mt")}
+        ${row("Fresh water (FW)", fmtComma(res.deductions.fw, 2), "mt")}
+        ${row("Ballast", fmtComma(res.deductions.bw, 2), "mt")}
+        ${row("Others", fmtComma(res.deductions.other, 2), "mt")}
+        <div class="ledger-row sub-bold">
+          <span class="ledger-lbl">Total deductibles <button type="button" class="ledger-link-btn" id="btnJumpDeduct">Edit →</button></span>
+          <span class="ledger-val-wrap"><span class="ledger-val">${fmtComma(res.deductions.total, 2)}</span><span class="ledger-unit">mt</span></span>
         </div>
-        ${row("Net Displacement", fmtComma(res.netDisp, 1), "mt", "highlight-blue")}
+        ${row("NET DISPLACEMENT", fmtComma(res.netDisp, 2), "mt", "highlight-blue")}
       `;
 
       $("svConstantRow").style.display = "flex";
-      $("svLedgerBottom").innerHTML = row("Cargo on Board (Est.)", fmtComma(res.cargoOnBoard, 1), "mt", "highlight-amber");
+      $("svLedgerBottom").innerHTML = `
+        ${row("Cargo on board (Net − Lightship − Constant)", fmtComma(res.cargoOnBoard, 2), "mt", "highlight-amber")}
+        ${listCalcNote ? `<div class="ledger-note">${esc(listCalcNote)}</div>` : ""}
+      `;
 
       const jumpBtn = $("btnJumpDeduct");
       if (jumpBtn) jumpBtn.onclick = () => {
@@ -10565,10 +10699,6 @@
   }
 
   // ==================== RENDER TAB 5: REPORT (INITIAL-FINAL / INITIAL-INTERM) ====================
-  function getActiveReportDateIdx() {
-    return state.comparePair === "0-1" ? 1 : 2;
-  }
-
   function renderReportTab() {
     const calc = recomputeAllSurveys();
     const { s0, stages, loadedCargo, sourceLabel, targetCargo, remainingCargo } = calc;
@@ -10576,13 +10706,6 @@
     state.reportView = "compare";
     state.comparePair = activePair;
     setSegActive("reportTypePill", activePair);
-    const activeOp = state.sv_operation === "Discharging" ? "Discharging" : "Loading";
-    state.sv_operation = activeOp;
-    setSegActive("reportOpPill", activeOp);
-
-    const activeDateIdx = getActiveReportDateIdx();
-    const dateLabels = ["REPORT DATE (INITIAL SURVEY)", "REPORT DATE (INTERMEDIATE SURVEY)", "REPORT DATE (FINAL SURVEY)"];
-    $("repDateLbl").textContent = dateLabels[activeDateIdx];
 
     const syncField = (id, val) => {
       const el = $(id);
@@ -10591,13 +10714,6 @@
     syncField("rep_pol", state.v_pol);
     syncField("rep_pod", state.v_pod);
     syncField("rep_port", state.v_port);
-    const svDateVal = state.surveys[activeDateIdx].date || "";
-    syncField("sv_date", svDateVal);
-    const svDateNiceEl = $("svDateNice");
-    if (svDateNiceEl) {
-      const niceTxt = formatNiceDate(svDateVal);
-      svDateNiceEl.textContent = (svDateVal && niceTxt && niceTxt !== "-" && niceTxt !== svDateVal) ? niceTxt : "";
-    }
     syncField("v_cargoDesc", state.v_cargoDesc);
     syncField("rep_targetCargo", state.v_targetCargo);
     syncField("sv_remark", state.sv_remark);
@@ -10629,56 +10745,29 @@
     const endStage = stages[pairEndIdx];
     const endName = pairEndIdx === 1 ? "Intermediate" : "Final";
     const cargoDiffRaw = (s0 && s0.valid && endStage && endStage.valid) ? (endStage.netDisp - s0.netDisp) : NaN;
+    const isDischarging = Number.isFinite(cargoDiffRaw) && cargoDiffRaw < 0;
+    const activeOp = isDischarging ? "Discharging" : "Loading";
+    state.sv_operation = activeOp;
     const cargoOpVal = Number.isFinite(cargoDiffRaw)
-      ? (activeOp === "Discharging" ? (s0.netDisp - endStage.netDisp) : cargoDiffRaw)
+      ? (isDischarging ? (s0.netDisp - endStage.netDisp) : cargoDiffRaw)
       : NaN;
     const cargoDiff = cargoDiffRaw;
-    const cargoLabel = activeOp === "Discharging" ? "CARGO DISCHARGED" : "CARGO LOADED";
+    const cargoLabel = isDischarging ? "CARGO DISCHARGED" : "CARGO LOADED";
 
-    const hasKeelReport = safeOptNum(state.v_keel, 0) > 1e-6;
-    const remLbl = activeOp === "Discharging" ? "Remaining to Discharge" : "Remaining to Load";
-    const doneLbl = activeOp === "Discharging" ? "Discharged" : "Loaded";
+    const remLbl = isDischarging ? "Remaining to Discharge" : "Remaining to Load";
+    const doneLbl = isDischarging ? "Discharged" : "Loaded";
 
-    const val = (st, fn) => (st && st.valid ? fn(st) : "—");
-    const endColHdr = pairEndIdx === 1 ? "INTERM." : "FINAL";
-    const repLs = num(state.v_lightship);
-    const hasRepLs = Number.isFinite(repLs) && repLs > 0;
-    const repAutoConst = (activeOp === "Loading" && s0 && s0.valid && hasRepLs)
-      ? (s0.netDisp - repLs)
-      : ((activeOp === "Discharging" && endStage && endStage.valid && hasRepLs)
-          ? (endStage.netDisp - repLs)
-          : num(state.v_constant));
-    const repCob = (st) => (st && st.valid && hasRepLs && Number.isFinite(repAutoConst))
-      ? fmtComma(st.netDisp - repLs - repAutoConst, 2)
-      : "—";
-    const rows = [
-      ["Survey Date", val(s0, (s) => s.date || "—"), val(endStage, (s) => s.date || "—")],
-      ["Corrected Fwd (m)", val(s0, (s) => fmt(s.geom.fwd, 3)), val(endStage, (s) => fmt(s.geom.fwd, 3))],
-      ["Corrected Aft (m)", val(s0, (s) => fmt(s.geom.aft, 3)), val(endStage, (s) => fmt(s.geom.aft, 3))],
-      ["Corrected Mid (m)", val(s0, (s) => fmt(s.geom.mid, 3)), val(endStage, (s) => fmt(s.geom.mid, 3))],
-      ["Hog (−) / Sag (+) cm", val(s0, (s) => fmt(s.geom.hogSag * 100, 1)), val(endStage, (s) => fmt(s.geom.hogSag * 100, 1))],
-      ...(hasKeelReport ? [["Keel Correction (m)", fmt(safeOptNum(state.v_keel, 0), 3), fmt(safeOptNum(state.v_keel, 0), 3)]] : []),
-      ["Quarter Mean MMC (m)", val(s0, (s) => fmt(s.geom.lookupDraft, 3)), val(endStage, (s) => fmt(s.geom.lookupDraft, 3))],
-      ["True Trim (m)", val(s0, (s) => fmt(s.geom.trueTrim, 3)), val(endStage, (s) => fmt(s.geom.trueTrim, 3))],
-      ["Corresp. Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 2)), val(endStage, (s) => fmtComma(s.hydro.disp, 2))],
-      ["LCF +aft (m)", val(s0, (s) => fmt(s.hydro.lcfSurvey, 3)), val(endStage, (s) => fmt(s.hydro.lcfSurvey, 3))],
-      ["TPC (t/cm)", val(s0, (s) => fmt(s.hydro.tpc, 2)), val(endStage, (s) => fmt(s.hydro.tpc, 2))],
-      ["MTC +0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctP, 1)), val(endStage, (s) => fmtComma(s.hydro.mctP, 1))],
-      ["MTC −0.5m (t·m/cm)", val(s0, (s) => fmtComma(s.hydro.mctM, 1)), val(endStage, (s) => fmtComma(s.hydro.mctM, 1))],
-      ["1st Trim Corr (mt)", val(s0, (s) => fmtComma(s.firstTrimCorr, 2)), val(endStage, (s) => fmtComma(s.firstTrimCorr, 2))],
-      ["2nd Trim Corr (mt)", val(s0, (s) => fmtComma(s.secondTrimCorr, 2)), val(endStage, (s) => fmtComma(s.secondTrimCorr, 2))],
-      ["Disp. Corr. Trim (mt)", val(s0, (s) => fmtComma(s.trimCorrDisp, 2)), val(endStage, (s) => fmtComma(s.trimCorrDisp, 2))],
-      ["Density Corr (mt)", val(s0, (s) => fmtComma(s.densityCorr, 2)), val(endStage, (s) => fmtComma(s.densityCorr, 2))],
-      ["Final Disp (mt)", val(s0, (s) => fmtComma(s.correctedDisp, 2)), val(endStage, (s) => fmtComma(s.correctedDisp, 2))],
-      ["Total Deductibles (mt)", val(s0, (s) => fmtComma(s.deductions.total, 2)), val(endStage, (s) => fmtComma(s.deductions.total, 2))],
-      ["Net Displacement (mt)", val(s0, (s) => fmtComma(s.netDisp, 2)), val(endStage, (s) => fmtComma(s.netDisp, 2)), true],
-      ["Constant (Auto, mt)", Number.isFinite(repAutoConst) ? fmtComma(repAutoConst, 2) : "—", Number.isFinite(repAutoConst) ? fmtComma(repAutoConst, 2) : "—"],
-      ["Cargo on Board (mt)", repCob(s0), repCob(endStage)]
-    ];
+    buildSurveyReports(calc, cargoDiff, pairEndIdx);
+
+    const rep = lastPdfReport || {};
+    const repMetaRows = Array.isArray(rep.metaRows) ? rep.metaRows : [];
+    const repSheetRows = Array.isArray(rep.sheetRows) ? rep.sheetRows : [];
+    const repEndColHdr = rep.endColHeader || (pairEndIdx === 1 ? "INTERMEDIATE SURVEY" : "FINAL SURVEY");
+    const repObsNote = (rep.observedNote || "").trim();
 
     const cargoLtVal = Number.isFinite(cargoOpVal) ? (cargoOpVal / 1.0160469088) : NaN;
     $("reportSummaryWrap").innerHTML = `
-      <div class="pad-x stack-8" style="margin-bottom:8px">
+      <div class="pad-x stack-8" style="margin-bottom:10px">
         <div class="kpi-grid" style="margin-bottom:0">
           <div class="kpi-box">
             <div class="kpi-lbl">${cargoLabel}</div>
@@ -10691,15 +10780,30 @@
             <div class="kpi-sub">Target ${fmtComma(targetCargo, 0)} − ${doneLbl} ${fmtComma(Math.abs(loadedCargo), 1)}</div>
           </div>
         </div>
+        ${repMetaRows.length ? `
+        <div class="report-meta-card">
+          <table class="report-meta-tbl">
+            <tbody>
+              ${repMetaRows.map((mr) => `<tr><td>${esc(mr.left || "")}</td><td>${esc(mr.right || "")}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : ""}
       </div>
       <div class="table-scroll">
         <table class="spec-table">
-          <thead><tr><th style="text-align:left;padding-left:16px">ITEM</th><th style="text-align:right">INITIAL</th><th style="text-align:right;padding-right:16px">${endColHdr}</th></tr></thead>
+          <thead><tr><th style="text-align:left;padding-left:16px">DESCRIPTION</th><th style="text-align:right">INITIAL SURVEY</th><th style="text-align:right;padding-right:16px">${esc(repEndColHdr)}</th></tr></thead>
           <tbody>
-            ${rows.map((r) => `<tr class="${r[3] ? "total-row" : ""}"><td class="lbl-col" style="padding-left:16px">${esc(r[0])}</td><td class="num-col">${esc(r[1])}</td><td class="num-col" style="padding-right:16px">${esc(r[2])}</td></tr>`).join("")}
+            ${repSheetRows.map((sr) => {
+              if (sr.span) {
+                return `<tr class="cargo-row"><td class="lbl-col" style="padding-left:16px">${esc(sr.label)}</td><td colspan="2" class="span-col" style="padding-right:16px">${esc(sr.col1 || "—")}</td></tr>`;
+              }
+              const rowCls = sr.highlight ? "total-row" : (sr.boldVal ? "sub-bold-row" : "");
+              return `<tr class="${rowCls}"><td class="lbl-col" style="padding-left:16px">${esc(sr.label)}</td><td class="num-col">${esc(sr.col1 || "—")}</td><td class="num-col" style="padding-right:16px">${esc(sr.col2 || "—")}</td></tr>`;
+            }).join("")}
           </tbody>
         </table>
       </div>
+      ${repObsNote ? `<div class="report-list-note">${esc(repObsNote)}</div>` : ""}
     `;
 
     // Bridge to Cargo Trimming Card
@@ -10718,8 +10822,6 @@
         <button type="button" class="pill-btn-navy" id="btnSendAllToTrim">Send Drafts &amp; Remaining Cargo to Trimming →</button>
       </div>
     `;
-
-    buildSurveyReports(calc, cargoDiff, pairEndIdx);
   }
 
   function formatNiceDate(str) {
@@ -10758,8 +10860,9 @@
 
     const dInitStr = formatNiceDate(state.surveys[0] && state.surveys[0].date);
     const dEndStr = formatNiceDate(state.surveys[pairEndIdx] && state.surveys[pairEndIdx].date);
-    const activeDateStr = formatNiceDate(state.surveys[stageIdx] && state.surveys[stageIdx].date);
-    const bannerDate = (dInitStr !== "-" && dEndStr !== "-" && dInitStr !== dEndStr) ? `${dInitStr} – ${dEndStr}` : (dEndStr !== "-" ? dEndStr : dInitStr);
+    const dFinalStr = formatNiceDate(state.surveys[2] && state.surveys[2].date);
+    const reportDateStr = dFinalStr !== "-" ? dFinalStr : (dEndStr !== "-" ? dEndStr : dInitStr);
+    const bannerDate = reportDateStr;
     const typeLabel = pairEndIdx === 1 ? "Initial-Interm" : "Initial-Final";
 
     const banner = [
@@ -10912,7 +11015,7 @@
 
     const remarkText = (state.sv_remark || "").trim();
     const remarkWithNotes = [remarkText, listNotes.length ? listNotes.join(" • ") : ""].filter(Boolean).join(" | ");
-    const sigDate = dEndStr !== "-" ? dEndStr : dInitStr;
+    const sigDate = reportDateStr;
     const enabledSigs = state.signatures
       .filter((s) => s.enabled)
       .map((s) => ({
@@ -10922,7 +11025,8 @@
       }));
 
     // ==================== UNIFIED 3-COLUMN REPORT MODEL (MATCHES EXCEL .XLSX & PDF) ====================
-    const opLabel = state.sv_operation === "Discharging" ? "Discharging" : "Loading";
+    const isAutoDischarging = Number.isFinite(cargoDiff) && cargoDiff < 0;
+    const opLabel = isAutoDischarging ? "Discharging" : "Loading";
     const endColHeader = pairEndIdx === 1 ? "INTERMEDIATE SURVEY" : "FINAL SURVEY";
     const lbpNum = num(state.s_lbp);
     const lbpValStr = Number.isFinite(lbpNum) && lbpNum > 0 ? `${lbpNum.toFixed(2)} m` : "—";
@@ -14919,19 +15023,13 @@
       saveState(); renderSurveyAndDeductibles();
     });
 
-    // Report Type & Operation Pills
+    // Report Type Pill (Operation is auto-detected from cargo sign)
     $("reportTypePill").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       state.reportView = "compare";
       state.comparePair = b.dataset.val === "0-1" ? "0-1" : "0-2";
       saveState(); renderReportTab(); renderTrimmingTab();
-    });
-    $("reportOpPill").addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      state.sv_operation = b.dataset.val === "Discharging" ? "Discharging" : "Loading";
-      saveState(); renderReportTab();
     });
 
     // Trimming Mode Pill
@@ -15413,13 +15511,13 @@
     $("rep_port").addEventListener("input", (e) => { state.v_port = e.target.value; saveState(); renderVesselTab(); renderReportTab(); });
     $("v_cargoDesc").addEventListener("input", (e) => { state.v_cargoDesc = e.target.value; saveState(); renderReportTab(); });
     $("rep_targetCargo").addEventListener("input", (e) => { state.v_targetCargo = e.target.value; saveState(); renderVesselTab(); renderReportTab(); renderTrimmingTab(); });
-    // Calendar Date Picker Modal for Report Date (replaces manual date typing)
+    // Calendar Date Picker Modal for Survey Dates (Initial / Intermediate / Final)
     const DP_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const DP_DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const DP_STAGE_TITLES = ["REPORT DATE (INITIAL SURVEY)", "REPORT DATE (INTERMEDIATE SURVEY)", "REPORT DATE (FINAL SURVEY)"];
+    const DP_SURVEY_TITLES = ["SURVEY DATE (INITIAL)", "SURVEY DATE (INTERMEDIATE)", "SURVEY DATE (FINAL)"];
     let dpViewYear = new Date().getFullYear();
     let dpViewMonth = new Date().getMonth();
-    let dpTargetIdx = 2;
+    let dpTargetIdx = 0;
 
     function toIsoDate(y, m, d) {
       return `${String(y).padStart(4, "0")}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -15466,7 +15564,7 @@
       const curIso = String((state.surveys[dpTargetIdx] && state.surveys[dpTargetIdx].date) || "").trim();
       const parsedSel = parseIsoDate(curIso);
       const todayIso = getLocalTodayIso();
-      if ($("dpStageTitle")) $("dpStageTitle").textContent = DP_STAGE_TITLES[dpTargetIdx] || "REPORT DATE";
+      if ($("dpStageTitle")) $("dpStageTitle").textContent = DP_SURVEY_TITLES[dpTargetIdx] || "SURVEY DATE";
       if ($("dpSelectedReadout")) $("dpSelectedReadout").textContent = formatPickerReadout(curIso);
       syncDatePickerSelects(parsedSel ? parsedSel.year : null);
 
@@ -15503,8 +15601,8 @@
       }
       $("dpDaysGrid").innerHTML = cells.join("");
     }
-    function openDatePickerModal() {
-      dpTargetIdx = getActiveReportDateIdx();
+    function openDatePickerModal(targetIdx) {
+      dpTargetIdx = (typeof targetIdx === "number" && targetIdx >= 0 && targetIdx <= 2) ? targetIdx : activeSurveyIdx();
       const curIso = String((state.surveys[dpTargetIdx] && state.surveys[dpTargetIdx].date) || "").trim();
       const parsed = parseIsoDate(curIso);
       if (parsed) {
@@ -15524,24 +15622,23 @@
     function applyPickedDate(isoStr) {
       state.surveys[dpTargetIdx].date = isoStr;
       saveState();
+      renderSurveyAndDeductibles();
       renderReportTab();
       closeDatePickerModal();
     }
 
-    $("svDateTrigger").addEventListener("click", (e) => {
-      e.preventDefault();
-      openDatePickerModal();
-    });
-    $("svDateTrigger").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
+    if ($("svStageDateTrigger")) {
+      $("svStageDateTrigger").addEventListener("click", (e) => {
         e.preventDefault();
-        openDatePickerModal();
-      }
-    });
-    $("repDateLbl").addEventListener("click", (e) => {
-      e.preventDefault();
-      openDatePickerModal();
-    });
+        openDatePickerModal(activeSurveyIdx());
+      });
+      $("svStageDateTrigger").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDatePickerModal(activeSurveyIdx());
+        }
+      });
+    }
     $("dpPrevMonth").addEventListener("click", () => {
       dpViewMonth--;
       if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear--; }
