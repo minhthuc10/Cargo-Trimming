@@ -540,9 +540,11 @@
   }
 
   function getParticleCount(preset) {
-    const isNarrow = window.innerWidth <= 640;
-    const count = isNarrow ? preset.countMobile : preset.countDesktop;
-    return Math.max(25, Math.min(40, count || 30));
+    const isTouchOrCompact =
+      window.innerWidth <= 1024 ||
+      (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
+    const count = isTouchOrCompact ? preset.countMobile : preset.countDesktop;
+    return Math.max(25, Math.min(40, count || 28));
   }
 
   function renderSeason(seasonId) {
@@ -573,6 +575,7 @@
     container.className = "seasonal-effects-container";
     container.dataset.season = seasonId;
     container.setAttribute("aria-hidden", "true");
+    container.setAttribute("data-glass-skip", "");
     if (document.hidden) {
       container.classList.add("is-paused");
     }

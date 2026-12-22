@@ -950,16 +950,23 @@
     color: var(--lg-btn-neutral-text);
   }
 
+  /* Instant iPad/iOS touch response on all Liquid Glass controls (no double-tap zoom delay) */
+  [data-glass-host],
+  [data-glass-host] button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   /* ==================== FOCAL FLOATING LIQUID GLASS SURFACES (Real WebGL2 GlassLayer) ==================== */
-  /* 1. Dock water density focal card over maritime gradient canvas */
+  /* 1. Dock water density & survey date focal cards (tinted WebGL2 glass = zero scroll lag on iPad) */
   .density-float-card {
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.85);
+    background-color: var(--lg-dock-surface);
     border: 1px solid rgba(15, 42, 65, 0.12);
     box-shadow: var(--shadow-float);
   }
   [data-theme='dark'] .density-float-card {
-    background: rgba(24, 34, 48, 0.72);
+    background-color: var(--lg-dock-surface);
     border-color: rgba(255, 255, 255, 0.18);
   }
   .density-float-card.sv-date-float-card:hover {

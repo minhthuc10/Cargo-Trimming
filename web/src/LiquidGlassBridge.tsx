@@ -2,6 +2,7 @@ import { Component, useCallback, useEffect, useState, type ReactNode } from 'rea
 import { createPortal } from 'react-dom'
 
 import { GlassLayer, GlassLens, GlassStyles, setGlassTempo, type GlassMaterial, type GlassOptics } from '@/components/liquid-glass'
+import { COHESION, PULL } from '@/components/liquid-glass/engine'
 import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
@@ -72,30 +73,7 @@ function getHostId(el: Element): number {
   return id
 }
 
-// Optics presets using GlassLayer's documented props (mirror: 0 avoids costly drawAround passes on phones)
-const CARD_OPTICS: GlassOptics = {
-  bendMode: 'radial',
-  borderColor: '#000000',
-  borderAlpha: 0,
-  borderWidth: 0.95,
-  outlineColor: '#000000',
-  outlineAlpha: 0,
-  outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
-  saturation: 1.5,
-  refraction: 1,
-  bendDepth: 0.7,
-  bendCurve: 12,
-  dispersion: 0,
-  magnify: 0,
-  light: 0,
-  mirror: 0,
-  cursorLight: false,
-  shadow: 0,
-  dark: { tintColor: '#282828', tint: 0.62, borderColor: '#ffffff', borderAlpha: 0.45, outlineColor: '#000000', outlineAlpha: 0.17 },
-}
-
+// Optics presets using GlassLayer's documented props (mirror: 0 avoids costly drawAround passes on phones/tablets)
 const DIALOG_OPTICS: GlassOptics = {
   bendMode: 'radial',
   borderColor: '#000000',
@@ -203,6 +181,7 @@ const APP_CHECKBOX_SELECTOR = '#ld_cubicEnabled, #csvHasHeader'
 // Dynamic calculation output containers that never contain new glass hosts -> skip in MutationObserver
 const IGNORED_MUTATION_SUBTREES = [
   '#liquidGlassRoot',
+  '#seasonalEffectsContainer',
   '.lg-switch-mounted',
   '.lg-checkbox-mount',
   '#appHeader',
@@ -223,6 +202,38 @@ const IGNORED_MUTATION_SUBTREES = [
   '#shipSvgTrim',
   '#shipSvgVessel',
 ].join(', ')
+
+// Heavy data/overlay subtrees that dom-snapshot (drawDom / drawAround) should skip in O(1)
+// so GlassLens taps and modal opens never walk thousands of table rows, SVGs, or animated particles.
+const GLASS_SKIP_SELECTOR = [
+  '#seasonalEffectsContainer',
+  '#liquidGlassRoot',
+  '#printArea',
+  '#drawerBackdrop',
+  '#drawerPanel',
+  '#svLedgerTop',
+  '#svLedgerBottom',
+  '#svPerpCardWrap',
+  '.hull-svg',
+  '#ld_robSummaryTable',
+  '#ld_robFlowsTable',
+  '#ld_holdTableBody',
+  '#ld_portsList',
+  '#hydroTableBody',
+  '#breadthTableBody',
+  '#genTrimTable',
+  '#lu_holdsTable',
+  '#shipSvgTrim',
+  '#shipSvgVessel',
+].join(', ')
+
+function markGlassSkipSubtrees() {
+  document.querySelectorAll<Element>(GLASS_SKIP_SELECTOR).forEach((el) => {
+    if (!el.hasAttribute('data-glass-skip')) {
+      el.setAttribute('data-glass-skip', '')
+    }
+  })
+}
 
 function isElementDisplayed(el: HTMLElement): boolean {
   if (!el.isConnected) return false
@@ -246,7 +257,7 @@ function classifyButton(el: HTMLElement): {
   if (el.closest('#appHeader')) {
     return { material: 'tinted', swell: false, pull: false, optics: HEADER_BTN_OPTICS }
   }
-  // Compact toolbar & list buttons: disable drag-pull & cursorLight tracking for snappy 60fps touch scroll
+  // Compact toolbar & list buttons: disable drag-pull & cursorLight tracking for snappy 60/120fps touch scroll
   if (el.classList.contains('sm-btn') && !el.classList.contains('sv-archive-btn')) {
     return { material: 'tinted', swell: true, pull: false, optics: BTN_OPTICS }
   }
@@ -258,8 +269,9 @@ function classifyButton(el: HTMLElement): {
 }
 
 function classifySurface(el: HTMLElement): Omit<LayerHostEntry, 'id' | 'el'> {
-  // Fixed scroll-over bars use tinted WebGL2 glass: zero drawDom() per scroll frame -> locked 60fps scroll!
-  if (el.classList.contains('bottom-nav-shell')) {
+  // Fixed scroll-over bars & scrolling focal cards use tinted WebGL2 glass:
+  // zero drawDom() + zero 2-pass FBO frost blur per scroll frame -> locked 60/120fps on iPadOS!
+  if (el.classList.contains('bottom-nav-shell') || el.classList.contains('density-float-card')) {
     return { material: 'tinted', swell: false, pull: false, optics: DOCK_SURFACE_OPTICS }
   }
   if (el.classList.contains('ld-hero')) {
@@ -272,20 +284,11 @@ function classifySurface(el: HTMLElement): Omit<LayerHostEntry, 'id' | 'el'> {
       pull: false,
       blur: 10.25,
       tint: 0.6,
-      except: '.app-header, .bottom-nav',
+      except: '.app-header, .bottom-nav, #seasonalEffectsContainer, #liquidGlassRoot',
       optics: DIALOG_OPTICS,
     }
   }
-  // .density-float-card rides WITH the page (carried=true on scroll -> zero drawDom during scroll!)
-  return {
-    material: 'clear',
-    swell: false,
-    pull: false,
-    blur: 3,
-    tint: 0.84,
-    except: '.app-header, .bottom-nav',
-    optics: CARD_OPTICS,
-  }
+  return { material: 'tinted', swell: false, pull: false, optics: DOCK_SURFACE_OPTICS }
 }
 
 /**
@@ -446,9 +449,12 @@ export function LiquidGlassBridge() {
     () => document.documentElement.getAttribute('data-theme') === 'dark',
   )
 
-  // Set snappy kit tempo (quick = Emil Kowalski's crisp timings) & hook showToast()
+  // Set snappy kit tempo (quick = Emil Kowalski's crisp timings), disable unused O(N^2) cohesion/pull passes, & hook showToast()
   useEffect(() => {
     setGlassTempo('quick')
+    COHESION.on = false
+    PULL.on = false
+    markGlassSkipSubtrees()
     document.body.classList.add('lg-toaster-ready')
     window.__LG_TOAST__ = (msg: string) => {
       const lower = String(msg || '').toLowerCase()
@@ -664,6 +670,11 @@ export function LiquidGlassBridge() {
               target.dispatchEvent(new Event('glass-measure'))
             })
           }
+          if (target instanceof HTMLButtonElement && attr === 'class' && target.closest(LENS_SELECTOR)) {
+            const isAct = target.classList.contains('active')
+            const hasHl = Boolean(target.querySelector(':scope > [data-glass-highlight]'))
+            if (isAct === hasHl) continue
+          }
           if (
             target === document.body ||
             target.classList.contains('tab-panel') ||
@@ -689,6 +700,7 @@ export function LiquidGlassBridge() {
                 n.classList.contains('lg-checkbox-mount')),
           )
           if (onlyGlassNodes) continue
+          markGlassSkipSubtrees()
           needsScan = true
         }
       }
@@ -701,12 +713,25 @@ export function LiquidGlassBridge() {
       attributeFilter: ['class', 'style', 'disabled'],
     })
 
-    // Only react to clicks on interactive controls (never input focus taps)
+    // Fast-path bubble click: immediately sync only the clicked GlassLens host (zero full-DOM scan / zero 1-frame lag on iPad)
     const onClick = (e: MouseEvent) => {
       const target = e.target
       if (!(target instanceof Element)) return
+      const lensHost = target.closest<HTMLElement>(LENS_SELECTOR)
+      if (lensHost && !lensHost.closest('#liquidGlassRoot, #ld_portsList')) {
+        const nextVal = syncLensHostDom(lensHost)
+        const hostId = getHostId(lensHost)
+        setLensHosts((prev) => {
+          const idx = prev.findIndex((h) => h.id === hostId)
+          if (idx === -1 || prev[idx].activeValue === nextVal) return prev
+          const copy = prev.slice()
+          copy[idx] = { ...copy[idx], activeValue: nextVal }
+          return copy
+        })
+        return
+      }
       if (target.closest('button, [role="button"], [role="tab"], [role="radio"], label')) {
-        scheduleScan(true)
+        scheduleScan(false)
       }
     }
     const onChange = (e: Event) => {
@@ -717,7 +742,7 @@ export function LiquidGlassBridge() {
     }
     const onResize = () => scheduleScan(false)
 
-    document.addEventListener('click', onClick, true)
+    document.addEventListener('click', onClick, false)
     document.addEventListener('change', onChange, true)
     window.addEventListener('resize', onResize, { passive: true })
 
@@ -726,7 +751,7 @@ export function LiquidGlassBridge() {
       if (timerId) clearTimeout(timerId)
       themeObserver.disconnect()
       bodyObserver.disconnect()
-      document.removeEventListener('click', onClick, true)
+      document.removeEventListener('click', onClick, false)
       document.removeEventListener('change', onChange, true)
       window.removeEventListener('resize', onResize)
     }
