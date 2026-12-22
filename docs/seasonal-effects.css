@@ -1,0 +1,374 @@
+/* ==========================================================================
+   Seasonal Effects — Offline-ready CSS (GPU-composited transform & opacity)
+   ========================================================================== */
+
+.seasonal-effects-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  contain: strict;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.seasonal-effects-container.is-paused .seasonal-particle {
+  animation-play-state: paused !important;
+}
+
+.seasonal-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  line-height: 1;
+  opacity: 0;
+  /* Horizontal placement is set once via inline `left: X%` on creation;
+     all motion exclusively animates `transform` and `opacity`. */
+  animation-name: seasonal-fall;
+  animation-duration: var(--duration, 10s);
+  animation-delay: var(--delay, 0s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+/* ---------- Core GPU-only keyframes (transform + opacity only) ---------- */
+
+@keyframes seasonal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--rot-start, 0deg)) scale(var(--scale, 1));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--opacity, 0.85);
+  }
+  25% {
+    transform: translate3d(var(--sway, 18px), 22vh, 0) rotate(var(--rot-q1, 70deg)) scale(var(--scale, 1));
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 18px) * -0.7), 52vh, 0) rotate(var(--rot-q2, 160deg)) scale(var(--scale, 1));
+  }
+  75% {
+    transform: translate3d(calc(var(--sway, 18px) * 0.85), 82vh, 0) rotate(var(--rot-q3, 250deg)) scale(var(--scale, 1));
+  }
+  88% {
+    opacity: var(--opacity, 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 18px) * -0.35), 112vh, 0) rotate(var(--rot-end, 340deg)) scale(var(--scale, 1));
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-spin-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--rot-start, 0deg)) rotateY(0deg) scale(var(--scale, 1));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--opacity, 0.9);
+  }
+  25% {
+    transform: translate3d(var(--sway, 24px), 22vh, 0) rotate(var(--rot-q1, 110deg)) rotateY(150deg) scale(var(--scale, 1));
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 24px) * -0.85), 52vh, 0) rotate(var(--rot-q2, 230deg)) rotateY(320deg) scale(var(--scale, 1));
+  }
+  75% {
+    transform: translate3d(calc(var(--sway, 24px) * 0.9), 82vh, 0) rotate(var(--rot-q3, 360deg)) rotateY(510deg) scale(var(--scale, 1));
+  }
+  88% {
+    opacity: var(--opacity, 0.9);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 24px) * -0.4), 112vh, 0) rotate(var(--rot-end, 490deg)) rotateY(680deg) scale(var(--scale, 1));
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-float-up {
+  0% {
+    transform: translate3d(0, 106vh, 0) rotate(var(--rot-start, -10deg)) scale(var(--scale, 1));
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--opacity, 0.82);
+  }
+  30% {
+    transform: translate3d(var(--sway, 16px), 74vh, 0) rotate(var(--rot-q1, 8deg)) scale(var(--scale, 1));
+  }
+  55% {
+    transform: translate3d(calc(var(--sway, 16px) * -0.8), 44vh, 0) rotate(var(--rot-q2, -10deg)) scale(var(--scale, 1));
+  }
+  80% {
+    transform: translate3d(calc(var(--sway, 16px) * 0.65), 14vh, 0) rotate(var(--rot-q3, 6deg)) scale(var(--scale, 1));
+  }
+  88% {
+    opacity: var(--opacity, 0.82);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 16px) * -0.25), -12vh, 0) rotate(var(--rot-end, -6deg)) scale(var(--scale, 1));
+    opacity: 0;
+  }
+}
+
+/* ---------- 1. Christmas (15/12 – 28/12): Snowflakes ---------- */
+
+.seasonal-particle--christmas {
+  color: #ffffff;
+  font-size: var(--size, 15px);
+  /* Crisp multi-layer shadow ensures visibility on both light parchment and dark bridge themes */
+  text-shadow:
+    0 0 4px rgba(15, 66, 93, 0.5),
+    0 1px 2px rgba(22, 90, 125, 0.38),
+    0 0 8px rgba(255, 255, 255, 0.65);
+  animation-name: seasonal-fall;
+}
+
+[data-theme="dark"] .seasonal-particle--christmas {
+  text-shadow:
+    0 0 6px rgba(186, 230, 253, 0.72),
+    0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- 2. New Year (31/12 – 02/01): Confetti & Tinsel ---------- */
+
+.seasonal-particle--new-year {
+  animation-name: seasonal-spin-fall;
+}
+
+.seasonal-particle--confetti {
+  width: var(--w, 8px);
+  height: var(--h, 13px);
+  border-radius: 2px;
+  background: var(--color, #f5b700);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.seasonal-particle--tinsel {
+  color: var(--color, #f5b700);
+  font-size: var(--size, 13px);
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.65), 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 3. Tet (28 Lunar Dec – 5th Lunar Jan): Apricot & Peach Petals ---------- */
+
+.seasonal-particle--tet {
+  animation-name: seasonal-spin-fall;
+}
+
+.seasonal-particle--mai-petal {
+  width: var(--w, 12px);
+  height: var(--h, 15px);
+  border-radius: 75% 20% 75% 25% / 65% 25% 75% 35%;
+  background: radial-gradient(circle at 35% 30%, #fff3a1 0%, #ffd43b 48%, #f59f00 100%);
+  box-shadow: 0 1px 3px rgba(146, 64, 14, 0.28);
+}
+
+.seasonal-particle--dao-petal {
+  width: var(--w, 11px);
+  height: var(--h, 14px);
+  border-radius: 75% 20% 75% 25% / 65% 25% 75% 35%;
+  background: radial-gradient(circle at 35% 30%, #ffe4ec 0%, #ff9ebb 50%, #f06292 100%);
+  box-shadow: 0 1px 3px rgba(157, 23, 77, 0.24);
+}
+
+.seasonal-particle--tet-blossom {
+  color: var(--color, #f59f00);
+  font-size: var(--size, 14px);
+  text-shadow: 0 1px 3px rgba(120, 53, 15, 0.35), 0 0 5px rgba(255, 245, 196, 0.65);
+}
+
+/* ---------- 4. Valentine's Day (14/02): Floating Hearts ---------- */
+
+.seasonal-particle--valentine {
+  color: var(--color, #f43f5e);
+  font-size: var(--size, 14px);
+  text-shadow:
+    0 1px 3px rgba(159, 18, 57, 0.28),
+    0 0 6px rgba(255, 228, 230, 0.55);
+  animation-name: seasonal-float-up;
+}
+
+[data-theme="dark"] .seasonal-particle--valentine {
+  text-shadow:
+    0 0 7px rgba(251, 113, 133, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 5. International Women's Day (08/03): Rose Petals ---------- */
+
+.seasonal-particle--womens-day {
+  animation-name: seasonal-spin-fall;
+}
+
+.seasonal-particle--rose-petal {
+  width: var(--w, 12px);
+  height: var(--h, 16px);
+  border-radius: 65% 35% 70% 30% / 55% 45% 60% 40%;
+  background: radial-gradient(circle at 32% 28%, var(--color-light, #fda4af) 0%, var(--color, #e11d48) 72%, var(--color-deep, #9f1239) 100%);
+  box-shadow: 0 1px 3px rgba(136, 19, 55, 0.26);
+}
+
+/* ---------- 6. Halloween (25/10 – 31/10): Leaves, Bats & Pumpkins ---------- */
+
+.seasonal-particle--halloween {
+  font-size: var(--size, 16px);
+  text-shadow: 0 1px 3px rgba(24, 24, 27, 0.32);
+  animation-name: seasonal-fall;
+}
+
+[data-theme="dark"] .seasonal-particle--halloween {
+  text-shadow: 0 0 6px rgba(251, 146, 60, 0.4), 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- 7. Autumn (Optional — commented out in JS by default) ---------- */
+
+.seasonal-particle--autumn {
+  font-size: var(--size, 16px);
+  text-shadow: 0 1px 3px rgba(120, 53, 15, 0.28);
+  animation-name: seasonal-spin-fall;
+}
+
+/* ---------- Quick-Toggle Button (only shown when a seasonal effect is active) ---------- */
+
+.seasonal-toggle-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid rgba(15, 42, 65, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy, #165A7D);
+  box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seasonal-toggle-btn:active {
+  transform: scale(0.92);
+}
+
+.seasonal-toggle-btn:focus-visible {
+  outline: 2px solid var(--navy, #165A7D);
+  outline-offset: 2px;
+}
+
+.seasonal-toggle-btn.is-floating {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 10000;
+}
+
+.seasonal-toggle-btn[hidden] {
+  display: none !important;
+}
+
+.seasonal-toggle-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.seasonal-toggle-btn__slash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.seasonal-toggle-btn.is-on {
+  border-color: rgba(22, 90, 125, 0.24);
+}
+
+.seasonal-toggle-btn.is-on[data-season="christmas"] {
+  color: #0284c7;
+}
+.seasonal-toggle-btn.is-on[data-season="new-year"] {
+  color: #d97706;
+}
+.seasonal-toggle-btn.is-on[data-season="tet"] {
+  color: #d97706;
+}
+.seasonal-toggle-btn.is-on[data-season="valentine"] {
+  color: #e11d48;
+}
+.seasonal-toggle-btn.is-on[data-season="womens-day"] {
+  color: #db2777;
+}
+.seasonal-toggle-btn.is-on[data-season="halloween"],
+.seasonal-toggle-btn.is-on[data-season="autumn"] {
+  color: #ea580c;
+}
+
+.seasonal-toggle-btn.is-off {
+  color: var(--text-muted, #7C776B);
+}
+
+.seasonal-toggle-btn.is-off .seasonal-toggle-btn__icon {
+  opacity: 0.42;
+  transform: scale(0.92);
+}
+
+.seasonal-toggle-btn.is-off .seasonal-toggle-btn__slash {
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .seasonal-toggle-btn {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(31, 45, 62, 0.94);
+  color: var(--text, #F0ECE3);
+}
+
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="christmas"] {
+  color: #7dd3fc;
+}
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="new-year"],
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="tet"] {
+  color: #fcd34d;
+}
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="valentine"] {
+  color: #fb7185;
+}
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="womens-day"] {
+  color: #f472b6;
+}
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="halloween"],
+[data-theme="dark"] .seasonal-toggle-btn.is-on[data-season="autumn"] {
+  color: #fb923c;
+}
+
+/* ---------- Accessibility & Print Guards ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effects-container,
+  .seasonal-toggle-btn {
+    display: none !important;
+  }
+  .seasonal-particle {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .seasonal-effects-container,
+  .seasonal-toggle-btn {
+    display: none !important;
+  }
+}

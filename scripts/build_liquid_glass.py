@@ -41,6 +41,8 @@ def main() -> None:
     assert "<!-- LIQUID_GLASS_JS_SLOT -->" in tpl, "Missing LIQUID_GLASS_JS_SLOT"
     assert "<!-- PWA_MANIFEST_SLOT -->" in tpl, "Missing PWA_MANIFEST_SLOT"
     assert "/* PWA_SW_SLOT */" in tpl, "Missing PWA_SW_SLOT"
+    assert "<!-- SEASONAL_EFFECTS_CSS_SLOT -->" in tpl, "Missing SEASONAL_EFFECTS_CSS_SLOT"
+    assert "<!-- SEASONAL_EFFECTS_JS_SLOT -->" in tpl, "Missing SEASONAL_EFFECTS_JS_SLOT"
 
     html = tpl.replace(
         "<!-- LIQUID_GLASS_CSS_SLOT -->",

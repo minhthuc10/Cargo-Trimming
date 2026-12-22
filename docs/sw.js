@@ -1,7 +1,9 @@
-const CACHE_NAME = "draft-trim-pwa-v4.1.1";
+const CACHE_NAME = "draft-trim-pwa-v4.1.2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./seasonal-effects.css",
+  "./seasonal-effects.js",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
