@@ -12,7 +12,7 @@ Buttons, a toolbar, tabs, a slider and a menu are glass. The panels that hold th
 
 ## Give clear glass something to bend
 
-Clear glass shows what is behind it: colour, an image, text, shapes. Over a flat, empty panel it reads as a grey pill; there, use `material="tinted"` with a `bg-*` class. The backdrop is painted from your DOM: background colours, linear and radial gradients, images, text and inline SVG. The glass does not see shadows, `::before`/`::after`, conic gradients, masks, rotation or CSS filters.
+Clear glass shows what is behind it: colour, an image, text, shapes. Over a flat, empty panel it reads as a grey pill; there, use `material="tinted"` with a `bg-*` class. The backdrop is painted from your DOM: background colours, linear and radial gradients, images, text and inline SVG. A mask that is one gradient (a fade at an edge) is seen too. The glass does not see shadows, `::before`/`::after`, conic gradients, other masks, rotation or CSS filters.
 
 ## One height per row
 

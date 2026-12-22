@@ -161,12 +161,24 @@ type CheckboxHostEntry = {
 
 const BUTTON_SELECTOR = [
   '.hdr-icon-btn',
+  '.seasonal-toggle-btn',
   '.pill-btn-navy',
   '.pill-btn-solid',
   '.pill-btn-outline',
   '.sm-btn',
   '.vm-btn',
   '.modal-btn',
+  '.hc-step-btn',
+  '.dp-nav-btn',
+  '.dp-close-btn',
+  '.ob-skip-btn',
+  '.txt-act-btn',
+  '.mh-step-apply',
+  '.mh-lca-btn-ok',
+  '.mh-lca-btn-keep',
+  '.mh-lca-reset',
+  '.seq-move-btn',
+  '.hold-chip',
 ].join(', ')
 
 const SURFACE_SELECTOR = [
@@ -180,6 +192,9 @@ const LENS_SELECTOR = [
   '.bottom-nav-inner',
   '.pill-seg',
   '.mini-mode-toggle',
+  '.stage-bar',
+  '.sv-mini-seg',
+  '.hull-st-inset',
 ].join(', ')
 
 // Only top-level native checkboxes (table row checkboxes inside #ld_holdTableBody stay native for 60fps scroll)
@@ -622,7 +637,11 @@ export function LiquidGlassBridge() {
         // Ignore pure scroll-shadow / calculation output subtrees so scrolling & typing cause ZERO scans!
         if (target.closest(IGNORED_MUTATION_SUBTREES)) {
           // Exception: header bar visibility swap (mainHeaderBar / editVesselHeaderBar / vesselMgrHeaderBar)
-          if (target.classList.contains('header-inner') && r.attributeName === 'style') {
+          // and dynamic header action buttons (e.g. #btnSeasonalToggle in .hdr-actions)
+          if (
+            (target.classList.contains('header-inner') && r.attributeName === 'style') ||
+            (target.classList.contains('hdr-actions') && r.type === 'childList')
+          ) {
             needsImmediate = true
             needsScan = true
           }
@@ -640,12 +659,18 @@ export function LiquidGlassBridge() {
               })
             })
           }
+          if (target.classList.contains('hold-chip') && target.hasAttribute('data-glass-host')) {
+            requestAnimationFrame(() => {
+              target.dispatchEvent(new Event('glass-measure'))
+            })
+          }
           if (
             target === document.body ||
             target.classList.contains('tab-panel') ||
             target.classList.contains('pill-seg-btn') ||
+            target.classList.contains('stage-btn') ||
             target.classList.contains('bnav-btn') ||
-            target.closest('.mini-mode-toggle')
+            target.closest('.mini-mode-toggle, .sv-mini-seg, .hull-st-inset')
           ) {
             needsImmediate = true
           }

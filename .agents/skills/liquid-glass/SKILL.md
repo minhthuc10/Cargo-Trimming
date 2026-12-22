@@ -197,7 +197,7 @@ Buttons, a toolbar, tabs, a slider and a menu are glass. A sidebar, an inspector
 
 ### Give clear glass something to bend
 
-Clear glass over a flat, empty panel reads as a grey pill: there, use `material="tinted"` with a `bg-*` class. The glass does not see shadows, `::before`/`::after`, conic gradients, masks, rotation or CSS filters.
+Clear glass over a flat, empty panel reads as a grey pill: there, use `material="tinted"` with a `bg-*` class. A mask that is one gradient (a fade at an edge) is seen too. The glass does not see shadows, `::before`/`::after`, conic gradients, other masks, rotation or CSS filters.
 
 ### One height per row
 

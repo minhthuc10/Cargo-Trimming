@@ -374,7 +374,9 @@
   /* ==================== REAL GlassLens SEGMENTED PILL CONTROLS ==================== */
   .pill-seg,
   .mini-mode-toggle,
-  .stage-bar {
+  .stage-bar,
+  .sv-mini-seg,
+  .hull-st-inset {
     position: relative;
     isolation: isolate;
     display: flex;
@@ -391,9 +393,25 @@
     width: auto;
     flex: 1;
   }
-  .mini-mode-toggle {
+  .mini-mode-toggle,
+  .sv-mini-seg {
     display: inline-flex;
     padding: 3px;
+    gap: 2px;
+  }
+  .sv-mini-seg.grow {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  .hull-st-inset {
+    display: inline-flex;
+    justify-content: center;
+    padding: 2px;
+    gap: 2px;
+    width: 60px;
+    height: 24px;
+    border-radius: 9999px;
   }
   .stage-bar {
     padding: 4px;
@@ -401,7 +419,9 @@
 
   .pill-seg-btn,
   .mini-mode-toggle button,
-  .stage-btn {
+  .stage-btn,
+  .sv-mini-seg button,
+  .hull-st-inset button {
     position: relative;
     border: none !important;
     border-right: none !important;
@@ -431,14 +451,12 @@
     font-size: 11.5px;
     min-width: 0;
   }
-  .stage-bar .stage-btn.active,
   #ld_portsList .pill-seg-btn.active,
   #ld_portsList .mini-mode-toggle button.active {
     background-color: var(--lg-hl-bg) !important;
     color: var(--lg-hl-text);
     box-shadow: 0 1px 3px rgba(15, 42, 65, 0.14) !important;
   }
-  [data-theme='dark'] .stage-bar .stage-btn.active,
   [data-theme='dark'] #ld_portsList .pill-seg-btn.active,
   [data-theme='dark'] #ld_portsList .mini-mode-toggle button.active {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36) !important;
@@ -455,6 +473,24 @@
     font-size: 11.5px;
     font-weight: 700;
   }
+  .sv-mini-seg button {
+    min-height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sv-mini-seg.grow button {
+    flex: 1 1 0%;
+    padding: 0 6px;
+  }
+  .hull-st-inset button {
+    flex: 1 1 0%;
+    min-height: 18px;
+    height: 18px;
+    padding: 0;
+    font-size: 9.5px;
+    font-weight: 800;
+  }
   .stage-btn {
     flex: 1 1 0%;
     min-height: 28px;
@@ -463,7 +499,9 @@
   }
   .pill-seg-btn > *:not([data-glass-highlight]),
   .mini-mode-toggle button > *:not([data-glass-highlight]),
-  .stage-btn > *:not([data-glass-highlight]) {
+  .stage-btn > *:not([data-glass-highlight]),
+  .sv-mini-seg button > *:not([data-glass-highlight]),
+  .hull-st-inset button > *:not([data-glass-highlight]) {
     position: relative;
     z-index: 20;
   }
@@ -473,7 +511,9 @@
   }
   .pill-seg-btn.active,
   .mini-mode-toggle button.active,
-  .stage-btn.active {
+  .stage-btn.active,
+  .sv-mini-seg button.active,
+  .hull-st-inset button.active {
     color: var(--lg-hl-text);
     font-weight: 700;
     background: transparent !important;
@@ -481,17 +521,23 @@
   }
   .pill-seg-btn:hover:not(.active):not(:disabled),
   .mini-mode-toggle button:hover:not(.active):not(:disabled),
-  .stage-btn:hover:not(.active):not(:disabled) {
+  .stage-btn:hover:not(.active):not(:disabled),
+  .sv-mini-seg button:hover:not(.active):not(:disabled),
+  .hull-st-inset button:hover:not(.active):not(:disabled) {
     color: var(--text);
   }
   [data-glass-traveling] .pill-seg-btn.active,
   [data-glass-traveling] .mini-mode-toggle button.active,
-  [data-glass-traveling] .stage-btn.active {
+  [data-glass-traveling] .stage-btn.active,
+  [data-glass-traveling] .sv-mini-seg button.active,
+  [data-glass-traveling] .hull-st-inset button.active {
     color: var(--text-muted);
   }
   [data-glass-moving] .pill-seg-btn,
   [data-glass-moving] .mini-mode-toggle button,
-  [data-glass-moving] .stage-btn {
+  [data-glass-moving] .stage-btn,
+  [data-glass-moving] .sv-mini-seg button,
+  [data-glass-moving] .hull-st-inset button {
     transition: none;
   }
 
@@ -777,26 +823,131 @@
     box-shadow: 0 0 0 3px rgba(90, 184, 232, 0.22);
   }
 
-  /* Hold chips with >= 6px gap */
+  /* Hold chips with >= 8px gap so separate glass buttons never melt together */
   .hold-picker-grid {
-    gap: 6px;
+    gap: 8px;
   }
   .hold-chip {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1.25px solid var(--border);
-    border-radius: 10px;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    min-height: 32px;
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    border-radius: 9999px;
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  [data-theme='dark'] .hold-chip {
+    border-color: rgba(255, 255, 255, 0.14);
   }
   .hold-chip.selected {
-    background: var(--amber);
-    border-color: var(--amber-dark);
+    background-color: var(--lg-btn-amber-bg);
+    border-color: transparent;
     color: #192127;
   }
   .hold-chip.locked {
     opacity: 0.4;
     border-style: dashed;
     cursor: not-allowed;
+  }
+
+  /* Secondary Liquid Glass buttons (steppers, date picker, onboarding skip, hydro toolbar, manual hydro, pouring sequence) */
+  .hc-stepper {
+    gap: 8px;
+    padding: 3px;
+    border-radius: 9999px;
+  }
+  .hc-step-btn,
+  .dp-nav-btn,
+  .dp-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
+  }
+  [data-theme='dark'] .hc-step-btn,
+  [data-theme='dark'] .dp-nav-btn,
+  [data-theme='dark'] .dp-close-btn {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .ob-skip-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [data-theme='dark'] .ob-skip-btn {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .hydro-status-actions {
+    gap: 8px;
+  }
+  .txt-act-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+    box-shadow: 0 1px 3px rgba(15, 42, 65, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .txt-act-btn.amber {
+    border-color: rgba(210, 150, 20, 0.28);
+    background-color: var(--lg-btn-soft-bg);
+    color: var(--lg-btn-soft-text);
+  }
+  .txt-act-btn.danger {
+    border-color: transparent;
+    background-color: var(--lg-btn-danger-bg);
+    color: #ffffff;
+  }
+  .mh-lca-actions {
+    gap: 8px;
+  }
+  .mh-step-apply,
+  .mh-lca-btn-ok {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    background-color: var(--lg-btn-navy-bg);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mh-lca-btn-keep,
+  .mh-lca-reset {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .seq-slot-pill {
+    gap: 8px;
+  }
+  .seq-move-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 42, 65, 0.12);
+    background-color: var(--lg-btn-neutral-bg);
+    color: var(--lg-btn-neutral-text);
   }
 
   /* ==================== FOCAL FLOATING LIQUID GLASS SURFACES (Real WebGL2 GlassLayer) ==================== */

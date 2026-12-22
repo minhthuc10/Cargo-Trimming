@@ -532,7 +532,10 @@
     btn.setAttribute("aria-label", actionText);
     btn.setAttribute("title", actionText);
 
-    const iconEl = btn.firstChild;
+    const iconEl =
+      typeof btn.querySelector === "function"
+        ? btn.querySelector(".seasonal-toggle-btn__icon")
+        : btn.firstChild;
     if (iconEl) iconEl.textContent = meta.icon;
   }
 
